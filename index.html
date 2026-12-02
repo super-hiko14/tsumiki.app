@@ -4095,6 +4095,11 @@
                 width: 100%;
                 justify-content: flex-end;
             }
+
+            /* スイッチだけが横に並ぶ行は、文字をスイッチと同じ高さのまん中に(上ぞろえだと、字が少し上にずれて見える) */
+            .toggle-item:has(> .toggle-switch) {
+                align-items: center;
+            }
         }
 
         body[data-theme="green"] {
@@ -4729,46 +4734,25 @@
             display: none;
         }
 
-        /* 同じカードの中の2つめの見出し */
-
-        /* めったに使わない「折り返し」は、たたんでおく */
-        .menu-setting-more > summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.92rem;
-            cursor: pointer;
-            list-style: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
-        .menu-setting-more > summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .menu-setting-more > summary svg {
-            flex-shrink: 0;
-            opacity: 0.6;
-            transition: transform 0.2s ease;
-        }
-
-        .menu-setting-more[open] > summary svg {
-            transform: rotate(180deg);
-        }
-
-        .menu-setting-more[open] > summary {
-            margin-bottom: 10px;
-        }
-
-        .menu-setting-more .menu-add-break-btn {
-            margin-top: 10px;
-        }
-
-        .menu-setting-more .toggle-item {
-            margin-top: 12px;
+        /* カードの中のスイッチの行は、並び順の行と同じ丸い帯にする(余白だけの行だと、字が中へずれて見える) */
+        .menu-setting-card .toggle-item {
+            margin: 0 0 6px;
+            padding: 10px 12px 10px 16px;
             background: var(--ctl-bg);
+        }
+
+        .menu-setting-card .toggle-item:last-child,
+        .menu-setting-card .toggle-item:has(+ .menu-setting-note) {
+            margin-bottom: 0;
+        }
+
+        .menu-setting-card .todo-seg + .menu-setting-note + .menu-setting-label,
+        .menu-setting-card .todo-seg + .toggle-item {
+            margin-top: 14px;
+        }
+
+        .menu-setting-card .menu-setting-note + .toggle-item {
+            margin-top: 12px;
         }
 
         .menu-order-warning {
@@ -4799,6 +4783,10 @@
             margin-top: 10px;
             padding: 8px 16px;
             font-size: 0.85rem;
+        }
+
+        /* カードと同じ色だと見えないので、並び順の行と同じ下地にする(.light button.secondary より強く) */
+        .menu-setting-card button.secondary.menu-add-break-btn {
             background: var(--ctl-bg);
         }
 
@@ -7556,6 +7544,19 @@
             font-size: 0.95rem;
         }
 
+        /* 上の指定は「追加」ボタン用。曜日のボタンまで縮めなくなると、7つがポップアップの幅に入らず横にはみ出す */
+        .calendar-day-add-form .repeat-weekday-chip {
+            flex-shrink: 1;
+            height: auto;
+            padding: 8px 0;
+            line-height: normal;
+            font-size: 0.9rem;
+        }
+
+        .calendar-day-add-form .repeat-weekday-chips {
+            gap: 4px;
+        }
+
         .light #calendarAddTodoInput {
             background-color: var(--panel-light) !important;
             color: #323232;
@@ -7721,11 +7722,11 @@
                 font-size: 1rem;
             }
 
-            /* マスが小さいので、角は丸めすぎない(24pxのままだと円になる) */
+            /* マスが小さいので、24pxのままだと円になる。円にはせず、やわらかく見えるくらいに丸める */
             .calendar-day {
                 padding: 4px;
                 min-height: 0;
-                border-radius: 14px;
+                border-radius: 18px;
             }
 
             .calendar-day-number {
@@ -11347,7 +11348,7 @@
         }
 
         @media (min-width: 700px) {
-            body.menu-wide-overflow:not(.menu-mode-bottom) .menu {
+            body.menu-wide-overflow:not(.menu-mode-bottom):not(.menu-fit) .menu {
                 width: max-content;
                 max-width: min(calc(100vw - 24px), 1100px);
                 margin-left: 50%;
@@ -11470,14 +11471,14 @@
             height: 8px;
         }
 
-        /* 下に固定 + 「1段に詰める」: 折り返さず、ボタンを同じ幅で1段に並べる(縮めて1段に収める)。
-           自分で改行を入れたときだけ、そこで折り返す。下のロゴはタブの下の段に入る。
-           広い画面では、syncBottomMenuPadding が中身と同じ幅･位置に置く */
-        body.menu-mode-bottom.menu-bottom-fit .menu-auto-break {
+        /* 「1段に詰める」(上でも下でも): 折り返さず、ボタンを同じ幅で1段に並べる(縮めて1段に収める)。
+           自分で改行を入れたときだけ、そこで折り返す。下のときはロゴがタブの下の段に入る。
+           下のときの広い画面では、syncBottomMenuPadding が中身と同じ幅･位置に置く */
+        body.menu-fit .menu-auto-break {
             display: none;
         }
 
-        body.menu-mode-bottom.menu-bottom-fit .menu button {
+        body.menu-fit .menu button {
             flex: 1 1 0;
             min-width: 0;
             padding-left: 8px;
@@ -11485,14 +11486,14 @@
             white-space: nowrap;
         }
 
-        body.menu-mode-bottom.menu-bottom-fit .menu button .menu-label {
+        body.menu-fit .menu button .menu-label {
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         /* アイコンと文字: アイコンの下に小さく名前(よくあるタブの形) */
-        body.menu-mode-bottom.menu-bottom-fit.menu-display-icon_text .menu button {
+        body.menu-fit.menu-display-icon_text .menu button {
             flex-direction: column;
             gap: 2px;
             padding-top: 6px;
@@ -11500,38 +11501,41 @@
         }
 
         @media (min-width: 601px) {
-            body.menu-mode-bottom.menu-bottom-fit .menu {
+            body.menu-mode-bottom.menu-fit .menu {
                 padding-left: 0;
                 padding-right: 0;
             }
         }
 
         @media (max-width: 600px) {
-            body.menu-mode-bottom.menu-bottom-fit .menu {
+            body.menu-fit .menu {
                 column-gap: 6px;
+            }
+
+            body.menu-mode-bottom.menu-fit .menu {
                 padding-left: 10px;
                 padding-right: 10px;
             }
 
-            body.menu-mode-bottom.menu-bottom-fit .menu button {
+            body.menu-fit .menu button {
                 padding: 9px 4px;
                 font-size: 0.85rem;
             }
 
-            body.menu-mode-bottom.menu-bottom-fit.menu-display-icon_text .menu button {
+            body.menu-fit.menu-display-icon_text .menu button {
                 padding: 6px 4px;
                 font-size: 0.72rem;
             }
         }
 
         @media (max-width: 360px) {
-            body.menu-mode-bottom.menu-bottom-fit .menu button {
+            body.menu-fit .menu button {
                 padding-left: 2px;
                 padding-right: 2px;
                 font-size: 0.74rem;
             }
 
-            body.menu-mode-bottom.menu-bottom-fit.menu-display-icon_text .menu button {
+            body.menu-fit.menu-display-icon_text .menu button {
                 font-size: 0.68rem;
             }
         }
@@ -13675,6 +13679,84 @@
         .manual-record-date {
             cursor: pointer;
             font-weight: 400;
+        }
+
+        /* 記録の追加･編集: 日付は見出しの下のまん中に。あとは「名前」を上、中身を下に並べる */
+        #manualRecordOverlay .manual-record-date {
+            display: block;
+            margin: -4px auto 16px;
+        }
+
+        #manualRecordOverlay .manual-record-form {
+            gap: 16px;
+        }
+
+        .manual-record-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 縦に並べるので、のびちぢみさせない(flex: 1 のままだと高さがつぶれる) */
+        .manual-record-block > input[type="text"] {
+            flex: none;
+        }
+
+        .manual-record-block[hidden],
+        .manual-record-groups[hidden],
+        #manualRecordGroupText[hidden] {
+            display: none;
+        }
+
+        /* 始め 〜 終わり */
+        .manual-range {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .manual-range-sep {
+            flex: 0 0 auto;
+            opacity: 0.5;
+        }
+
+        .manual-record-sum {
+            min-height: 1.4em;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.75;
+            white-space: pre-line;
+        }
+
+        #manualRecordOverlay .manual-record-preview {
+            min-height: 0;
+            margin-bottom: 12px;
+            color: #e06c6c;
+            opacity: 1;
+        }
+
+        #manualRecordOverlay .manual-record-preview:empty {
+            margin: 0;
+        }
+
+        #manualRecordOverlay .manual-pause-editor {
+            padding: 8px 10px;
+        }
+
+        /* ＋ グループを追加 */
+        .manual-record-chip-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.75;
+        }
+
+        .manual-record-chip-add svg {
+            width: 14px;
+            height: 14px;
         }
 
         .manual-record-groups {
@@ -16379,66 +16461,106 @@
             border-radius: 32px;
         }
 
-        /* ═══ 指で操作する端末(スマホ･タブレット)だけ、押す所を大きく ═══
+        /* ═══ 指で操作する端末(スマホ･タブレット)だけ、押しやすくする ═══
            指の先でも押し外さないよう、押せる所はどれも 44px 以上にする(Apple の目安)。
            マウスの PC(pointer: fine)では何も変わらない。
-           「ドット」の形は clip-path で切り抜くので、見えない当たり判定を外に広げる方法は使えない。だから見た目ごと大きくする */
+           ただし見た目まで全部 44px にすると、小さな文字のチップや矢印だけが太って、まわりとちぐはぐになる。だから
+           ・ふつうのボタン･切り替え(主役と2番手) … 見た目ごと 44px
+           ・チップ･絞り込み･矢印のような小さな部品 … 見た目は PC のまま、見えない当たり判定(::after)だけを 44px に広げる
+           「ドット」の形の clip-path は、箱の外側を残して角の外だけ切るので、外へ広げた当たり判定はそのまま効く */
         @media (pointer: coarse) {
 
-            /* アイコンだけの丸いボタン: 縦横とも */
-            .todo-icon-btn,
-            .trash-btn,
-            .pl-more-btn,
-            .calendar-nav-btn,
-            .chart-nav-btn,
-            .daily-timeline-nav-btn,
-            .daily-timeline-cal-btn,
-            .inline-clear-btn,
-            .focus-stepper .stepper-btn,
+            /* ── 見た目ごと大きくする: 文字のボタン･切り替え ── */
+            .menu button,
+            button.secondary:not(.list-clear-all, .storage-persist-btn, .playlist-add-btn, .playlist-select-toggle),
+            button.primary,
+            .todo-seg-btn,
+            .todo-view-btn,
+            .auto-stop-pill,
+            .playlist-batch-actions button,
+            .pl-tab,
+            .focus-preset,
+            .about-button {
+                min-height: 44px;
+            }
+
+            /* 音楽の再生ボタン(下地のある丸) */
             #musicPage .control-btn {
                 min-width: 44px;
                 min-height: 44px;
             }
 
-            /* 「週･月･年」のような短い文字のボタンも、幅を指1本ぶんは取る */
-            .chart-range-btn {
+            /* 集中時間の − + は、枠の高さをほかの入力欄(48px)と同じに保つ */
+            .focus-stepper .stepper-btn {
+                width: 44px;
+                height: 44px;
                 min-width: 44px;
             }
 
-            /* 色を選ぶ丸は、まわりの行に合わせて少し小さめ */
-            .group-color-btn {
-                min-width: 36px;
-                min-height: 36px;
+            .focus-stepper {
+                padding: 2px 4px;
             }
 
-            /* 文字のボタン･切り替え: 高さを */
-            .menu button,
-            button.secondary,
-            button.primary,
+            /* ── 見た目はそのまま、当たり判定だけ広げる: 小さな部品 ── */
             .todo-chip,
             #todoPage .todo-filter-btn,
-            .todo-seg-btn,
+            .chart-range-btn,
             .todo-date-quick-btn,
             .todo-today-overdue,
             .todo-editor-clear,
-            .todo-view-btn,
-            .chart-range-btn,
-            .auto-stop-pill,
-            .playlist-add-btn,
-            .playlist-select-toggle,
-            .playlist-batch-actions button,
-            .pl-tab,
-            .focus-preset,
-            .about-button,
             .calendar-month-today,
             .daily-timeline-date,
-            .menu-setting-more > summary {
-                min-height: 44px;
+            .repeat-weekday-chip,
+            .group-color-btn,
+            .trash-btn,
+            .todo-icon-btn,
+            .pl-more-btn,
+            .calendar-nav-btn,
+            .chart-nav-btn,
+            .daily-timeline-nav-btn,
+            .daily-timeline-cal-btn,
+            .list-clear-all,
+            .storage-persist-btn,
+            .playlist-add-btn,
+            .playlist-select-toggle {
+                position: relative;
             }
 
-            /* 下のメニューは、決まった高さの帯に収めてあるので変えない */
-            body.menu-mode-bottom .menu button {
-                min-height: 0;
+            .todo-chip::after,
+            #todoPage .todo-filter-btn::after,
+            .chart-range-btn::after,
+            .todo-date-quick-btn::after,
+            .todo-today-overdue::after,
+            .todo-editor-clear::after,
+            .calendar-month-today::after,
+            .daily-timeline-date::after,
+            .repeat-weekday-chip::after,
+            .group-color-btn::after,
+            .trash-btn::after,
+            .todo-icon-btn::after,
+            .pl-more-btn::after,
+            .calendar-nav-btn::after,
+            .chart-nav-btn::after,
+            .daily-timeline-nav-btn::after,
+            .daily-timeline-cal-btn::after,
+            .inline-clear-btn::after,
+            .list-clear-all::after,
+            .storage-persist-btn::after,
+            .playlist-add-btn::after,
+            .playlist-select-toggle::after {
+                content: '';
+                position: absolute;
+                /* 44px に足りない分だけ、上下(左右)へ半分ずつはみ出す。もとから 44px 以上なら 0 */
+                top: min(0px, calc(50% - 22px));
+                bottom: min(0px, calc(50% - 22px));
+                left: min(0px, calc(50% - 22px));
+                right: min(0px, calc(50% - 22px));
+            }
+
+            /* 曜日は横に7つ並んで間がせまいので、となりに食いこまないよう上下だけ */
+            .repeat-weekday-chip::after {
+                left: 0;
+                right: 0;
             }
 
             /* 設定の行の中の小さな入力欄･選ぶ欄(ふつうの入力欄は、もとから 48px) */
@@ -16739,58 +16861,43 @@
     <div class="custom-confirm-overlay" id="manualRecordOverlay">
         <div class="custom-confirm-dialog manual-record-dialog">
             <div class="custom-confirm-title" id="manualRecordTitle"></div>
+            <!-- 日付は見出しのすぐ下に。押すとカレンダー -->
+            <button type="button" class="manual-record-date" id="manualRecordDateBtn" onclick="openManualRecordDatePicker()"
+                aria-label="日付" data-i18n-aria="manualDate"></button>
             <div class="manual-record-form">
-                <div class="manual-record-row">
-                    <span class="manual-record-label" data-i18n="manualDate">日付</span>
-                    <div class="manual-record-field">
-                        <button type="button" class="manual-record-date" id="manualRecordDateBtn" onclick="openManualRecordDatePicker()"></button>
-                    </div>
-                </div>
-                <div class="manual-record-row">
-                    <span class="manual-record-label" data-i18n="manualStart">始めた時刻</span>
-                    <div class="manual-record-field">
+                <!-- 時間: 始め〜終わりを横に並べる。勉強した時間はそこから計算して出す -->
+                <div class="manual-record-block">
+                    <span class="manual-record-label" data-i18n="manualTime">時間</span>
+                    <div class="manual-range">
                         <div class="time-drum" id="manualRecordStart" data-mode="time" aria-label="始めた時刻"
                             data-i18n-aria="manualStart"></div>
+                        <span class="manual-range-sep" aria-hidden="true">〜</span>
+                        <div class="time-drum" id="manualRecordEnd" data-mode="time" aria-label="終わった時刻"
+                            data-i18n-aria="manualEnd"></div>
                     </div>
+                    <div class="manual-record-sum" id="manualRecordSum" aria-live="polite"></div>
                 </div>
-                <div class="manual-record-row">
-                    <span class="manual-record-label" data-i18n="manualDuration">勉強した時間</span>
-                    <div class="manual-record-field">
-                        <div class="time-drum" id="manualRecordDuration" data-mode="duration" aria-label="勉強した時間"
-                            data-i18n-aria="manualDuration"></div>
-                    </div>
-                </div>
-                <div class="manual-record-row top">
+                <div class="manual-record-block">
                     <span class="manual-record-label" data-i18n="manualPauses">一時停止</span>
-                    <div class="manual-record-field">
-                        <div class="manual-pause-list" id="manualRecordPauses"></div>
-                    </div>
-                </div>
-                <!-- 選んだ一時停止だけ、時刻と長さをここで直す -->
-                <div class="manual-pause-editor" id="manualPauseEditor" hidden>
-                    <div class="manual-record-row">
-                        <span class="manual-record-label" data-i18n="manualPauseStart">止めた時刻</span>
-                        <div class="manual-record-field">
+                    <div class="manual-pause-list" id="manualRecordPauses"></div>
+                    <!-- 選んだ一時停止だけ、ここで始め〜終わりを直す -->
+                    <div class="manual-pause-editor" id="manualPauseEditor" hidden>
+                        <div class="manual-range">
                             <div class="time-drum" id="manualPauseStart" data-mode="time" aria-label="止めた時刻"
                                 data-i18n-aria="manualPauseStart"></div>
-                        </div>
-                    </div>
-                    <div class="manual-record-row">
-                        <span class="manual-record-label" data-i18n="manualPauseLength">止めた長さ</span>
-                        <div class="manual-record-field">
-                            <div class="time-drum" id="manualPauseLength" data-mode="duration" aria-label="止めた長さ"
-                                data-i18n-aria="manualPauseLength"></div>
+                            <span class="manual-range-sep" aria-hidden="true">〜</span>
+                            <div class="time-drum" id="manualPauseEnd" data-mode="time" aria-label="再開した時刻"
+                                data-i18n-aria="manualPauseEnd"></div>
                         </div>
                     </div>
                 </div>
-                <div class="manual-record-row top">
+                <!-- グループ: 設定の「グループの入力方式」に合わせて、選ぶ(チップ)か、文字で入れる -->
+                <div class="manual-record-block">
                     <span class="manual-record-label" data-i18n="group">グループ</span>
-                    <div class="manual-record-field">
-                        <div class="manual-record-groups" id="manualRecordGroups"></div>
-                        <input type="text" id="manualRecordNewGroup" maxlength="30" autocomplete="off"
-                            placeholder="新しいグループ名" data-i18n-placeholder="manualNewGroup"
-                            aria-label="新しいグループ" data-i18n-aria="manualNewGroupAria">
-                    </div>
+                    <div class="manual-record-groups" id="manualRecordGroups"></div>
+                    <input type="text" id="manualRecordGroupText" maxlength="100" autocomplete="off" hidden
+                        placeholder="グループ名(任意)" data-i18n-placeholder="groupPlaceholder"
+                        aria-label="グループ" data-i18n-aria="group">
                 </div>
             </div>
             <div class="manual-record-preview" id="manualRecordPreview" aria-live="polite"></div>
@@ -17709,7 +17816,7 @@
 
                     <input type="hidden" id="todoPeriodStart">
                     <input type="hidden" id="todoPeriodEnd">
-                    <div class="todo-add-options" id="todoAddOptionsList"></div>
+                    <div class="todo-add-options is-hidden" id="todoAddOptionsList"></div>
                 </div>
 
                 <div class="todo-filter" role="group" aria-label="表示するタスク" data-i18n-aria="todoFilterLabel">
@@ -17791,36 +17898,25 @@
                     <div class="menu-setting-note" data-i18n="menuOrderNote">スイッチでメニューに出すページを選び、左のつまみを動かして並べ替えます。</div>
                     <div class="menu-order-list" id="menuOrderList"></div>
                     <div class="menu-setting-note menu-order-warning" id="menuOrderWarning"></div>
-                </div>
-
-                <div class="menu-setting-card">
-                    <div class="menu-setting-label" data-i18n="menuDisplayStyleLabel">表示のしかた</div>
-                    <div class="todo-seg" id="menuDisplaySeg" role="radiogroup"></div>
-                    <div class="menu-setting-label menu-setting-label-next" data-i18n="menuPositionLabel">位置</div>
-                    <div class="todo-seg" id="menuPositionSeg" role="radiogroup"></div>
-                    <div class="menu-setting-note" id="menuPositionNote"></div>
-                    <div class="toggle-item" id="menuBottomFitItem">
-                        <span data-i18n="menuBottomFitSetting">下のメニューを1段に詰める</span>
-                        <div class="toggle-switch" id="toggleMenuBottomFit" onclick="toggleMenuBottomFit()">
-                            <div class="toggle-slider"></div>
-                        </div>
-                    </div>
-                    <div class="menu-setting-note" id="menuBottomFitNote" data-i18n="menuBottomFitNote">ボタンを同じ幅で1段に並べ、中身と同じ幅にそろえます。</div>
-                    <div class="toggle-item">
-                        <span data-i18n="menuSwipeSetting">左右にスワイプしてページを切り替える</span>
-                        <div class="toggle-switch" id="toggleMenuSwipe" onclick="toggleMenuSwipeSetting()">
-                            <div class="toggle-slider"></div>
-                        </div>
-                    </div>
-                    <div class="menu-setting-note" data-i18n="menuSwipeNote">スマホやタブレットで、メニューの並び順に次・前のページへ移ります。</div>
-                </div>
-
-                <details class="menu-setting-card menu-setting-more" id="menuWrapDetails">
-                    <summary><span data-i18n="menuWrapSummary">折り返しを自分で決める</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
-                    <div class="menu-setting-note" data-i18n="menuWrapNote">ふだんは何もしなくて大丈夫です。入りきらないときは、行の長さがそろうように自動で折り返します。</div>
                     <button type="button" class="secondary menu-add-break-btn" onclick="addMenuBreak()"
                         data-i18n="menuAddBreak">＋ 改行を入れる</button>
-                    <div class="menu-setting-note" data-i18n="menuBreakNote">入れた改行は上の一覧に出ます。つまみを動かして、折り返したい位置に置きます。</div>
+                    <div class="menu-setting-note" data-i18n="menuBreakNote">好きな所で折り返したいときだけ使います。入れた改行は一覧に出るので、つまみで位置を決めます。</div>
+                </div>
+
+                <!-- 見た目: 位置 → 表示のしかた → 並べ方。「1行」「1段」の設定はここにまとめる -->
+                <div class="menu-setting-card">
+                    <div class="menu-setting-label" data-i18n="menuPositionLabel">位置</div>
+                    <div class="todo-seg" id="menuPositionSeg" role="radiogroup"></div>
+                    <div class="menu-setting-note" id="menuPositionNote"></div>
+                    <div class="menu-setting-label menu-setting-label-next" data-i18n="menuDisplayStyleLabel">表示のしかた</div>
+                    <div class="todo-seg" id="menuDisplaySeg" role="radiogroup"></div>
+                    <div class="toggle-item" id="menuFitItem">
+                        <span data-i18n="menuFitSetting">ボタンを1段に詰める</span>
+                        <div class="toggle-switch" id="toggleMenuFit" onclick="toggleMenuFit()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="menu-setting-note" data-i18n="menuFitNote">ボタンを同じ幅にして、折り返さずに1段に並べます。</div>
                     <div class="toggle-item" id="menuWideOverflowItem">
                         <span data-i18n="menuWideOverflowLabel">広い画面では1行にまとめる</span>
                         <div class="toggle-switch" id="toggleMenuWideOverflow" onclick="onMenuWideOverflowToggle()">
@@ -17829,7 +17925,17 @@
                     </div>
                     <div class="menu-setting-note" id="menuWideOverflowNote" data-i18n="menuWideOverflowNote">
                         画面が広いとき、メニューを折り返さずに1行で表示します</div>
-                </details>
+                </div>
+
+                <div class="menu-setting-card">
+                    <div class="toggle-item">
+                        <span data-i18n="menuSwipeSetting">左右にスワイプしてページを切り替える</span>
+                        <div class="toggle-switch" id="toggleMenuSwipe" onclick="toggleMenuSwipeSetting()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="menu-setting-note" data-i18n="menuSwipeNote">スマホやタブレットで、メニューの並び順に次・前のページへ移ります。</div>
+                </div>
             </div>
 
             <div class="settings-section">
@@ -18978,9 +19084,7 @@
 
                     // メニューカスタマイズ
                     menuCustomizeTitle: 'メニュー',
-                    menuWrapSummary: '折り返しを自分で決める',
-                    menuWrapNote: 'ふだんは何もしなくて大丈夫です。入りきらないときは、行の長さがそろうように自動で折り返します。',
-                    menuBreakNote: '入れた改行は上の一覧に出ます。つまみを動かして、折り返したい位置に置きます。',
+                    menuBreakNote: '好きな所で折り返したいときだけ使います。入れた改行は一覧に出るので、つまみで位置を決めます。',
                     menuDisplayStyleLabel: '表示のしかた',
                     menuDisplayText: '文字',
                     menuDisplayIcon: 'アイコン',
@@ -19381,23 +19485,23 @@
                     manualAddTitle: '記録を追加',
                     manualEditTitle: '記録を編集',
                     manualDate: '日付',
+                    manualTime: '時間',
                     manualStart: '始めた時刻',
-                    manualDuration: '勉強した時間',
+                    manualEnd: '終わった時刻',
+                    manualSum: '勉強した時間 {t}',
+                    manualSumPause: '(一時停止 {t}を除く)',
+                    manualEndsNextDay: '終わりは {e}',
                     manualHours: '時間',
                     manualMinutes: '分',
-                    manualNewGroup: '新しいグループ名',
-                    manualNewGroupAria: '新しいグループ',
                     manualPickerTitle: '日付を選択',
-                    manualPreview: '{s} から {e} まで',
-                    manualErrTime: '始めた時刻を入れてください',
-                    manualErrZero: '勉強した時間を1分以上にしてください',
+                    manualErrTime: '時刻を入れてください',
+                    manualErrZero: '勉強した時間が1分以上になるようにしてください',
                     manualErrFuture: '終わりがいまより先になっています',
                     manualPauses: '一時停止',
                     manualPauseAdd: '一時停止を追加',
                     manualPauseStart: '止めた時刻',
-                    manualPauseLength: '止めた長さ',
+                    manualPauseEnd: '再開した時刻',
                     manualPauseDelete: 'この一時停止を消す',
-                    manualPreviewPause: '一時停止 {t}',
                     manualErrPauseZero: '一時停止の長さを1分以上にしてください',
                     manualErrPauseRange: '一時停止が記録の時間の外にあります',
                     manualErrPauseOverlap: '一時停止どうしが重なっています',
@@ -19516,8 +19620,8 @@
                     menuPositionNoteNormal: 'ページと一緒にスクロールします',
                     menuPositionNoteFixed: 'スクロールしても画面の上に残ります',
                     menuPositionNoteBottom: '画面の下にいつも表示します(スマホで片手操作しやすい配置)',
-                    menuBottomFitSetting: '下のメニューを1段に詰める',
-                    menuBottomFitNote: 'ボタンを同じ幅で1段に並べ、中身と同じ幅にそろえます。',
+                    menuFitSetting: 'ボタンを1段に詰める',
+                    menuFitNote: 'ボタンを同じ幅にして、折り返さずに1段に並べます。',
                     menuSwipeSetting: '左右にスワイプしてページを切り替える',
                     menuSwipeNote: 'スマホやタブレットで、メニューの並び順に次・前のページへ移ります。',
                     menuAddBreak: '＋ 改行を入れる',
@@ -20122,9 +20226,7 @@
 
                     // Menu Customization
                     menuCustomizeTitle: 'Menu',
-                    menuWrapSummary: 'Set the wrapping yourself',
-                    menuWrapNote: 'You can usually leave this alone. When the menu does not fit, it wraps automatically into rows of similar length.',
-                    menuBreakNote: 'A line break appears in the list above. Drag its handle to where the menu should wrap.',
+                    menuBreakNote: 'Only needed if you want the menu to wrap at a spot you choose. The line break appears in the list; drag its handle to place it.',
                     menuDisplayStyleLabel: 'Style',
                     menuDisplayText: 'Text',
                     menuDisplayIcon: 'Icon',
@@ -20476,23 +20578,23 @@
                     manualAddTitle: 'Add record',
                     manualEditTitle: 'Edit record',
                     manualDate: 'Date',
+                    manualTime: 'Time',
                     manualStart: 'Started at',
-                    manualDuration: 'Time studied',
+                    manualEnd: 'Ended at',
+                    manualSum: 'Studied {t}',
+                    manualSumPause: ' (excluding {t} paused)',
+                    manualEndsNextDay: 'Ends {e}',
                     manualHours: 'h',
                     manualMinutes: 'min',
-                    manualNewGroup: 'New group name',
-                    manualNewGroupAria: 'New group',
                     manualPickerTitle: 'Select date',
-                    manualPreview: '{s} to {e}',
-                    manualErrTime: 'Enter the time you started',
+                    manualErrTime: 'Enter the times',
                     manualErrZero: 'Time studied must be at least 1 minute',
                     manualErrFuture: 'The end time is in the future',
                     manualPauses: 'Pauses',
                     manualPauseAdd: 'Add pause',
                     manualPauseStart: 'Paused at',
-                    manualPauseLength: 'Pause length',
+                    manualPauseEnd: 'Resumed at',
                     manualPauseDelete: 'Remove this pause',
-                    manualPreviewPause: 'Paused {t}',
                     manualErrPauseZero: 'A pause must be at least 1 minute',
                     manualErrPauseRange: 'A pause is outside the record',
                     manualErrPauseOverlap: 'Pauses overlap',
@@ -20611,8 +20713,8 @@
                     menuPositionNoteNormal: 'Scrolls with the page',
                     menuPositionNoteFixed: 'Stays at the top while you scroll',
                     menuPositionNoteBottom: 'Always shown at the bottom (easy one-handed use on phones)',
-                    menuBottomFitSetting: 'Fit the bottom menu on one row',
-                    menuBottomFitNote: 'Lines the buttons up in one row at equal widths, matching the width of the content.',
+                    menuFitSetting: 'Fit the buttons on one row',
+                    menuFitNote: 'Gives the buttons equal widths and lines them up in one row without wrapping.',
                     menuSwipeSetting: 'Swipe left or right to switch pages',
                     menuSwipeNote: 'On phones and tablets, moves to the next or previous page in menu order.',
                     menuAddBreak: '+ Add line break',
@@ -22965,6 +23067,7 @@
                     duration: 240,
                     easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'
                 });
+                holdAutoHeightAround(el, 300);
                 el._heightAnim = anim;
                 const done = () => {
                     if (el._heightGhost) { el._heightGhost.remove(); el._heightGhost = null; }
@@ -23020,6 +23123,16 @@
                 autoHeightQuietUntil = performance.now() + (ms || 350);
             }
 
+            // 中の部品が自分で伸び縮みしているあいだは、外の枠は自動で動かさない(中身についていくだけにする)。
+            // 両方が動くと、外の枠が古い高さで止まってから最後に一気にのびて、カクカクして見えるため
+            function holdAutoHeightAround(el, ms) {
+                const until = performance.now() + ms;
+                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                    p._autoHeightHoldUntil = until;
+                    if (p._autoHeightAnim) p._autoHeightAnim.cancel();
+                }
+            }
+
             const autoHeightObserver = ('ResizeObserver' in window) ? (function () {
                 const sizes = new WeakMap();
                 return new ResizeObserver(entries => {
@@ -23032,6 +23145,7 @@
                         sizes.set(el, { h, w });
                         if (!prev || !prev.h || !h || prev.w !== w || now < autoHeightQuietUntil) return;
                         if (Math.abs(prev.h - h) < 8 || el._heightAnim || el._qaAnim) return;
+                        if (el._autoHeightHoldUntil && now < el._autoHeightHoldUntil) return;
                         if (typeof el.animate !== 'function' || prefersReducedMotion()) return;
                         // height に入れる値は、box-sizing に合わせる
                         const cs = getComputedStyle(el);
@@ -27996,6 +28110,12 @@
                 const focusKey = active && container.contains(active)
                     ? ((active.closest('.todo-chip') || {}).dataset || {}).key || st.open || ''
                     : '';
+                if (ctx === 'list') stopTodoAddOptionsSlide(container);
+                clearTodoPanelGhost(container);
+                // パネルを閉じるときは、消えるパネルの写しを上に重ねて薄くしていく(ぱっと消えないように)
+                const closingPanel = !st.open && !container.classList.contains('is-hidden')
+                    ? container.querySelector(':scope > .todo-chip-panel') : null;
+                const ghost = closingPanel && !prefersReducedMotion() ? makeTodoPanelGhost(container, closingPanel) : null;
                 animateHeightChange(container, () => {
                     container.innerHTML = `<div class="todo-chips">${chipsHtml}</div>` +
                         (panel ? `<div class="todo-chip-panel todo-editor${entering ? ' panel-enter' : ''}"><div class="todo-editor-title">${getText(panel.titleKey)}</div>${panel.build(ctx)}</div>` : '');
@@ -28003,11 +28123,44 @@
                     mountTodoDateCalendars(container);
                     const chip = focusKey ? container.querySelector(`.todo-chip[data-key="${focusKey}"]`) : null;
                     if (chip) chip.focus({ preventScroll: true });
-                    if (ctx === 'list') {
-                        const options = document.getElementById('todoAddOptionsList');
-                        if (options) options.classList.remove('is-hidden');
-                    }
+                    if (ctx === 'list' && st.open) container.classList.remove('is-hidden');
                 });
+                if (ghost) playTodoPanelGhost(container, ghost);
+                // 閉じたあと、入力欄も使っていなければチップごとしまう
+                if (ctx === 'list' && !st.open) refreshTodoAddOptionsVisibility();
+            }
+
+            function makeTodoPanelGhost(container, panel) {
+                const c = container.getBoundingClientRect(), p = panel.getBoundingClientRect();
+                const ghost = panel.cloneNode(true);
+                ghost.classList.remove('panel-enter');
+                ghost.classList.add('height-ghost');
+                ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+                ghost.setAttribute('aria-hidden', 'true');
+                ghost.inert = true;
+                Object.assign(ghost.style, {
+                    position: 'absolute', left: `${p.left - c.left}px`, top: `${p.top - c.top}px`,
+                    width: `${p.width}px`, height: `${p.height}px`, margin: '0', pointerEvents: 'none', boxSizing: 'border-box'
+                });
+                return ghost;
+            }
+
+            function playTodoPanelGhost(container, ghost) {
+                if (getComputedStyle(container).position === 'static') {
+                    container.style.position = 'relative';
+                    container._panelGhostPos = true;
+                }
+                container.appendChild(ghost);
+                container._panelGhost = ghost;
+                const anim = ghost.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }], {
+                    duration: 180, easing: 'ease-in', fill: 'forwards'
+                });
+                anim.onfinish = () => { if (container._panelGhost === ghost) clearTodoPanelGhost(container); };
+            }
+
+            function clearTodoPanelGhost(container) {
+                if (container._panelGhost) { container._panelGhost.remove(); container._panelGhost = null; }
+                if (container._panelGhostPos) { container.style.position = ''; container._panelGhostPos = false; }
             }
 
             // ToDoリストの追加欄: ふだんは入力欄だけ。入力中･設定を変えたあと･パネルを開いているあいだはチップを出す
@@ -28018,33 +28171,96 @@
                 const st = todoEditors.list;
                 const multi = Array.isArray(selectedDate.multi) ? selectedDate.multi : [];
                 return wrap.contains(document.activeElement)
+                    || todoAddEngaged
                     || input.value.trim() !== ''
                     || !!st.open || st.repeat !== 'none' || st.priority !== 'normal' || isValidRepeatTime(st.time)
                     || !!selectedDate.start || !!selectedDate.end || multi.length > 0;
             }
 
+            // 追加欄を指やマウスで触っている(最後に押したのが追加欄の中)。
+            // スマホやMacのSafariでは、ボタンを押してもフォーカスが移らないので、フォーカスだけでは「使っている」が分からない
+            let todoAddEngaged = false;
+
             function updateTodoAddOptionsVisibility() {
                 const options = document.getElementById('todoAddOptionsList');
                 if (!options) return;
+                if (options._slideAnim) { refreshTodoAddOptionsVisibility(); return; }
                 options.classList.toggle('is-hidden', !shouldShowTodoAddOptions());
             }
 
-            // フォーカスの出入りでは、追加欄の高さをなめらかに変える
+            // 出し入れは、高さ･上の余白･濃さをいっしょに動かす(閉じるときも、ぱっと消さずに縮めてから隠す)
             function refreshTodoAddOptionsVisibility() {
                 const wrap = document.getElementById('todoAdd');
                 const options = document.getElementById('todoAddOptionsList');
                 if (!wrap || !options) return;
                 if (todoEditors.list && todoEditors.list.open) return;
-                const shouldShow = shouldShowTodoAddOptions();
-                if (options.classList.contains('is-hidden') === !shouldShow) return;
-                animateHeightChange(options, () => {
-                    options.classList.toggle('is-hidden', !shouldShow);
-                });
+                const show = shouldShowTodoAddOptions();
+                const shown = options._slideAnim ? options._slideShow : !options.classList.contains('is-hidden');
+                if (shown === show) return;
+                slideTodoAddOptions(options, show);
+            }
+
+            function stopTodoAddOptionsSlide(el) {
+                const anim = el._slideAnim;
+                if (!anim) return;
+                el._slideAnim = null;
+                anim.cancel();
+                el.style.overflow = '';
+                if (!el._slideShow) el.classList.add('is-hidden');
+            }
+
+            function slideTodoAddOptions(el, show) {
+                if (typeof el.animate !== 'function' || prefersReducedMotion()) {
+                    stopTodoAddOptionsSlide(el);
+                    el.classList.toggle('is-hidden', !show);
+                    return;
+                }
+                // 途中で向きが変わっても、いま見えている所から続ける
+                let from;
+                if (el._slideAnim) {
+                    const cs = getComputedStyle(el);
+                    from = { h: el.getBoundingClientRect().height, o: parseFloat(cs.opacity), m: parseFloat(cs.marginTop) };
+                    el._slideAnim.oncancel = null;
+                    el._slideAnim.cancel();
+                    el._slideAnim = null;
+                } else if (el.classList.contains('is-hidden')) {
+                    from = { h: 0, o: 0, m: 0 };
+                } else {
+                    from = { h: el.getBoundingClientRect().height, o: 1, m: parseFloat(getComputedStyle(el).marginTop) };
+                }
+                if (el._heightAnim) el._heightAnim.cancel();
+                el.classList.remove('is-hidden');
+                const to = show
+                    ? { h: el.getBoundingClientRect().height, o: 1, m: parseFloat(getComputedStyle(el).marginTop) }
+                    : { h: 0, o: 0, m: 0 };
+                el.style.overflow = 'hidden';
+                const anim = el.animate([
+                    { height: `${from.h}px`, opacity: from.o, marginTop: `${from.m}px` },
+                    { height: `${to.h}px`, opacity: to.o, marginTop: `${to.m}px` }
+                ], { duration: show ? 240 : 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' });
+                holdAutoHeightAround(el, (show ? 240 : 200) + 60);
+                el._slideAnim = anim;
+                el._slideShow = show;
+                anim.onfinish = () => {
+                    if (el._slideAnim !== anim) return;
+                    el._slideAnim = null;
+                    if (!show) el.classList.add('is-hidden');
+                    anim.cancel();
+                    el.style.overflow = '';
+                };
             }
 
             (function () {
                 const wrap = document.getElementById('todoAdd');
                 if (!wrap) return;
+                const setEngaged = (on) => {
+                    if (todoAddEngaged === on) return;
+                    todoAddEngaged = on;
+                    if (!on) setTimeout(refreshTodoAddOptionsVisibility, 0);
+                };
+                // 追加欄の外を押した･外へフォーカスが移ったら「使っていない」
+                document.addEventListener('pointerdown', e => setEngaged(wrap.contains(e.target)), true);
+                document.addEventListener('focusin', e => { if (!wrap.contains(e.target)) setEngaged(false); }, true);
                 wrap.addEventListener('focusin', refreshTodoAddOptionsVisibility);
                 wrap.addEventListener('focusout', () => setTimeout(refreshTodoAddOptionsVisibility, 0));
                 wrap.addEventListener('input', refreshTodoAddOptionsVisibility);
@@ -29425,8 +29641,7 @@
 
                 if (type === 'manual') {
                     closeAllDatePickers();
-                    if (manualRecordState) manualRecordState.date = dateStr;
-                    updateManualRecordPreview();
+                    setManualRecordDate(dateStr);
                     return;
                 }
 
@@ -30694,48 +30909,44 @@
             function manualPad(n) { return String(n).padStart(2, '0'); }
 
             // index を渡すと編集、渡さないと追加
+            // 時間は「始め〜終わり」で決める。勉強した時間は、そこから一時停止(とフォーカスモードの休憩)を引いて出す
             function openManualRecord(index) {
                 if (!isManualRecordEnabled()) return;
                 let history = safeJsonParse(getData('studyHistory') || '[]', []);
                 if (!Array.isArray(history)) history = [];
                 const editing = Number.isInteger(index) && !!history[index];
                 const orig = editing ? history[index] : null;
-                let start, durationMs, groups;
+                let start, end, groups;
                 if (orig) {
                     start = new Date(orig.start);
+                    end = new Date(orig.end);
                     if (isNaN(start.getTime())) return;
-                    durationMs = Math.max(0, Number(orig.duration) || 0);
+                    if (isNaN(end.getTime()) || end <= start) end = new Date(start.getTime() + Math.max(60000, Number(orig.duration) || 0));
                     groups = getItemGroups(orig);
                 } else {
-                    // 追加: 「いまから1時間前に始めて1時間」を最初の値にする(ほとんどの場合、少し直すだけで済む)
-                    start = new Date(Date.now() - 3600000);
-                    start.setSeconds(0, 0);
-                    durationMs = 3600000;
+                    // 追加: 「1時間前から、いままで」を最初の値にする(ほとんどの場合、少し直すだけで済む)
+                    end = new Date();
+                    end.setSeconds(0, 0);
+                    start = new Date(end.getTime() - 3600000);
                     groups = [];
                 }
-                // 一時停止は「始めた分(秒は切り捨て)から何ms後に、何ms止めたか」で持つ
-                // (始めた時刻を動かすと、分ちょうどの幅でいっしょに動く)
+                // 一時停止は「いつから(ms)、何ms」で持つ。始めた時刻を動かしても、一時停止の時刻は動かさない
                 let pauses = [], slack = 0;
                 if (orig) {
-                    const origEnd = new Date(orig.end);
-                    if (!isNaN(origEnd.getTime()) && origEnd > start) {
-                        const base = start.getTime() - start.getTime() % 60000;
-                        pauses = normalizeHistoryPauseRanges(orig, start, origEnd)
-                            .map(r => ({ off: r.start - base, len: r.end - r.start }));
-                        // フォーカスモードの休憩など、一時停止の記録にない止まっていた時間
-                        const sum = pauses.reduce((t, p) => t + p.len, 0);
-                        slack = Math.max(0, origEnd - start - durationMs - sum);
-                    }
+                    pauses = normalizeHistoryPauseRanges(orig, start, end).map(r => ({ at: r.start, len: r.end - r.start }));
+                    // フォーカスモードの休憩など、一時停止の記録にない止まっていた時間
+                    const sum = pauses.reduce((t, p) => t + p.len, 0);
+                    slack = Math.max(0, end - start - Math.max(0, Number(orig.duration) || 0) - sum);
                 }
                 manualRecordState = {
                     index: editing ? index : -1, orig, date: toLocalDateKey(start), groups: new Set(groups),
                     pauses, slack, pauseSel: -1, pausesTouched: false
                 };
-                const totalMin = Math.floor(durationMs / 60000);
                 document.getElementById('manualRecordTitle').textContent = getText(editing ? 'manualEditTitle' : 'manualAddTitle');
                 setTimeDrum('manualRecordStart', `${start.getHours()}:${start.getMinutes()}`);
-                setTimeDrum('manualRecordDuration', `${Math.min(23, Math.floor(totalMin / 60))}:${totalMin % 60}`);
-                document.getElementById('manualRecordNewGroup').value = '';
+                setTimeDrum('manualRecordEnd', `${end.getHours()}:${end.getMinutes()}`);
+                const text = document.getElementById('manualRecordGroupText');
+                if (text) text.value = groups.join(', ');
                 renderManualRecordGroups();
                 renderManualPauses();
                 updateManualRecordPreview();
@@ -30760,99 +30971,138 @@
                 openDatePicker('manual');
             }
 
+            // 日付を変えたら、一時停止も同じ日数だけ動かす(時刻はそのまま)
+            function setManualRecordDate(dateStr) {
+                const st = manualRecordState;
+                if (!st) return;
+                const from = parseLocalDate(st.date), to = parseLocalDate(dateStr);
+                if (from && to) {
+                    const days = Math.round((to - from) / 86400000);
+                    if (days) {
+                        st.pauses.forEach(p => {
+                            const d = new Date(p.at);
+                            d.setDate(d.getDate() + days);
+                            p.at = d.getTime();
+                        });
+                        if (st.pauses.length) st.pausesTouched = true;
+                    }
+                }
+                st.date = dateStr;
+                renderManualPauses();
+                updateManualRecordPreview();
+            }
+
+            // グループ: 設定の「グループの入力方式」が「選択」ならチップで選ぶ(＋で新しいグループ)、
+            // 「テキスト入力」なら、タイマーと同じく「数学, 英語」のように文字で入れる
             function renderManualRecordGroups() {
                 const box = document.getElementById('manualRecordGroups');
-                if (!box || !manualRecordState) return;
-                const names = [...new Set([...getAllKnownGroups(), ...manualRecordState.groups])];
+                const text = document.getElementById('manualRecordGroupText');
+                const st = manualRecordState;
+                if (!box || !st) return;
+                const select = isGroupInputModeSelect();
+                box.hidden = !select;
+                if (text) text.hidden = select;
+                if (!select) { box.innerHTML = ''; return; }
+                const names = [...new Set([...getAllKnownGroups(), ...st.groups])];
+                const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
                 box.innerHTML = names.map((g, i) =>
-                    `<button type="button" class="manual-record-chip" data-i="${i}" aria-pressed="${manualRecordState.groups.has(g)}">${escapeHtml(g)}</button>`
-                ).join('');
-                box.querySelectorAll('.manual-record-chip').forEach(btn => {
+                    `<button type="button" class="manual-record-chip" data-i="${i}" aria-pressed="${st.groups.has(g)}">${escapeHtml(g)}</button>`
+                ).join('') + `<button type="button" class="manual-record-chip manual-record-chip-add">${plus}<span>${escapeHtml(getText('addGroup'))}</span></button>`;
+                box.querySelectorAll('.manual-record-chip[data-i]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const g = names[parseInt(btn.dataset.i, 10)];
-                        if (manualRecordState.groups.has(g)) manualRecordState.groups.delete(g);
-                        else manualRecordState.groups.add(g);
-                        btn.setAttribute('aria-pressed', String(manualRecordState.groups.has(g)));
+                        if (st.groups.has(g)) st.groups.delete(g);
+                        else st.groups.add(g);
+                        btn.setAttribute('aria-pressed', String(st.groups.has(g)));
                     });
+                });
+                box.querySelector('.manual-record-chip-add').addEventListener('click', async () => {
+                    const name = await openTextPrompt({
+                        title: getText('addGroupTitle'),
+                        placeholder: getText('newGroupPlaceholder'),
+                        okLabel: getText('addButton'),
+                        hint: (v) => getAllKnownGroups().includes(v) ? getText('groupExistsSelect') : ''
+                    });
+                    if (name === null || !manualRecordState) return;
+                    const clean = String(name).replace(/[,、\s]+/g, ' ').trim();
+                    if (!clean) return;
+                    manualRecordState.groups.add(clean);
+                    renderManualRecordGroups();
                 });
             }
 
-            // 入力欄の「始めた時刻」。触っていなければ秒まで元のまま(分単位に丸めて、開いて保存しただけで数字が変わるのを防ぐ)
-            function manualRecordStartDate() {
+            function readManualRecordGroups() {
+                const st = manualRecordState;
+                if (isGroupInputModeSelect()) return [...st.groups];
+                const text = document.getElementById('manualRecordGroupText');
+                return [...new Set(String(text ? text.value : '').split(/[,、]/).map(g => g.replace(/\s+/g, ' ').trim()).filter(Boolean))];
+            }
+
+            // ドラムの時刻を、fromMs から24時間のうちの時刻に直す(日付をまたいでもよい)
+            function manualMsFromDrum(id, fromMs) {
+                const base = fromMs - fromMs % 60000;
+                const b = new Date(base);
+                const fromMin = b.getHours() * 60 + b.getMinutes();
+                const diff = (((parseTimeDrumValue(getTimeDrum(id)) - fromMin) % TIME_DRUM_MAX) + TIME_DRUM_MAX) % TIME_DRUM_MAX;
+                return base + diff * 60000;
+            }
+
+            // 入力欄の「始め」と「終わり」。触っていなければ秒まで元のまま(開いて保存しただけで数字が変わらないように)
+            function manualRecordTimes() {
                 const st = manualRecordState;
                 const day = st ? parseLocalDate(st.date) : null;
                 const tm = /^(\d{1,2}):(\d{2})/.exec(getTimeDrum('manualRecordStart'));
                 if (!day || !tm) return null;
-                const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), parseInt(tm[1], 10), parseInt(tm[2], 10), 0, 0);
+                let start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), parseInt(tm[1], 10), parseInt(tm[2], 10), 0, 0);
                 const origStart = st.orig ? new Date(st.orig.start) : null;
-                if (origStart && toLocalDateKey(origStart) === st.date
-                    && origStart.getHours() === start.getHours() && origStart.getMinutes() === start.getMinutes()) {
-                    return origStart;
-                }
-                return start;
+                const origEnd = st.orig ? new Date(st.orig.end) : null;
+                if (origStart && !isNaN(origStart.getTime()) && origStart.getTime() - origStart.getTime() % 60000 === start.getTime()) start = origStart;
+                let end = new Date(manualMsFromDrum('manualRecordEnd', start.getTime()));
+                if (origEnd && !isNaN(origEnd.getTime()) && origEnd.getTime() - origEnd.getTime() % 60000 === end.getTime()) end = origEnd;
+                return { start, end };
             }
 
             // 入力欄から「保存する記録」を組み立てる。だめなときは { error } を返す
             function readManualRecord() {
                 const st = manualRecordState;
                 if (!st) return { error: '' };
-                const start = manualRecordStartDate();
-                if (!start) return { error: getText('manualErrTime') };
-                const durationMin = parseTimeDrumValue(getTimeDrum('manualRecordDuration'));
+                const times = manualRecordTimes();
+                if (!times) return { error: getText('manualErrTime') };
+                const { start, end } = times;
+                const total = end - start;
+                if (total < 60000) return { error: getText('manualErrZero'), start, end };
+                const group = readManualRecordGroups().join(', ');
                 const orig = st.orig;
-                const origStart = orig ? new Date(orig.start) : null;
-                const origEnd = orig ? new Date(orig.end) : null;
-                const origDuration = orig ? Math.max(0, Number(orig.duration) || 0) : 0;
-
-                const durationSame = !!orig && Math.floor(origDuration / 60000) === durationMin;
-                // 変えたときも、元の記録の秒の端数は残す(一時停止を足して勉強した時間が減っても、終わりの時刻がずれないように)
-                const duration = durationSame ? origDuration : durationMin * 60000 + (orig ? origDuration % 60000 : 0);
-                if (duration < 60000 && !durationSame) return { error: getText('manualErrZero') };
-
-                let end, pauses;
-                const sorted = st.pauses.slice().sort((a, b) => a.off - b.off);
+                const sorted = st.pauses.slice().sort((a, b) => a.at - b.at);
                 const pauseMs = sorted.reduce((t, p) => t + p.len, 0);
-                if (durationSame && !st.pausesTouched && origEnd && !isNaN(origEnd.getTime())) {
-                    // 時間も一時停止もそのまま: 終わりと一時停止を、始まりと同じだけずらす
-                    const delta = start.getTime() - origStart.getTime();
-                    end = new Date(origEnd.getTime() + delta);
-                    if (Array.isArray(orig.pauses)) {
-                        pauses = orig.pauses.map(p => {
-                            const ps = new Date(p.start), pe = new Date(p.end);
-                            if (isNaN(ps.getTime()) || isNaN(pe.getTime())) return p;
-                            return { start: new Date(ps.getTime() + delta).toISOString(), end: new Date(pe.getTime() + delta).toISOString() };
-                        });
-                    }
-                } else {
-                    // 終わり = 始まり + 勉強した時間 + 一時停止(勉強した時間は一時停止を除いた時間)
-                    const total = duration + pauseMs + (durationSame ? st.slack : 0);
-                    end = new Date(start.getTime() + total);
-                    const base = start.getTime() - start.getTime() % 60000;
-                    const sec = start.getTime() - base;
-                    let prevEnd = 0;
-                    for (const p of sorted) {
-                        const rel = p.off - sec; // 始まりからの差
-                        if (p.len < 60000 && p.edited) return { error: getText('manualErrPauseZero'), start, end };
-                        if (rel < 0 || (p.edited && rel <= 0) || rel + p.len > total) return { error: getText('manualErrPauseRange'), start, end };
-                        if (rel < prevEnd) return { error: getText('manualErrPauseOverlap'), start, end };
-                        prevEnd = rel + p.len;
-                    }
-                    pauses = sorted.map(p => ({
-                        start: new Date(base + p.off).toISOString(),
-                        end: new Date(base + p.off + p.len).toISOString()
-                    }));
-                }
-                if (end.getTime() > Date.now() + 60000) return { error: getText('manualErrFuture'), start, end };
 
-                const groups = new Set(st.groups);
-                const extra = document.getElementById('manualRecordNewGroup').value.replace(/[,\s]+/g, ' ').trim();
-                if (extra) groups.add(extra);
-                const record = { start: start.toISOString(), end: end.toISOString(), duration, group: [...groups].join(', ') };
-                if (pauses) record.pauses = pauses;
-                return { record, start, end, pauseMs, newGroup: extra };
+                let record;
+                if (orig && !st.pausesTouched && start.getTime() === new Date(orig.start).getTime() && end.getTime() === new Date(orig.end).getTime()) {
+                    // 時間も一時停止もそのまま(グループだけ変えた): 元の記録の数字をそのまま使う
+                    record = { start: orig.start, end: orig.end, duration: orig.duration, group };
+                    if (Array.isArray(orig.pauses)) record.pauses = orig.pauses;
+                } else {
+                    let prevEnd = start.getTime();
+                    for (const p of sorted) {
+                        if (p.len < 60000) return { error: getText('manualErrPauseZero'), start, end };
+                        if (p.at <= start.getTime() || p.at + p.len >= end.getTime()) return { error: getText('manualErrPauseRange'), start, end };
+                        if (p.at < prevEnd) return { error: getText('manualErrPauseOverlap'), start, end };
+                        prevEnd = p.at + p.len;
+                    }
+                    // 休憩の分(slack)は残す。短くして引ききれないときだけ、引かない
+                    let duration = total - pauseMs - st.slack;
+                    if (duration < 60000) duration = total - pauseMs;
+                    if (duration < 60000) return { error: getText('manualErrZero'), start, end };
+                    record = {
+                        start: start.toISOString(), end: end.toISOString(), duration, group,
+                        pauses: sorted.map(p => ({ start: new Date(p.at).toISOString(), end: new Date(p.at + p.len).toISOString() }))
+                    };
+                }
+                if (end.getTime() > Date.now() + 60000) return { error: getText('manualErrFuture'), start, end, record };
+                return { record, start, end, pauseMs };
             }
 
-            // ── 一時停止の一覧と、選んだ一時停止の時刻･長さ ──
+            // ── 一時停止の一覧と、選んだ一時停止の始め〜終わり ──
             function manualClock(ms) {
                 const d = new Date(ms);
                 return `${d.getHours()}:${manualPad(d.getMinutes())}`;
@@ -30863,13 +31113,11 @@
                 const box = document.getElementById('manualRecordPauses');
                 const editor = document.getElementById('manualPauseEditor');
                 if (!st || !box || !editor) return;
-                const start = manualRecordStartDate();
-                const base = start ? start.getTime() - start.getTime() % 60000 : 0;
-                const order = st.pauses.map((p, i) => i).sort((a, b) => st.pauses[a].off - st.pauses[b].off);
+                const order = st.pauses.map((p, i) => i).sort((a, b) => st.pauses[a].at - st.pauses[b].at);
                 const delIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
                 box.innerHTML = order.map(i => {
                     const p = st.pauses[i];
-                    const range = `${manualClock(base + p.off)} – ${manualClock(base + p.off + p.len)}`;
+                    const range = `${manualClock(p.at)} – ${manualClock(p.at + p.len)}`;
                     return `<span class="manual-pause-chip" aria-current="${i === st.pauseSel}">`
                         + `<button type="button" class="manual-pause-pick" data-i="${i}" aria-expanded="${i === st.pauseSel}">${range}</button>`
                         + `<button type="button" class="manual-pause-del" data-i="${i}" aria-label="${escapeHtml(getText('manualPauseDelete'))}">${delIcon}</button></span>`;
@@ -30882,7 +31130,6 @@
                 }));
                 box.querySelectorAll('.manual-pause-del').forEach(btn => btn.addEventListener('click', () => {
                     const i = parseInt(btn.dataset.i, 10);
-                    adjustManualDuration(-st.pauses[i].len);
                     st.pauses.splice(i, 1);
                     st.pausesTouched = true;
                     st.pauseSel = st.pauseSel === i ? -1 : st.pauseSel > i ? st.pauseSel - 1 : st.pauseSel;
@@ -30894,56 +31141,37 @@
                 const sel = st.pauses[st.pauseSel];
                 editor.hidden = !sel;
                 if (sel) {
-                    setTimeDrum('manualPauseStart', manualClock(base + sel.off));
-                    const lenMin = Math.min(TIME_DRUM_MAX - 1, Math.floor(sel.len / 60000));
-                    setTimeDrum('manualPauseLength', `${Math.floor(lenMin / 60)}:${lenMin % 60}`);
+                    setTimeDrum('manualPauseStart', manualClock(sel.at));
+                    setTimeDrum('manualPauseEnd', manualClock(sel.at + sel.len));
                 }
             }
 
-            // 一時停止が増えた(減った)ぶん、勉強した時間を減らす(増やす)。終わりの時刻は動かさない
-            // (「10時から12時まで、途中で15分休んだ」と直すことが多いため)。1分を切るときはそのまま
-            function adjustManualDuration(pauseDeltaMs) {
-                const cur = parseTimeDrumValue(getTimeDrum('manualRecordDuration'));
-                const next = Math.min(TIME_DRUM_MAX - 1, cur - Math.round(pauseDeltaMs / 60000));
-                if (next < 1 || next === cur) return;
-                setTimeDrum('manualRecordDuration', formatTimeDrumValue(next));
-            }
-
-            // 最後の一時停止(なければ始まり)から少し勉強したところに、10分の一時停止を足す
+            // 最後の一時停止(なければ始まり)と終わりのあいだのまん中に、10分(短い記録ではもっと短く)の一時停止を足す
             function addManualPause() {
                 const st = manualRecordState;
-                if (!st) return;
-                const durationMs = parseTimeDrumValue(getTimeDrum('manualRecordDuration')) * 60000;
-                const lastEnd = st.pauses.reduce((t, p) => Math.max(t, p.off + p.len), 0);
-                const studiedBefore = lastEnd - st.pauses.reduce((t, p) => t + p.len, 0);
-                const gap = Math.max(60000, Math.min(30 * 60000, Math.floor((durationMs - studiedBefore) / 2)));
-                // 時刻が分ちょうどになるようにそろえる
-                const off = Math.ceil((lastEnd + gap) / 60000) * 60000;
-                st.pauses.push({ off, len: 10 * 60000, edited: true });
-                adjustManualDuration(10 * 60000);
+                const times = manualRecordTimes();
+                if (!st || !times) return;
+                const s = times.start.getTime(), e = times.end.getTime();
+                const from = st.pauses.reduce((t, p) => Math.max(t, p.at + p.len), s);
+                const room = e - from;
+                const len = Math.max(60000, Math.min(10 * 60000, Math.floor(room / 3 / 60000) * 60000));
+                const at = Math.ceil((from + (room - len) / 2) / 60000) * 60000;
+                st.pauses.push({ at, len });
                 st.pausesTouched = true;
                 st.pauseSel = st.pauses.length - 1;
                 renderManualPauses();
                 updateManualRecordPreview();
             }
 
-            // 選んだ一時停止のドラムを動かしたとき
-            function onManualPauseDrum(target) {
+            // 選んだ一時停止のドラムを動かしたとき(終わりは、始めより後の時刻として読む)
+            function onManualPauseDrum() {
                 const st = manualRecordState;
                 const p = st && st.pauses[st.pauseSel];
-                const start = manualRecordStartDate();
-                if (!p || !start) return;
-                if (target.id === 'manualPauseStart') {
-                    // 始めた時刻からの差(日付をまたいでもよい)
-                    const startMin = start.getHours() * 60 + start.getMinutes();
-                    const diffMin = (((parseTimeDrumValue(getTimeDrum('manualPauseStart')) - startMin) % TIME_DRUM_MAX) + TIME_DRUM_MAX) % TIME_DRUM_MAX;
-                    p.off = diffMin * 60000;
-                } else {
-                    const next = parseTimeDrumValue(getTimeDrum('manualPauseLength')) * 60000;
-                    adjustManualDuration(next - p.len);
-                    p.len = next;
-                }
-                p.edited = true;
+                const times = manualRecordTimes();
+                if (!p || !times) return;
+                const at = manualMsFromDrum('manualPauseStart', times.start.getTime());
+                p.len = manualMsFromDrum('manualPauseEnd', at) - at;
+                p.at = at;
                 st.pausesTouched = true;
                 renderManualPauses();
             }
@@ -30955,16 +31183,20 @@
                 if (dateBtn && day) dateBtn.textContent = formatDate(day);
                 const res = readManualRecord();
                 const preview = document.getElementById('manualRecordPreview');
+                const sum = document.getElementById('manualRecordSum');
                 const save = document.getElementById('manualRecordSave');
                 if (save) save.disabled = !!res.error || !res.record;
-                if (!preview) return;
-                if (res.error) { preview.textContent = res.error; return; }
-                const sameDay = toLocalDateKey(res.start) === toLocalDateKey(res.end);
-                const line = getText('manualPreview')
-                    .replace('{s}', formatDateTime(res.start))
-                    .replace('{e}', sameDay ? formatDateTime(res.end) : formatDateTimeLong(res.end));
-                preview.innerHTML = escapeHtml(line)
-                    + (res.pauseMs > 0 ? `<br>${escapeHtml(getText('manualPreviewPause').replace('{t}', formatChartHours(res.pauseMs / 3600000)))}` : '');
+                // 勉強した時間(一時停止を除く)。日をまたぐときは、終わりが次の日だと分かるように
+                if (sum) {
+                    const rec = res.record;
+                    let line = rec ? getText('manualSum').replace('{t}', formatChartHours(Math.floor(Number(rec.duration) / 60000) / 60)) : '';
+                    if (rec && res.pauseMs > 0) line += getText('manualSumPause').replace('{t}', formatChartHours(Math.round(res.pauseMs / 60000) / 60));
+                    if (res.start && res.end && toLocalDateKey(res.start) !== toLocalDateKey(res.end)) {
+                        line += (line ? '\n' : '') + getText('manualEndsNextDay').replace('{e}', formatDateTimeLong(res.end));
+                    }
+                    sum.textContent = line;
+                }
+                if (preview) preview.textContent = res.error || '';
             }
 
             function saveManualRecord() {
@@ -31005,11 +31237,11 @@
                 if (!overlay) return;
                 overlay.addEventListener('timedrumchange', function (e) {
                     const id = e.target && e.target.id;
-                    if (id === 'manualPauseStart' || id === 'manualPauseLength') onManualPauseDrum(e.target);
-                    // 始めた時刻が動くと、一時停止の時刻もいっしょに動く
-                    else if (id === 'manualRecordStart') renderManualPauses();
+                    if (id === 'manualPauseStart' || id === 'manualPauseEnd') onManualPauseDrum();
                     updateManualRecordPreview();
                 });
+                const groupText = document.getElementById('manualRecordGroupText');
+                if (groupText) groupText.addEventListener('input', updateManualRecordPreview);
                 overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) closeManualRecord(); });
                 overlay.addEventListener('keydown', function (e) {
                     if (e.key === 'Escape') closeManualRecord();
@@ -33170,6 +33402,7 @@
                 'menu_display',
                 'menu_fixed',
                 'menu_wide_overflow',
+                'menu_fit',
                 'menu_order',
                 'menu_visibility'
             ];
@@ -33212,7 +33445,8 @@
                 'dev_mode_enabled',
                 'mini_player_enabled',
                 'mini_player_hide_skip',
-                'menu_wide_overflow'
+                'menu_wide_overflow',
+                'menu_fit'
             ];
 
             const EXPORT_SKIP_LOCALSTORAGE_KEYS = new Set([
@@ -35792,7 +36026,7 @@
                 const menu = document.querySelector('.menu');
                 if (!menu) return;
                 // 1段に詰めるときは、広い画面でも中身(.container の内側)と同じ幅･位置に置く
-                const fitWide = document.body.classList.contains('menu-mode-bottom') && isMenuBottomFit() && window.innerWidth > 600;
+                const fitWide = document.body.classList.contains('menu-mode-bottom') && isMenuFit() && window.innerWidth > 600;
                 if (fitWide) {
                     const c = document.querySelector('.container');
                     const r = c.getBoundingClientRect();
@@ -35858,35 +36092,42 @@
                 }
                 const note = document.getElementById('menuPositionNote');
                 if (note) note.textContent = getText({ normal: 'menuPositionNoteNormal', fixed: 'menuPositionNoteFixed', bottom: 'menuPositionNoteBottom' }[pos]);
-                // 下に固定したメニューは画面幅いっぱいに折り返すので「1行にまとめる」は関係ない
+                const fit = isMenuFit();
+                const fitToggle = document.getElementById('toggleMenuFit');
+                if (fitToggle) fitToggle.classList.toggle('active', fit);
+                // 「広い画面では1行にまとめる」は、上にあって、1段に詰めていないときだけ意味がある
+                // (下のメニューは画面の幅いっぱいに並び、1段に詰めるならもともと1行)
                 ['menuWideOverflowItem', 'menuWideOverflowNote'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.style.display = pos === 'bottom' ? 'none' : '';
+                    if (el) el.style.display = pos === 'bottom' || fit ? 'none' : '';
                 });
-                // 「1段に詰める」は下に固定のときだけ
-                ['menuBottomFitItem', 'menuBottomFitNote'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.style.display = pos === 'bottom' ? '' : 'none';
-                });
-                const fitToggle = document.getElementById('toggleMenuBottomFit');
-                if (fitToggle) fitToggle.classList.toggle('active', isMenuBottomFit());
             }
 
-            // ── 下のメニューを1段に詰める(標準はオン) ──
-            function isMenuBottomFit() {
-                return getData('menu_bottom_fit') !== 'false';
+            // ── メニューを1段に詰める(上でも下でも。標準はオフ) ──
+            // 前は下のメニューだけの設定(menu_bottom_fit、標準はオン)だった。
+            // いま下のメニューで1段に並んで見えている人は、そのままの見た目を引きつぐ
+            function migrateMenuFitSetting() {
+                const cur = getData('menu_fit');
+                if (cur === 'true' || cur === 'false') return;
+                const wasBottomFit = (getData('menu_mode') || 'normal') === 'bottom' && getData('menu_bottom_fit') !== 'false';
+                saveData('menu_fit', wasBottomFit ? 'true' : 'false');
             }
 
-            function applyMenuBottomFit() {
-                document.body.classList.toggle('menu-bottom-fit', isMenuBottomFit());
+            function isMenuFit() {
+                return getData('menu_fit') === 'true';
             }
 
-            function toggleMenuBottomFit() {
-                saveData('menu_bottom_fit', isMenuBottomFit() ? 'false' : 'true');
-                applyMenuBottomFit();
+            function applyMenuFit() {
+                document.body.classList.toggle('menu-fit', isMenuFit());
+            }
+
+            function toggleMenuFit() {
+                saveData('menu_fit', isMenuFit() ? 'false' : 'true');
+                applyMenuFit();
                 updateMenuModeSettingsUI();
                 balanceMenuWrap();
                 syncBottomMenuPadding();
+                updateMenuFixedTopOffset();
             }
 
             function onMenuWideOverflowToggle() {
@@ -36189,7 +36430,8 @@
 
             function initMenuCustomization() {
                 syncMenuSwipeToggle();
-                applyMenuBottomFit();
+                migrateMenuFitSetting();
+                applyMenuFit();
                 const mode = getData('menu_mode') || 'normal';
                 const display = getData('menu_display') || 'text';
                 const fixed = getData('menu_fixed') === 'true';
@@ -38625,7 +38867,7 @@
                 const ih = pad * 2 + flagH + maxBlocks * h + h + u;
                 canvas.width = iw;
                 canvas.height = ih;
-                const k = Math.max(1, Math.min(5, Math.floor(Math.min(opts.maxW / iw, opts.maxH / ih))));
+                const k = tsumikiPixelScale(iw, ih, opts.maxW, opts.maxH, 5);
                 canvas.style.width = `${iw * k}px`;
                 // 曜日の列を塔の真下にそろえる
                 opts.daysEl.style.width = `${iw * k}px`;
@@ -38742,6 +38984,15 @@
             }
 
             // 積み木の配置を計算: 中央寄りのマスに1個ずつ落として自然な山を作る
+            // ドット絵を何倍で見せるか(CSSのpx)。画面の実際の画素の整数倍にそろえるので、
+            // 高精細の画面では 1.5倍・2.5倍のような細かい倍率も選べ、狭い画面でも小さくなりすぎない
+            function tsumikiPixelScale(iw, ih, maxW, maxH, maxK) {
+                const dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 4) / 4);
+                const fit = Math.min(maxW / iw, maxH / ih, maxK);
+                const dev = Math.max(1, Math.floor(fit * dpr + 1e-6));
+                return dev / dpr;
+            }
+
             function computeTsumikiLayout(count) {
                 const W = Math.max(4, Math.min(14, Math.ceil(Math.cbrt(count * 2.2))));
                 const rand = tsumikiRand(20260707);
@@ -38918,8 +39169,18 @@
                     colors: blockGroups ? blockColorsFor(blockGroups) : null,
                     settledCount: renderCount - todayGained,
                     maxW: Math.min(window.innerWidth - 32, 560),
-                    maxH: Math.max(200, window.innerHeight - 400)
+                    maxH: tsumikiStageMaxH(canvas)
                 });
+            }
+
+            // 山に使える高さ: 画面の残り(数字や凡例を除いた分)。狭い画面では縦を少しはみ出してでも横幅を優先する
+            function tsumikiStageMaxH(canvas) {
+                const overlay = document.getElementById('tsumikiOverlay');
+                const stage = canvas.parentElement;
+                const floor = Math.min(window.innerWidth - 32, 340);
+                if (!overlay || !stage || !overlay.clientHeight) return Math.max(floor, window.innerHeight - 400);
+                const others = overlay.scrollHeight - stage.offsetHeight;
+                return Math.max(floor, overlay.clientHeight - others - 28);
             }
 
             // ── 積み木の山を回す: 左右にずらすと360°回り、離すと近い90°の向き(いつものドット絵)にもどる ──
@@ -39046,7 +39307,7 @@
                 const ih = (W - 1) * u + maxH * h + h + u + pad * 2;
                 canvas.width = iw;
                 canvas.height = ih;
-                const k = Math.max(1, Math.min(4, Math.floor(Math.min(opts.maxW / iw, opts.maxH / ih))));
+                const k = tsumikiPixelScale(iw, ih, opts.maxW, opts.maxH, 5);
                 canvas.style.width = (iw * k) + 'px';
 
                 const ctx = canvas.getContext('2d');
