@@ -18888,6 +18888,20 @@
                     <span class="about-text" data-i18n="licenseButton">ライセンス</span>
                 </button>
             </div>
+
+            <div class="about-link" style="margin-top: 8px;">
+                <button class="about-button" onclick="openContactPage()" aria-label="お問い合わせ"
+                    data-i18n-aria="contactButton">
+                    <span class="about-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            focusable="false">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span class="about-text" data-i18n="contactButton">お問い合わせ</span>
+                </button>
+            </div>
             </div>
 
             <div class="footerrr">
@@ -19066,6 +19080,7 @@
                     fontKodenmachou: '小伝馬町',
                     fontMaruMinya: 'マルミーニャ',
                     licenseButton: 'ライセンス',
+                    contactButton: 'お問い合わせ',
                     licenseTitle: 'ライセンス',
 
                     // 追加: 削除確認メッセージ等
@@ -20194,6 +20209,7 @@
                     fontKodenmachou: 'Kodenmachou',
                     fontMaruMinya: 'MaruMinya',
                     licenseButton: 'License',
+                    contactButton: 'Contact',
                     licenseTitle: 'Font Licenses',
 
                     // Meta
@@ -43845,6 +43861,12 @@
                 window.addEventListener('load', function () {
                     navigator.serviceWorker.register('sw.js').catch(function () { });
                 });
+            }
+
+            // お問い合わせ(about.tsumiki.app/contact)。アプリの言語のまま開く
+            function openContactPage() {
+                var url = 'https://about.tsumiki.app/contact/?from=app' + (currentLanguage === 'en' ? '&lang=en' : '');
+                window.open(url, '_blank', 'noopener');
             }
 
             fetch('https://about.tsumiki.app/changelog.json')
