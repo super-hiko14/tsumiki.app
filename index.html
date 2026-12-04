@@ -1287,6 +1287,185 @@
             background: var(--primary-color-dark);
         }
 
+        /* 統計: 1年の積み上げカレンダー(日ごとの勉強量を色の濃さで並べる) */
+        .year-heatmap-section {
+            margin: 22px 0 26px;
+        }
+
+        .year-heatmap-section h2 {
+            font-size: 0.95rem;
+            font-weight: 400;
+            text-align: left;
+            opacity: 0.7;
+            margin: 0 0 10px 6px;
+        }
+
+        .year-heatmap-card {
+            border-radius: 24px;
+            padding: 16px 18px 14px;
+            text-align: left;
+        }
+
+        .light .year-heatmap-card {
+            background-color: var(--panel-light);
+            --hm-color: var(--primary-color);
+        }
+
+        .dark .year-heatmap-card {
+            background-color: var(--panel-dark);
+            --hm-color: var(--primary-color-dark);
+        }
+
+        .year-heatmap-body {
+            display: flex;
+            gap: 6px;
+        }
+
+        .year-heatmap-days {
+            display: grid;
+            grid-template-rows: 14px repeat(7, var(--hm-cell, 12px));
+            gap: var(--hm-gap, 3px);
+            font-size: 0.62rem;
+            opacity: 0.5;
+            line-height: var(--hm-cell, 12px);
+            flex-shrink: 0;
+        }
+
+        .year-heatmap-scroll {
+            overflow-x: auto;
+            padding: 2px;
+            margin: -2px;
+            scrollbar-width: none;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .year-heatmap-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .year-heatmap-grid {
+            display: grid;
+            grid-template-rows: 14px repeat(7, var(--hm-cell, 12px));
+            grid-auto-flow: column;
+            grid-auto-columns: var(--hm-cell, 12px);
+            gap: var(--hm-gap, 3px);
+            width: max-content;
+            margin-left: auto;
+        }
+
+        .year-heatmap-month {
+            grid-row: 1;
+            font-size: 0.62rem;
+            opacity: 0.5;
+            white-space: nowrap;
+            line-height: 14px;
+            overflow: visible;
+        }
+
+        .year-heatmap-cell {
+            display: block;
+            width: var(--hm-cell, 12px);
+            height: var(--hm-cell, 12px);
+            border: none;
+            padding: 0;
+            border-radius: 3px;
+            background: rgba(128, 128, 128, 0.14);
+            position: relative;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .year-heatmap-cell::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: var(--hm-color);
+            opacity: 0;
+        }
+
+        .year-heatmap-cell.lv1::before { opacity: 0.28; }
+        .year-heatmap-cell.lv2::before { opacity: 0.5; }
+        .year-heatmap-cell.lv3::before { opacity: 0.75; }
+        .year-heatmap-cell.lv4::before { opacity: 1; }
+
+        .year-heatmap-cell.is-future {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .year-heatmap-cell.is-today {
+            box-shadow: 0 0 0 1.5px var(--hm-color);
+        }
+
+        .year-heatmap-cell.is-selected {
+            box-shadow: 0 0 0 2px var(--hm-color);
+            z-index: 1;
+        }
+
+        .year-heatmap-cell:focus-visible {
+            outline: 2px solid var(--hm-color);
+            outline-offset: 1px;
+        }
+
+        .year-heatmap-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 0.78rem;
+            min-height: 1.2em;
+        }
+
+        .year-heatmap-info {
+            opacity: 0.7;
+            font-variant-numeric: tabular-nums;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .year-heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.66rem;
+            flex-shrink: 0;
+        }
+
+        .year-heatmap-legend span {
+            opacity: 0.5;
+            margin: 0 3px;
+        }
+
+        .year-heatmap-legend .year-heatmap-cell {
+            --hm-cell: 10px;
+            cursor: default;
+        }
+
+        .year-heatmap-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(128, 128, 128, 0.14);
+            text-align: center;
+        }
+
+        .year-heatmap-summary .stat-label {
+            font-size: 0.72rem;
+            margin-bottom: 4px;
+        }
+
+        .year-heatmap-summary .stat-value {
+            font-size: 1.05rem;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.6;
+        }
+
         .stat-label {
             font-size: 0.9rem;
             opacity: 0.7;
@@ -17524,6 +17703,7 @@
                 <div id="dailyTimelineContent"></div>
             </div>
             <div class="stats-container" id="statsContainer"></div>
+            <div class="year-heatmap-section" id="yearHeatmapSection" hidden></div>
             <div id="statsGraphContainer" style="display: none; margin-bottom: 30px;" data-editor-target="graph">
                 <div class="chart-head">
                     <h2 data-i18n="graphTitle">勉強時間グラフ</h2>
@@ -19585,6 +19765,14 @@
                     weekBlocks: '積んだ積み木',
                     weekEmpty: 'この週の記録はありません',
                     weekShortcut: '今週',
+                    heatmapTitle: '積み上げカレンダー',
+                    heatmapLess: '少ない',
+                    heatmapMore: '多い',
+                    heatmapNoStudy: '記録なし',
+                    heatmapYearTotal: 'この1年',
+                    heatmapStudyDays: '勉強した日',
+                    heatmapBestStreak: '最長の連続',
+                    heatmapHint: 'マスを押すと、その日の時間',
                     groupColorSetting: '積み木をグループごとに色分け',
                     groupColorChange: '色を変える',
                     iconStyleSetting: 'アイコン',
@@ -20679,6 +20867,14 @@
                     weekBlocks: 'Blocks stacked',
                     weekEmpty: 'No records this week',
                     weekShortcut: 'This week',
+                    heatmapTitle: 'Study calendar',
+                    heatmapLess: 'Less',
+                    heatmapMore: 'More',
+                    heatmapNoStudy: 'No study',
+                    heatmapYearTotal: 'Past year',
+                    heatmapStudyDays: 'Days studied',
+                    heatmapBestStreak: 'Longest streak',
+                    heatmapHint: 'Tap a day for details',
                     groupColorSetting: 'Color blocks by group',
                     groupColorChange: 'Change color',
                     iconStyleSetting: 'Icons',
@@ -32907,6 +33103,148 @@
                         </div>`;
             }
 
+            // ── 1年の積み上げカレンダー ──
+            // 日ごとの勉強時間を、テーマカラーの濃さで1年分(53週)並べる。マスを押すとその日の時間が下に出る
+            let yearHeatmapDays = null;   // dateKey -> ms
+            let yearHeatmapSelected = '';
+            let yearHeatmapLayoutWidth = 0;
+            let yearHeatmapResizeTimer = null;
+
+            function renderYearHeatmap(history) {
+                const section = document.getElementById('yearHeatmapSection');
+                if (!section) return;
+                if (!Array.isArray(history) || history.length === 0) {
+                    section.hidden = true;
+                    section.innerHTML = '';
+                    return;
+                }
+                const isEn = currentLanguage === 'en';
+                const today = startOfLocalDay(new Date());
+                const WEEKS = 53;
+                const firstDay = wcalAddDays(wcalWeekStart(today), -(WEEKS - 1) * 7);
+
+                const days = new Map();
+                history.forEach(item => {
+                    const start = new Date(item.start);
+                    if (isNaN(start.getTime()) || start < firstDay) return;
+                    const key = toLocalDateKey(start);
+                    days.set(key, (days.get(key) || 0) + (Number(item.duration) || 0));
+                });
+                yearHeatmapDays = days;
+
+                // 濃さの段階は、自分の記録の中での多さで決める(よく勉強する人でも全部が真っ濃にならないように)
+                const values = Array.from(days.values()).filter(v => v > 0).sort((a, b) => a - b);
+                const pick = q => values.length ? values[Math.min(values.length - 1, Math.floor(q * (values.length - 1)))] : 0;
+                const t1 = pick(0.25), t2 = pick(0.5), t3 = pick(0.8);
+                const levelOf = ms => ms <= 0 ? 0 : ms <= t1 ? 1 : ms <= t2 ? 2 : ms <= t3 ? 3 : 4;
+
+                const monthNames = isEn ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : null;
+                const monthLabel = m => isEn ? monthNames[m] : `${m + 1}月`;
+                const dowNames = isEn ? ['', 'Mon', '', 'Wed', '', 'Fri', ''] : ['', '月', '', '水', '', '金', ''];
+
+                // 1年分の合計・勉強した日・最長の連続(表示している週の数にかかわらず、53週ぶんで数える)
+                let yearTotal = 0, studyDays = 0, best = 0, run = 0;
+                for (let d = new Date(firstDay); d <= today; d = wcalAddDays(d, 1)) {
+                    const ms = days.get(toLocalDateKey(d)) || 0;
+                    if (ms > 0) { yearTotal += ms; studyDays++; run++; best = Math.max(best, run); }
+                    else if (d.getTime() !== today.getTime()) run = 0;
+                }
+
+                const buildCells = shownWeeks => {
+                    let cells = '';
+                    let lastMonth = -1;
+                    const offset = WEEKS - shownWeeks;
+                    for (let c = 0; c < shownWeeks; c++) {
+                        const weekStart = wcalAddDays(firstDay, (offset + c) * 7);
+                        // 月が変わった週の上に、月の名前を出す(左端の欠けた月は出さない)
+                        const monthStartInWeek = [0, 1, 2, 3, 4, 5, 6].map(i => wcalAddDays(weekStart, i)).find(d => d.getDate() === 1);
+                        const labelMonth = c === 0 ? -1 : (monthStartInWeek ? monthStartInWeek.getMonth() : -1);
+                        const showLabel = labelMonth >= 0 && labelMonth !== lastMonth && c < shownWeeks - 1;
+                        cells += `<span class="year-heatmap-month" style="grid-column:${c + 1}">${showLabel ? monthLabel(labelMonth) : ''}</span>`;
+                        if (labelMonth >= 0) lastMonth = labelMonth;
+                        for (let i = 0; i < 7; i++) {
+                            const date = wcalAddDays(weekStart, i);
+                            const key = toLocalDateKey(date);
+                            const future = date > today;
+                            const ms = future ? 0 : (days.get(key) || 0);
+                            const cls = ['year-heatmap-cell'];
+                            const lv = levelOf(ms);
+                            if (lv) cls.push('lv' + lv);
+                            if (future) cls.push('is-future');
+                            if (date.getTime() === today.getTime()) cls.push('is-today');
+                            if (key === yearHeatmapSelected) cls.push('is-selected');
+                            const label = `${formatDate(date)} ${ms > 0 ? formatGroupDuration(ms) : getText('heatmapNoStudy')}`;
+                            cells += `<button type="button" class="${cls.join(' ')}" style="grid-column:${c + 1};grid-row:${i + 2}" data-day="${key}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"${future ? ' tabindex="-1" aria-hidden="true"' : ''}></button>`;
+                        }
+                    }
+                    return cells;
+                };
+
+                const legend = `<div class="year-heatmap-legend" aria-hidden="true"><span>${getText('heatmapLess')}</span>${[0, 1, 2, 3, 4].map(l => `<i class="year-heatmap-cell${l ? ' lv' + l : ''}"></i>`).join('')}<span>${getText('heatmapMore')}</span></div>`;
+                const daysUnit = isEn ? ' ' + getText('days') : getText('days');
+
+                section.hidden = false;
+                section.innerHTML = `<h2>${getText('heatmapTitle')}</h2>
+                    <div class="year-heatmap-card">
+                        <div class="year-heatmap-body">
+                            <div class="year-heatmap-days" aria-hidden="true"><span></span>${dowNames.map(n => `<span>${n}</span>`).join('')}</div>
+                            <div class="year-heatmap-scroll"><div class="year-heatmap-grid" role="group" aria-label="${escapeHtml(getText('heatmapTitle'))}"></div></div>
+                        </div>
+                        <div class="year-heatmap-foot"><div class="year-heatmap-info" id="yearHeatmapInfo" aria-live="polite"></div>${legend}</div>
+                        <div class="year-heatmap-summary">
+                            <div><div class="stat-label">${getText('heatmapYearTotal')}</div><div class="stat-value">${formatChartHours(yearTotal / 3600000)}</div></div>
+                            <div><div class="stat-label">${getText('heatmapStudyDays')}</div><div class="stat-value">${studyDays}${daysUnit}</div></div>
+                            <div><div class="stat-label">${getText('heatmapBestStreak')}</div><div class="stat-value">${best}${daysUnit}</div></div>
+                        </div>
+                    </div>`;
+
+                updateYearHeatmapInfo();
+                const grid = section.querySelector('.year-heatmap-grid');
+                const scroller = section.querySelector('.year-heatmap-scroll');
+                // マスは 11〜18px。53週が入るならマスを広げ、入らない狭い画面では横にスクロールして前の週を見る
+                const GAP = 3, MIN_CELL = 11, MAX_CELL = 18;
+                const avail = scroller.clientWidth - 4;
+                const cell = avail > 0 ? Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor((avail + GAP) / WEEKS - GAP))) : 12;
+                section.querySelector('.year-heatmap-card').style.setProperty('--hm-cell', cell + 'px');
+                grid.innerHTML = buildCells(WEEKS);
+                yearHeatmapLayoutWidth = avail;
+                grid.addEventListener('click', e => {
+                    const cell = e.target.closest('.year-heatmap-cell[data-day]');
+                    if (!cell) return;
+                    yearHeatmapSelected = yearHeatmapSelected === cell.dataset.day ? '' : cell.dataset.day;
+                    grid.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+                    if (yearHeatmapSelected) cell.classList.add('is-selected');
+                    updateYearHeatmapInfo();
+                });
+                // 入りきらないときも、いちばん新しい週(右端)が見えるようにしておく
+                scroller.scrollLeft = scroller.scrollWidth;
+            }
+
+            // 画面の幅が変わったら、入る週の数を数え直す
+            window.addEventListener('resize', () => {
+                clearTimeout(yearHeatmapResizeTimer);
+                yearHeatmapResizeTimer = setTimeout(() => {
+                    const section = document.getElementById('yearHeatmapSection');
+                    const scroller = section && !section.hidden ? section.querySelector('.year-heatmap-scroll') : null;
+                    if (!scroller || !scroller.clientWidth || scroller.clientWidth === yearHeatmapLayoutWidth) return;
+                    let history = getData('studyHistory');
+                    try { history = history ? JSON.parse(history) : []; } catch (e) { history = []; }
+                    renderYearHeatmap(history);
+                }, 200);
+            });
+
+            function updateYearHeatmapInfo() {
+                const info = document.getElementById('yearHeatmapInfo');
+                if (!info) return;
+                if (!yearHeatmapSelected || !yearHeatmapDays) {
+                    info.textContent = getText('heatmapHint');
+                    return;
+                }
+                const [y, m, d] = yearHeatmapSelected.split('-').map(Number);
+                const ms = yearHeatmapDays.get(yearHeatmapSelected) || 0;
+                info.textContent = `${formatDate(new Date(y, m - 1, d))}  ${ms > 0 ? formatGroupDuration(ms) : getText('heatmapNoStudy')}`;
+            }
+
             function loadStats() {
                 let history = getData('studyHistory');
                 history = history ? JSON.parse(history) : [];
@@ -32958,6 +33296,7 @@
                     if (groupStats) groupStats.innerHTML = '';
                 }
                 renderDailyTimeline();
+                renderYearHeatmap(history);
             }
 
             async function clearHistory() {
