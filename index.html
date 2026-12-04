@@ -25092,6 +25092,15 @@
                 }
             }
 
+            // 計測中だけ保存しておく値を、localStorage と Cookie の両方から消す
+            const STORED_SESSION_STATE_KEYS = ['studyStartTime', 'studyRunningAnchor', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyFocusAnchor', 'studyBreakAccum'];
+            function clearStoredSessionState() {
+                STORED_SESSION_STATE_KEYS.forEach(key => {
+                    try { localStorage.removeItem(key); } catch (e) { }
+                    setCookie(key, '', -1);
+                });
+            }
+
             function addCurrentPauseRange(endDate = new Date()) {
                 if (!currentPauseStartIso) return;
                 const pauseStart = new Date(currentPauseStartIso);
@@ -32986,6 +32995,7 @@
             const UNDO_SKIP_KEYS = new Set([
                 'music_resume_pending', 'music_resume_index', 'music_resume_time', 'music_resume_saved_at', 'music_resume_is_yt',
                 'studyStartTime', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyRunningAnchor',
+                'studyFocusAnchor', 'studyBreakAccum', 'auto_stop_timer_state', 'auto_stop_music_state',
                 'todo_notified', 'settings_tab', 'qr_transfer_pending', 'notify_push', 'push_sync_state',
                 'bg_has_image', 'bg_thumb', 'bg_colors', 'bg_theme_color', 'bg_pos_x', 'bg_pos_y'
             ]);
@@ -33474,9 +33484,17 @@
                 'studyPausedAccum',
                 'studyPauseHistory',
                 'studyPauseStart',
+                // 計測中の途中経過と自動停止の予約は、その端末の今のセッションだけのもの
+                'studyRunningAnchor',
+                'studyFocusAnchor',
+                'studyBreakAccum',
+                'auto_stop_timer_state',
+                'auto_stop_music_state',
                 'music_resume_pending',
                 'music_resume_index',
                 'music_resume_time',
+                'music_resume_saved_at',
+                'music_resume_is_yt',
                 // 音楽は settings ではなく music セクションとして別途エクスポートする
                 'music_playlists_v2',
                 'musicPlaylist',
@@ -33513,6 +33531,14 @@
                 'studyPausedAccum',
                 'studyPauseHistory',
                 'studyPauseStart',
+                // 古いバックアップに入っていても、計測中の途中経過や自動停止の予約は持ち込まない
+                'studyRunningAnchor',
+                'studyFocusAnchor',
+                'studyBreakAccum',
+                'auto_stop_timer_state',
+                'auto_stop_music_state',
+                'music_resume_saved_at',
+                'music_resume_is_yt',
                 'todo_notified',
                 'settings_tab',
                 'qr_transfer_pending',
@@ -36676,16 +36702,11 @@
                     const MAX_SESSION_HOURS = 24; // セッションの最大時間(24時間)
 
                     // セッション開始時刻が未来または24時間以上前の場合は無視
-                    if (startTime_ms > now || (now - startTime_ms) > MAX_SESSION_HOURS * 60 * 60 * 1000) {
-                        // 古いクッキーをクリア
-                        setCookie('studyStartTime', '', -1);
-                        setCookie('studyRunningAnchor', '', -1);
-                        setCookie('studyPaused', '', -1);
-                        setCookie('studyPausedAccum', '', -1);
-                        setCookie('studyPauseHistory', '', -1);
-                        setCookie('studyPauseStart', '', -1);
-                        setCookie('studyFocusAnchor', '', -1);
-                        setCookie('studyBreakAccum', '', -1);
+                    // (未来のときは端末の時計がずれているだけかもしれないので、消さずに残しておく)
+                    if (startTime_ms > now) return;
+                    if ((now - startTime_ms) > MAX_SESSION_HOURS * 60 * 60 * 1000) {
+                        // 古い計測状態を消す(Cookie だけでなく localStorage も。残ると開くたびにここで捨て直し、バックアップにも混ざる)
+                        clearStoredSessionState();
                         return;
                     }
 
@@ -36699,14 +36720,7 @@
 
                     // pausedAccum の妥当性チェック(負数や異常に大きい値は無視)
                     if (pausedAccum < 0 || pausedAccum > MAX_SESSION_HOURS * 60 * 60 * 1000) {
-                        setCookie('studyStartTime', '', -1);
-                        setCookie('studyRunningAnchor', '', -1);
-                        setCookie('studyPaused', '', -1);
-                        setCookie('studyPausedAccum', '', -1);
-                        setCookie('studyPauseHistory', '', -1);
-                        setCookie('studyPauseStart', '', -1);
-                        setCookie('studyFocusAnchor', '', -1);
-                        setCookie('studyBreakAccum', '', -1);
+                        clearStoredSessionState();
                         return;
                     }
 
