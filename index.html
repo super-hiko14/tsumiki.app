@@ -18567,6 +18567,13 @@
                     </div>
                 </div>
                 <div class="toggle-item">
+                    <span data-i18n="keepScreenOnSetting">計測中は画面を消さない</span>
+                    <div class="toggle-switch" id="toggleKeepScreenOn" onclick="toggleKeepScreenOnSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" id="keepScreenOnNote" data-i18n="keepScreenOnNote">タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。</div>
+                <div class="toggle-item">
                     <span data-i18n="tsumikiDropSetting">勉強を終えたら積み木を見せる</span>
                     <div class="toggle-switch" id="toggleTsumikiDrop" onclick="toggleTsumikiDropSetting()">
                         <div class="toggle-slider"></div>
@@ -19646,6 +19653,9 @@
                     themeImageFailed: 'この画像は読み込めませんでした。',
                     themeImageNoColor: 'この画像からは色を取れませんでした(白黒に近い画像です)。',
                     lockSettingsDuringTimer: 'タイマー作動中は設定を固定',
+                    keepScreenOnSetting: '計測中は画面を消さない',
+                    keepScreenOnNote: 'タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。',
+                    keepScreenOnUnsupported: 'このブラウザは画面を消さない機能に対応していません',
                     tsumikiDropSetting: '勉強を終えたら積み木を見せる',
                     tsumikiDropGained: '積み木が{n}個ふえました',
                     tsumikiDropGainedOne: '積み木が1個ふえました',
@@ -20749,6 +20759,9 @@
                     themeImageFailed: 'This image could not be loaded.',
                     themeImageNoColor: 'No color could be taken from this image (it is close to black and white).',
                     lockSettingsDuringTimer: 'Lock Settings during Timer',
+                    keepScreenOnSetting: 'Keep screen on while timing',
+                    keepScreenOnNote: 'While the timer is running, your screen will not dim or lock on its own. It turns off as usual when paused or when you switch to another app.',
+                    keepScreenOnUnsupported: 'This browser cannot keep the screen on',
                     tsumikiDropSetting: 'Show blocks when you finish',
                     tsumikiDropGained: '{n} new blocks',
                     tsumikiDropGainedOne: '1 new block',
@@ -43891,6 +43904,46 @@
             }
 
             function toggleEndConfirmSetting() { toggleSimpleFeatureSetting('toggleEndConfirm', 'feature_end_confirm'); }
+
+            // ── 計測中は画面を消さない(Screen Wake Lock) ──
+            // はじめはオン。タイマーが動いていて、画面が見えているときだけロックを持つ
+            let screenWakeLock = null;
+            let screenWakeLockPending = false;
+            function isKeepScreenOnEnabled() { return getData('feature_keep_screen_on') !== 'false'; }
+            function isScreenWakeLockSupported() { return 'wakeLock' in navigator && typeof navigator.wakeLock.request === 'function'; }
+
+            function toggleKeepScreenOnSetting() {
+                toggleSimpleFeatureSetting('toggleKeepScreenOn', 'feature_keep_screen_on');
+                syncScreenWakeLock();
+            }
+
+            async function syncScreenWakeLock() {
+                if (!isScreenWakeLockSupported()) return;
+                const want = isKeepScreenOnEnabled() && startTime !== null && !isPaused && document.visibilityState === 'visible';
+                if (want && !screenWakeLock && !screenWakeLockPending) {
+                    screenWakeLockPending = true;
+                    try {
+                        const lock = await navigator.wakeLock.request('screen');
+                        screenWakeLock = lock;
+                        // 別のタブに移るなどでブラウザが外したときは、持っていないことにする(戻ったらまた取る)
+                        lock.addEventListener('release', () => { if (screenWakeLock === lock) screenWakeLock = null; });
+                    } catch (e) {
+                        // 省電力モードなどで断られたときは、何もしない
+                    } finally {
+                        screenWakeLockPending = false;
+                    }
+                    // 取っている間にタイマーが止まっていたら、すぐ外す
+                    if (screenWakeLock && !(isKeepScreenOnEnabled() && startTime !== null && !isPaused)) syncScreenWakeLock();
+                } else if (!want && screenWakeLock) {
+                    const lock = screenWakeLock;
+                    screenWakeLock = null;
+                    try { await lock.release(); } catch (e) { }
+                }
+            }
+
+            // タイマーの開始・一時停止・終了はいろいろな所から行われるので、状態を数秒ごとに見て合わせる
+            document.addEventListener('visibilitychange', syncScreenWakeLock);
+            setInterval(syncScreenWakeLock, 2000);
             function toggleAutoStopLogSetting() { toggleSimpleFeatureSetting('toggleAutoStopLog', 'feature_auto_stop_log'); }
             function toggleAutoStopStopMusicSetting() { toggleSimpleFeatureSetting('toggleAutoStopStopMusic', 'feature_auto_stop_stop_music'); }
             function toggleAutoStopFadeoutSetting() { toggleSimpleFeatureSetting('toggleAutoStopFadeout', 'feature_auto_stop_fadeout'); }
@@ -43933,6 +43986,10 @@
                     getTodoHistorySince();
                     startTodoReminderLoop();
                     setToggleActive('toggleEndConfirm', isEndConfirmEnabled());
+                    setToggleActive('toggleKeepScreenOn', isKeepScreenOnEnabled());
+                    // 対応していないブラウザでは、そのことを説明に足す
+                    const keepScreenOnNote = document.getElementById('keepScreenOnNote');
+                    if (keepScreenOnNote && !isScreenWakeLockSupported()) keepScreenOnNote.textContent = getText('keepScreenOnNote') + ' ' + getText('keepScreenOnUnsupported') + (currentLanguage === 'en' ? '.' : '。');
                     const endConfirmThresholdInput = document.getElementById('endConfirmThresholdInput');
                     if (endConfirmThresholdInput) endConfirmThresholdInput.value = String(getEndConfirmThresholdMinutes());
                     setToggleActive('toggleAutoStopLog', isAutoStopLogEnabled());
