@@ -44176,7 +44176,8 @@
                 popup.style.position = 'fixed';
                 popup.style.left = '10px';
                 popup.style.right = '10px';
-                const top = getMiniPlayerPosition().startsWith('top');
+                // スマホのバーはいつも画面の下(上にするとメニューのすぐ下、ページのまん中に出てじゃまになるため)
+                const top = false;
                 popup.classList.toggle('mp-at-top', top);
                 if (top) {
                     popup.style.bottom = 'auto';
@@ -44224,7 +44225,7 @@
                 if (!popup || !popup.classList.contains('visible')) return;
                 const pos = getMiniPlayerPosition();
                 if (!pos.startsWith('top')) return;
-                if (isMiniPillMode()) { popup.style.top = getMiniPlayerTopY() + 'px'; adjustMiniPlayerTopOverlap(popup); return; }
+                if (isMiniPillMode()) return;
                 // メニューがスクロールで消える際にY座標を更新
                 popup.style.top = getMiniPlayerTopY() + 'px';
                 adjustMiniPlayerTopOverlap(popup);
