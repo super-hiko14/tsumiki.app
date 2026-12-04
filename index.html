@@ -38065,8 +38065,8 @@
                 let start, end, title;
                 const slots = []; // { from, to, label, tip }
                 if (range === 'week') {
-                    const thisMonday = addDays(today, -((today.getDay() + 6) % 7));
-                    start = addDays(thisMonday, -7 * offset);
+                    // 週は日曜はじまり(「今週」ページ・カレンダー・検索の「今週」とそろえる)
+                    start = addDays(wcalWeekStart(today), -7 * offset);
                     end = addDays(start, 6);
                     for (let i = 0; i < 7; i++) {
                         const d = addDays(start, i);
