@@ -4,7 +4,7 @@
 // ･Google Fonts … 同じく保存して、ネットがなくても文字の形が変わらないようにする
 // ･それ以外(アクセス解析･YouTube など)… 何もしない
 
-const CACHE = 'tsumiki-v5';
+const CACHE = 'tsumiki-v6';
 const FONT_CACHE = 'tsumiki-fonts-v1';
 const NETWORK_TIMEOUT_MS = 4000;
 
