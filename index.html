@@ -30235,15 +30235,17 @@
             function getRelativeSearchRange(word) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const day = 86400000;
+                // 夏時間の切り替わる日は1日が23/25時間になるので、ミリ秒を足さずに日付で数える
+                const dayAt = (base, n) => wcalAddDays(base, n).getTime();
                 const t = today.getTime();
-                const weekStart = wcalWeekStart(today).getTime();
+                const weekStartDate = wcalWeekStart(today);
+                const weekStart = weekStartDate.getTime();
                 const y = today.getFullYear(), m = today.getMonth();
                 const ranges = {
-                    today: [t, t + day],
-                    yesterday: [t - day, t],
-                    thisweek: [weekStart, weekStart + 7 * day],
-                    lastweek: [weekStart - 7 * day, weekStart],
+                    today: [t, dayAt(today, 1)],
+                    yesterday: [dayAt(today, -1), t],
+                    thisweek: [weekStart, dayAt(weekStartDate, 7)],
+                    lastweek: [dayAt(weekStartDate, -7), weekStart],
                     thismonth: [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()],
                     lastmonth: [new Date(y, m - 1, 1).getTime(), new Date(y, m, 1).getTime()],
                     thisyear: [new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime()],
@@ -32817,7 +32819,8 @@
                 history = history ? JSON.parse(history) : [];
 
                 const dayStart = dailyTimelineDate.getTime();
-                const dayEnd = dayStart + 86400000;
+                // 夏時間の切り替わる日は24時間ではないので、次の日の0時を終わりにする
+                const dayEnd = new Date(dailyTimelineDate.getFullYear(), dailyTimelineDate.getMonth(), dailyTimelineDate.getDate() + 1).getTime();
 
                 const daySessions = history.filter(item => {
                     const start = new Date(item.start).getTime();
@@ -38772,7 +38775,8 @@
                 history.forEach(item => {
                     const s = new Date(item.start);
                     if (s < start || s >= end) return;
-                    const d = days[Math.floor((startOfLocalDay(s) - start) / 86400000)];
+                    // 夏時間をまたぐ週は日の長さが23/25時間になるので、切り捨てると前の曜日にずれる
+                    const d = days[Math.round((startOfLocalDay(s) - start) / 86400000)];
                     if (!d) return;
                     const ms = item.duration || 0;
                     d.ms += ms;
@@ -39151,7 +39155,7 @@
                 if (details) {
                     const now = new Date();
                     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-                    const weekStart = todayStart - 6 * 86400000;
+                    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
                     let todayMs = 0, weekMs = 0;
                     history.forEach(item => {
                         const s = new Date(item.start).getTime();
@@ -39918,7 +39922,7 @@
                 const remaining = book.total - book.done;
                 // 直近7日(今日を含む)の1日あたり。登録して7日たっていなければ、登録してからの日数でならす
                 const created = startOfLocalDay(new Date(book.createdAt));
-                const age = isNaN(created.getTime()) ? 7 : Math.floor((today - created) / 86400000) + 1;
+                const age = isNaN(created.getTime()) ? 7 : Math.round((today - created) / 86400000) + 1;
                 const span = Math.min(7, Math.max(1, age));
                 const days = [];
                 let sum = 0;
