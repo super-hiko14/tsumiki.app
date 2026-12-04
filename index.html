@@ -2963,6 +2963,129 @@
             margin-top: 16px;
         }
 
+        /* 環境音 */
+        .ambient-panel {
+            background: var(--panel-light);
+            border-radius: 24px;
+            padding: 16px 20px 14px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .dark .ambient-panel {
+            background: var(--panel-dark);
+        }
+
+        .ambient-head {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ambient-head h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 400;
+            opacity: 0.85;
+        }
+
+        .ambient-sub {
+            font-size: 0.72rem;
+            opacity: 0.5;
+        }
+
+        .ambient-chips {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .ambient-chip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 4px 10px;
+            border: none;
+            border-radius: 16px;
+            background: rgba(128, 128, 128, 0.1);
+            color: inherit;
+            font: inherit;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            min-width: 0;
+        }
+
+        .ambient-chip span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .ambient-chip svg {
+            width: 22px;
+            height: 22px;
+            opacity: 0.75;
+        }
+
+        .ambient-chip:active {
+            transform: scale(0.96);
+        }
+
+        .light .ambient-chip[aria-pressed="true"] {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .dark .ambient-chip[aria-pressed="true"] {
+            background: var(--primary-color-dark);
+            color: #1b1f24;
+        }
+
+        .ambient-chip[aria-pressed="true"] svg {
+            opacity: 1;
+            animation: ambientBreath 3.2s ease-in-out infinite;
+        }
+
+        @keyframes ambientBreath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ambient-chip[aria-pressed="true"] svg { animation: none; }
+        }
+
+        .ambient-chip:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .ambient-volume {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .ambient-volume svg {
+            width: 18px;
+            height: 18px;
+            opacity: 0.55;
+            flex-shrink: 0;
+        }
+
+        .volume-slider.ambient-volume-slider {
+            flex: 1;
+            width: auto;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
         .playlist-header {
             display: flex;
             justify-content: space-between;
@@ -17759,6 +17882,25 @@
                     </div>
                 </div>
 
+                <!-- 環境音: 音声ファイルを使わず、ブラウザの中で作って流す。重ねて流せる -->
+                <div class="ambient-panel" id="ambientPanel">
+                    <div class="ambient-head">
+                        <h3 data-i18n="ambientTitle">環境音</h3>
+                        <span class="ambient-sub" data-i18n="ambientSub">音楽と一緒に流せます</span>
+                    </div>
+                    <div class="ambient-chips" role="group" aria-label="環境音" data-i18n-aria="ambientTitle">
+                        <button type="button" class="ambient-chip" data-ambient="rain" aria-pressed="false" onclick="toggleAmbientSound('rain')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 7"/><line x1="9" y1="17" x2="8" y2="20"/><line x1="13" y1="17" x2="12" y2="20"/><line x1="17" y1="17" x2="16" y2="20"/></svg><span data-i18n="ambient_rain">雨</span></button>
+                        <button type="button" class="ambient-chip" data-ambient="waves" aria-pressed="false" onclick="toggleAmbientSound('waves')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/><path d="M3 14c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/><path d="M3 19c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0"/></svg><span data-i18n="ambient_waves">波</span></button>
+                        <button type="button" class="ambient-chip" data-ambient="fire" aria-pressed="false" onclick="toggleAmbientSound('fire')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.2 2.4-5 3.4-8.4.4 1.6 1.4 2.6 2.4 3 .2-2.8 1.6-5.2 3.4-7 .4 3.4 2.8 5.6 2.8 9.6 0 4-2.6 8.4-6 8.4z"/><path d="M12 21c-1.4 0-2.4-1-2.4-2.4 0-1.6 1.4-2.4 2.4-4 1 1.6 2.4 2.4 2.4 4 0 1.4-1 2.4-2.4 2.4z"/></svg><span data-i18n="ambient_fire">焚き火</span></button>
+                        <button type="button" class="ambient-chip" data-ambient="white" aria-pressed="false" onclick="toggleAmbientSound('white')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/></svg><span data-i18n="ambient_white">ノイズ</span></button>
+                    </div>
+                    <div class="ambient-volume">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>
+                        <input id="ambientVolume" type="range" min="0" max="1" step="0.01" value="0.5" class="volume-slider ambient-volume-slider"
+                            aria-label="環境音の音量" data-i18n-aria="ambientVolume" oninput="setAmbientVolume(this.value)">
+                    </div>
+                </div>
+
                 <div class="playlist-section">
                     <!-- プレイリストの切り替え: 押すだけで切り替わるタブ -->
                     <div class="pl-tabs" id="playlistTabs" role="tablist" aria-label="プレイリスト"
@@ -19466,6 +19608,13 @@
                     themeImageFailed: 'この画像は読み込めませんでした。',
                     themeImageNoColor: 'この画像からは色を取れませんでした(白黒に近い画像です)。',
                     lockSettingsDuringTimer: 'タイマー作動中は設定を固定',
+                    ambientTitle: '環境音',
+                    ambientSub: '音楽と一緒に流せます',
+                    ambientVolume: '環境音の音量',
+                    ambient_rain: '雨',
+                    ambient_waves: '波',
+                    ambient_fire: '焚き火',
+                    ambient_white: 'ノイズ',
                     tsumikiDropSetting: '勉強を終えたら積み木を見せる',
                     tsumikiDropGained: '積み木が{n}個ふえました',
                     tsumikiDropGainedOne: '積み木が1個ふえました',
@@ -20560,6 +20709,13 @@
                     themeImageFailed: 'This image could not be loaded.',
                     themeImageNoColor: 'No color could be taken from this image (it is close to black and white).',
                     lockSettingsDuringTimer: 'Lock Settings during Timer',
+                    ambientTitle: 'Ambient sounds',
+                    ambientSub: 'Mix with your music',
+                    ambientVolume: 'Ambient volume',
+                    ambient_rain: 'Rain',
+                    ambient_waves: 'Waves',
+                    ambient_fire: 'Fire',
+                    ambient_white: 'Noise',
                     tsumikiDropSetting: 'Show blocks when you finish',
                     tsumikiDropGained: '{n} new blocks',
                     tsumikiDropGainedOne: '1 new block',
@@ -25409,6 +25565,8 @@
                         audio.pause();
                         updatePlayPauseUI(false);
                     }
+                    // 環境音も一緒に止める
+                    if (typeof stopAllAmbientSounds === 'function') stopAllAmbientSounds();
                 }
                 const endTime = endAt instanceof Date && !isNaN(endAt.getTime()) ? endAt : new Date();
                 if (isPaused) {
@@ -43520,6 +43678,196 @@
                 syncAutoStopCustomInputs(minutes);
                 setMusicAutoStop(minutes);
             }
+
+
+            // ── 環境音 ──
+            // 雨・波・焚き火・ホワイトノイズを、音声ファイルを使わずに Web Audio で作る。いくつでも重ねて流せる
+            const ambient = { ctx: null, master: null, buffers: {}, playing: {} };
+
+            function getAmbientVolume() {
+                const v = parseFloat(getData('ambient_volume'));
+                return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+            }
+
+            function ensureAmbientContext() {
+                if (ambient.ctx) return ambient.ctx;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                const ctx = new AC();
+                ambient.ctx = ctx;
+                ambient.master = ctx.createGain();
+                // スライダーは2乗で効かせる(小さい音の所を細かく決められるように)
+                ambient.master.gain.value = Math.pow(getAmbientVolume(), 2);
+                ambient.master.connect(ctx.destination);
+                // 白・ピンク・ブラウンのノイズを、8秒ぶん1回だけ作ってループさせる
+                const len = ctx.sampleRate * 8;
+                const make = fill => { const buf = ctx.createBuffer(2, len, ctx.sampleRate); for (let ch = 0; ch < 2; ch++) fill(buf.getChannelData(ch)); return buf; };
+                ambient.buffers.white = make(d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+                ambient.buffers.pink = make(d => {
+                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                    for (let i = 0; i < d.length; i++) {
+                        const w = Math.random() * 2 - 1;
+                        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.96900 * b2 + w * 0.1538520;
+                        b3 = 0.86650 * b3 + w * 0.3104856; b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+                        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+                    }
+                });
+                ambient.buffers.brown = make(d => {
+                    let last = 0;
+                    for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+                });
+                return ctx;
+            }
+
+            function ambientNoise(type) {
+                const src = ambient.ctx.createBufferSource();
+                src.buffer = ambient.buffers[type];
+                src.loop = true;
+                // 同じ所から始まらないように、ループの位置をずらす
+                src.start(0, Math.random() * 8);
+                return src;
+            }
+
+            function ambientFilter(type, freq, q) {
+                const f = ambient.ctx.createBiquadFilter();
+                f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+                return f;
+            }
+
+            // 1つの音を作る。止めるときに呼ぶ stop を返す
+            function buildAmbientSound(kind) {
+                const ctx = ambient.ctx;
+                const out = ctx.createGain();
+                out.gain.value = 0;
+                out.connect(ambient.master);
+                const nodes = [];
+                const timers = [];
+
+                if (kind === 'white') {
+                    const src = ambientNoise('white');
+                    const lp = ambientFilter('lowpass', 7000);
+                    const g = ctx.createGain(); g.gain.value = 0.35;
+                    src.connect(lp).connect(g).connect(out);
+                    nodes.push(src);
+                } else if (kind === 'rain') {
+                    // ザーッという本体
+                    const src = ambientNoise('pink');
+                    const hp = ambientFilter('highpass', 400);
+                    const lp = ambientFilter('lowpass', 9000);
+                    const g = ctx.createGain(); g.gain.value = 0.9;
+                    src.connect(hp).connect(lp).connect(g).connect(out);
+                    // 強くなったり弱くなったりをゆっくり
+                    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+                    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.18;
+                    lfo.connect(lfoGain).connect(g.gain); lfo.start();
+                    nodes.push(src, lfo);
+                    // ぽつぽつと当たる粒
+                    const drop = () => {
+                        const t = ctx.currentTime;
+                        const s = ctx.createBufferSource(); s.buffer = ambient.buffers.white;
+                        const bp = ambientFilter('bandpass', 2500 + Math.random() * 3500, 6);
+                        const e = ctx.createGain(); e.gain.setValueAtTime(0, t);
+                        e.gain.linearRampToValueAtTime(0.25 + Math.random() * 0.35, t + 0.003);
+                        e.gain.exponentialRampToValueAtTime(0.001, t + 0.03 + Math.random() * 0.05);
+                        s.connect(bp).connect(e).connect(out);
+                        s.start(t, Math.random() * 7); s.stop(t + 0.12);
+                    };
+                    timers.push(setInterval(() => { if (Math.random() < 0.7) drop(); }, 45));
+                } else if (kind === 'waves') {
+                    const src = ambientNoise('brown');
+                    const lp = ambientFilter('lowpass', 600);
+                    const g = ctx.createGain(); g.gain.value = 0.55;
+                    src.connect(lp).connect(g).connect(out);
+                    // 寄せては返す(約9秒)。音量と明るさを一緒に動かす
+                    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+                    const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.45;
+                    lfo.connect(lfoGain).connect(g.gain);
+                    const lfoF = ctx.createGain(); lfoF.gain.value = 350;
+                    lfo.connect(lfoF).connect(lp.frequency);
+                    lfo.start();
+                    // しぶきのサーッという音を少しだけ
+                    const foam = ambientNoise('pink');
+                    const fhp = ambientFilter('highpass', 2000);
+                    const fg = ctx.createGain(); fg.gain.value = 0.05;
+                    const lfoFoam = ctx.createGain(); lfoFoam.gain.value = 0.05;
+                    lfo.connect(lfoFoam).connect(fg.gain);
+                    foam.connect(fhp).connect(fg).connect(out);
+                    nodes.push(src, lfo, foam);
+                } else if (kind === 'fire') {
+                    // ゴーッという低い燃える音
+                    const src = ambientNoise('brown');
+                    const lp = ambientFilter('lowpass', 400);
+                    const g = ctx.createGain(); g.gain.value = 0.6;
+                    src.connect(lp).connect(g).connect(out);
+                    nodes.push(src);
+                    // パチパチはぜる音
+                    const crackle = () => {
+                        const t = ctx.currentTime;
+                        const n = 1 + Math.floor(Math.random() * 3);
+                        for (let i = 0; i < n; i++) {
+                            const at = t + i * (0.01 + Math.random() * 0.04);
+                            const s = ctx.createBufferSource(); s.buffer = ambient.buffers.white;
+                            const hp = ambientFilter('bandpass', 1500 + Math.random() * 4000, 1.5);
+                            const e = ctx.createGain(); e.gain.setValueAtTime(0, at);
+                            e.gain.linearRampToValueAtTime(0.3 + Math.random() * 0.7, at + 0.002);
+                            e.gain.exponentialRampToValueAtTime(0.001, at + 0.015 + Math.random() * 0.04);
+                            s.connect(hp).connect(e).connect(out);
+                            s.start(at, Math.random() * 7); s.stop(at + 0.08);
+                        }
+                    };
+                    timers.push(setInterval(() => { if (Math.random() < 0.22) crackle(); }, 90));
+                }
+
+                // ふわっと入る
+                out.gain.setTargetAtTime(1, ctx.currentTime, 0.4);
+                return () => {
+                    timers.forEach(clearInterval);
+                    const t = ctx.currentTime;
+                    out.gain.cancelScheduledValues(t);
+                    out.gain.setTargetAtTime(0, t, 0.25);
+                    setTimeout(() => {
+                        nodes.forEach(n => { try { n.stop(); } catch (e) { } });
+                        try { out.disconnect(); } catch (e) { }
+                    }, 1500);
+                };
+            }
+
+            function toggleAmbientSound(kind) {
+                const ctx = ensureAmbientContext();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume();
+                if (ambient.playing[kind]) {
+                    ambient.playing[kind]();
+                    delete ambient.playing[kind];
+                } else {
+                    ambient.playing[kind] = buildAmbientSound(kind);
+                }
+                updateAmbientUI();
+            }
+
+            function stopAllAmbientSounds() {
+                Object.keys(ambient.playing).forEach(kind => { ambient.playing[kind](); delete ambient.playing[kind]; });
+                updateAmbientUI();
+            }
+
+            function setAmbientVolume(value) {
+                const v = Math.min(1, Math.max(0, parseFloat(value) || 0));
+                saveData('ambient_volume', String(v));
+                if (ambient.master) ambient.master.gain.setTargetAtTime(Math.pow(v, 2), ambient.ctx.currentTime, 0.05);
+                const slider = document.getElementById('ambientVolume');
+                if (slider) slider.style.setProperty('--vol', `${Math.round(v * 100)}%`);
+            }
+
+            function updateAmbientUI() {
+                document.querySelectorAll('.ambient-chip[data-ambient]').forEach(chip => {
+                    chip.setAttribute('aria-pressed', ambient.playing[chip.dataset.ambient] ? 'true' : 'false');
+                });
+            }
+
+            window.addEventListener('load', () => {
+                const slider = document.getElementById('ambientVolume');
+                if (slider) { slider.value = String(getAmbientVolume()); slider.style.setProperty('--vol', `${Math.round(getAmbientVolume() * 100)}%`); }
+            });
 
             // ── 設定トグル ──
             function toggleSimpleFeatureSetting(toggleId, storageKey) {
