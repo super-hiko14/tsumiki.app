@@ -6821,39 +6821,14 @@
             opacity: 0.7;
         }
 
-        .calendar-day-event-add {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 4px;
+        /* 終えたToDo(予定)はうすく */
+        .calendar-day-event.is-done {
+            opacity: 0.45;
         }
 
-        .calendar-day-event-add #calendarAddEventInput {
-            flex: 1 1 100%;
-            min-width: 0;
-            margin: 0;
-        }
-
-        .calendar-day-event-add .primary {
-            flex: 0 0 auto;
-        }
-
-        .calendar-event-time-input {
-            flex: 1 1 auto;
-            min-width: 0;
-            min-height: 44px;
-            padding: 0 14px;
-            border: none;
-            border-radius: 999px;
-            font: inherit;
-            font-size: 0.85rem;
-            color: inherit;
-            background: var(--panel-light);
-        }
-
-        .dark .calendar-event-time-input {
-            background: var(--panel-dark-2);
-            color-scheme: dark;
+        .cal-event-item.is-done .cal-event-title {
+            opacity: 0.45;
+            text-decoration: line-through;
         }
 
         .cal-event-item {
@@ -7039,6 +7014,21 @@
         }
 
         /* ToDoビュー切り替えメニュー */
+        /* ToDoのページに出すもの(設定 → ToDo で切れる) */
+        .todo-view-menu[hidden],
+        .todo-filter[hidden],
+        .todo-today[hidden] {
+            display: none !important;
+        }
+
+        /* カレンダーの日付の画面: シンプルにしたときは、勉強時間･見出し･細かい設定をしまう */
+        .calendar-day-dialog-overlay.is-simple .calendar-day-study-time,
+        .calendar-day-dialog-overlay.is-simple .calendar-day-section-title,
+        .calendar-day-dialog-overlay.is-simple .calendar-day-add-title,
+        .calendar-day-dialog-overlay.is-simple #todoAddOptionsCalendar {
+            display: none !important;
+        }
+
         .todo-view-menu {
             display: flex;
             gap: 10px;
@@ -18189,25 +18179,12 @@
                     data-i18n="closeButton">閉じる</button>
             </div>
             <div class="calendar-day-study-time" id="calendarDayStudyTime"></div>
-            <!-- 予定(チェックのない、その日の用事。ToDoとは別) -->
-            <div class="calendar-day-events-section">
-                <h4 class="calendar-day-section-title" data-i18n="calendarEventsTitle">予定</h4>
-                <div class="calendar-day-events" id="calendarDayEvents"></div>
-                <div class="calendar-day-event-add">
-                    <input type="text" id="calendarAddEventInput" class="todo-input" placeholder="予定を入力(例: 英検・塾)"
-                        data-i18n="calendarEventPlaceholder" maxlength="80" autocomplete="off"
-                        onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); addCalendarEvent(); }">
-                    <input type="time" id="calendarAddEventTime" class="calendar-event-time-input" aria-label="時刻(なくてもよい)"
-                        data-i18n-aria="calendarEventTimeAria">
-                    <button type="button" class="primary" onclick="addCalendarEvent()" data-i18n="addButton">追加</button>
-                </div>
-            </div>
             <h4 class="calendar-day-section-title" data-i18n="calendarTodosTitle">ToDo</h4>
             <div class="calendar-day-todos" id="calendarDayTodos">
                 <!-- ToDoリストがここに表示される -->
             </div>
             <div class="calendar-day-add-form">
-                <h4 style="margin: 0 0 15px 0; font-size: 1rem;" data-i18n="calendarAddTodoTitle">新しいToDoを追加</h4>
+                <h4 class="calendar-day-add-title" style="margin: 0 0 15px 0; font-size: 1rem;" data-i18n="calendarAddTodoTitle">新しいToDoを追加</h4>
                 <div style="display: flex; gap: 10px; margin-bottom: 10px;">
                     <input type="text" id="calendarAddTodoInput" placeholder="タスクを入力" class="todo-input"
                         data-i18n="calendarAddTodoPlaceholder">
@@ -19688,6 +19665,33 @@
                 <div class="setting-note" id="todoDisabledNote" data-i18n="todoDisabledNote" hidden>
                     ToDoは「基本」の「使う機能」でオンにできます。</div>
                 <div id="todoRelatedSettings">
+                <!-- ToDoのページに出すもの(v1.27.0A)。それぞれ切れる -->
+                <div class="toggle-item">
+                    <span data-i18n="todoCalendarTabSetting">ToDoの中のカレンダー</span>
+                    <div class="toggle-switch" id="toggleTodoCalendarTab" onclick="toggleTodoFeature('todo_calendar_tab')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" id="todoCalendarTabNote" data-i18n="todoCalendarTabNote" hidden>
+                    メニューにカレンダーを出しているので、ToDoの中には出していません。</div>
+                <div class="toggle-item">
+                    <span data-i18n="todoTodayBoxSetting">ToDoの上に今日の残りのタスクを表示</span>
+                    <div class="toggle-switch" id="toggleTodoTodayBox" onclick="toggleTodoFeature('todo_today_box')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="toggle-item">
+                    <span data-i18n="calendarDaySimpleSetting">カレンダーの日付の画面をシンプルにする</span>
+                    <div class="toggle-switch" id="toggleCalendarDaySimple" onclick="toggleTodoFeature('calendar_day_simple')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="toggle-item">
+                    <span data-i18n="todoFilterBarSetting">ToDoの絞り込み(今日・すべて・繰り返し)</span>
+                    <div class="toggle-switch" id="toggleTodoFilterBar" onclick="toggleTodoFeature('todo_filter_bar')">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
                 <div class="toggle-item">
                     <span data-i18n="todoRepeatCalendarSetting">繰り返しToDoをカレンダーに表示</span>
                     <div class="toggle-switch" id="toggleTodoRepeatCalendar" onclick="toggleTodoRepeatCalendar()">
@@ -21051,14 +21055,10 @@
                     calendarLegendMissed: '期限切れの未完了あり',
                     calendarLegendStudy: '濃いほど長く勉強した日',
                     calendarLegendEvent: '予定',
-                    calendarEventsTitle: '予定',
                     calendarTodosTitle: 'ToDo',
-                    calendarEventPlaceholder: '予定を入力(例: 英検・塾)',
-                    calendarEventTimeAria: '時刻(なくてもよい)',
-                    calendarNoEvents: 'この日の予定はありません',
                     calendarAgendaToday: '今日の予定',
                     calendarAgendaUpcoming: 'これからの予定',
-                    calendarAgendaEmpty: '日付を押すと、予定を入れられます',
+                    calendarAgendaEmpty: '日付を押すと、その日のToDo(予定)を入れられます',
                     calendarAgendaTomorrow: '明日',
                     calendarAgendaInDays: '{n}日後',
                     calendarAgendaNoneToday: '今日の予定はありません',
@@ -22130,14 +22130,10 @@
                     calendarLegendMissed: 'Overdue',
                     calendarLegendStudy: 'Darker = more study time',
                     calendarLegendEvent: 'Event',
-                    calendarEventsTitle: 'Events',
                     calendarTodosTitle: 'ToDo',
-                    calendarEventPlaceholder: 'Add an event (e.g. exam, class)',
-                    calendarEventTimeAria: 'Time (optional)',
-                    calendarNoEvents: 'No events on this day',
                     calendarAgendaToday: 'Today',
                     calendarAgendaUpcoming: 'Upcoming',
-                    calendarAgendaEmpty: 'Tap a date to add an event',
+                    calendarAgendaEmpty: 'Tap a date to add a ToDo (plan) for that day',
                     calendarAgendaTomorrow: 'Tomorrow',
                     calendarAgendaInDays: 'In {n} days',
                     calendarAgendaNoneToday: 'No events today',
@@ -22601,10 +22597,14 @@
                 undoDelPlaylist: 'プレイリスト「{name}」を削除しました',
                 undoDelDeck: 'デッキ「{name}」を削除しました',
                 undoDelCard: 'カードを削除しました',
-                undoDelEvent: '予定を削除しました',
                 undoDelBook: '「{name}」を削除しました',
                 todoPeekOpen: 'ToDoを開く',
                 todoTimerLineSetting: 'タイマーの下に今日の残りのタスクを表示',
+                todoCalendarTabSetting: 'ToDoの中のカレンダー',
+                todoCalendarTabNote: 'メニューにカレンダーを出しているので、ToDoの中には出していません。',
+                todoTodayBoxSetting: 'ToDoの上に今日の残りのタスクを表示',
+                calendarDaySimpleSetting: 'カレンダーの日付の画面をシンプルにする',
+                todoFilterBarSetting: 'ToDoの絞り込み(今日・すべて・繰り返し)',
 
                 books: '教材',
                 booksEmpty: '参考書や問題集を登録すると、どこまで進んだかと、終わる日の目安がわかります。',
@@ -22688,10 +22688,14 @@
                 undoDelPlaylist: 'Playlist "{name}" deleted',
                 undoDelDeck: 'Deck "{name}" deleted',
                 undoDelCard: 'Card deleted',
-                undoDelEvent: 'Event deleted',
                 undoDelBook: '"{name}" deleted',
                 todoPeekOpen: 'Open To-do',
                 todoTimerLineSetting: "Show today's remaining tasks under the timer",
+                todoCalendarTabSetting: 'Calendar inside ToDo',
+                todoCalendarTabNote: 'The calendar is in the menu, so it is not shown inside ToDo.',
+                todoTodayBoxSetting: "Show today's remaining tasks at the top of ToDo",
+                calendarDaySimpleSetting: 'Simple day view in the calendar',
+                todoFilterBarSetting: 'ToDo filter (Today / All / Repeat)',
 
                 books: 'Books',
                 booksEmpty: 'Add a textbook or workbook to see how far you are and when you will finish.',
@@ -24725,6 +24729,56 @@
                 const toggle = document.getElementById('toggleTodoTimerLine');
                 if (toggle) toggle.classList.toggle('active', next);
                 updateTodoLine();
+            }
+
+            // ── ToDoのページに出すもの(v1.27.0A)。どれもはじめはこれまでどおり(シンプルな日付の画面だけオフ) ──
+            const TODO_FEATURE_DEFAULTS = { todo_calendar_tab: true, todo_today_box: true, calendar_day_simple: false, todo_filter_bar: true };
+            const TODO_FEATURE_TOGGLE_IDS = { todo_calendar_tab: 'toggleTodoCalendarTab', todo_today_box: 'toggleTodoTodayBox', calendar_day_simple: 'toggleCalendarDaySimple', todo_filter_bar: 'toggleTodoFilterBar' };
+
+            function isTodoFeatureOn(key) {
+                const v = getData(key);
+                if (v === 'true') return true;
+                if (v === 'false') return false;
+                return TODO_FEATURE_DEFAULTS[key];
+            }
+
+            function toggleTodoFeature(key) {
+                if (!(key in TODO_FEATURE_DEFAULTS)) return;
+                saveData(key, isTodoFeatureOn(key) ? 'false' : 'true');
+                applyTodoFeatureSettings();
+            }
+
+            // カレンダーをメニューに出しているときは、ToDoの中のカレンダー(タブ)は出さない
+            function isTodoCalendarTabShown() {
+                if (!isTodoFeatureOn('todo_calendar_tab')) return false;
+                try { if (getMenuVisibility().calendar) return false; } catch (e) { }
+                return true;
+            }
+
+            function applyTodoFeatureSettings() {
+                Object.keys(TODO_FEATURE_TOGGLE_IDS).forEach(key => setToggleActive(TODO_FEATURE_TOGGLE_IDS[key], isTodoFeatureOn(key)));
+                let calInMenu = false;
+                try { calInMenu = !!getMenuVisibility().calendar; } catch (e) { }
+                const tabNote = document.getElementById('todoCalendarTabNote');
+                if (tabNote) tabNote.hidden = !calInMenu;
+
+                // カレンダーのタブ: 出さないときは、タブの帯ごとしまう(ToDoリストだけになるため)
+                const showTab = isTodoCalendarTabShown();
+                const viewMenu = document.querySelector('#todoPage .todo-view-menu');
+                if (viewMenu) viewMenu.hidden = !showTab;
+                if (!showTab && typeof currentTodoView !== 'undefined' && currentTodoView === 'calendar') switchTodoView('list');
+
+                const todayBox = document.getElementById('todoToday');
+                if (todayBox) todayBox.hidden = !isTodoFeatureOn('todo_today_box');
+
+                // 絞り込みを出さないときは、いつも「すべて」を見せる
+                const filterBar = document.querySelector('#todoPage .todo-filter');
+                const showFilter = isTodoFeatureOn('todo_filter_bar');
+                if (filterBar) filterBar.hidden = !showFilter;
+                if (!showFilter && typeof currentTodoFilter !== 'undefined' && currentTodoFilter !== 'all') filterTodos('all');
+
+                const dialog = document.getElementById('calendarDayDialog');
+                if (dialog) dialog.classList.toggle('is-simple', isTodoFeatureOn('calendar_day_simple'));
             }
 
             // 今日のToDoがあるときだけ「ToDo 残り3件」を出す。buckets を渡さなければ、保存してあるToDoから数える
@@ -29816,6 +29870,7 @@
 
             // 保存してあるToDoを、いまの日付に合わせた形で読む(変わったときだけ保存し直す)
             function readTodos() {
+                migrateCalendarEventsToTodos();
                 let todos;
                 try { todos = JSON.parse(getData('todos') || '[]'); } catch (e) { todos = []; }
                 if (!Array.isArray(todos)) todos = [];
@@ -30722,7 +30777,8 @@
                 const dateStr = toLocalDateKey(date);
                 const dayTodos = data.todos.filter(todo => isTodoShownOnCalendarDate(todo, date));
                 const dayStatus = dayTodos.length ? getCalendarDayStatus(dayTodos, date) : null;
-                const dayEvents = data.eventsByDate[dateStr] || [];
+                // 1回きりのToDoは「予定」として名前も出す(繰り返しのものは印だけ)
+                const dayEvents = getDayPlanTodos(dayTodos, date);
                 const cls = [];
                 if (date.toDateString() === data.today.toDateString()) cls.push('today');
                 // 勉強時間が長いほどセルの色を濃くする(0〜85%)
@@ -30732,7 +30788,7 @@
                 const holiday = getHolidayName(date);
                 const titleParts = [];
                 if (holiday) titleParts.push(holiday);
-                dayEvents.forEach(ev => titleParts.push((ev.time ? formatRepeatTime(ev.time) + ' ' : '') + ev.title));
+                dayEvents.forEach(todo => { const t = getTodoNotifyTime(todo); titleParts.push((t ? formatRepeatTime(t) + ' ' : '') + todo.text); });
                 if (dayStatus) titleParts.push(`${getText(CALENDAR_STATUS_LABEL_KEYS[dayStatus])}${dayTodos.length > 1 ? ` (${dayTodos.length})` : ''}`);
                 if (studyMs > 0) titleParts.push(`${getText('studyTime')}: ${formatChartHours(studyMs / 3600000)}`);
                 const attrs = (intensity > 0 ? ` style="--cal-intensity: ${intensity}%;"` : '')
@@ -30744,7 +30800,7 @@
                     attrs,
                     html: `<div class="calendar-day-number">${date.getDate()}</div>`
                         + (holiday ? `<div class="calendar-day-holiday">${escapeHtml(holiday)}</div>` : '')
-                        + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(ev => `<span class="calendar-day-event">${escapeHtml(ev.title)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
+                        + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(todo => `<span class="calendar-day-event${getCalendarTodoCheckState(todo, date).checked ? ' is-done' : ''}">${escapeHtml(todo.text == null ? '' : todo.text)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
                         + `<div class="calendar-todo-indicators">${dayStatus ? getCalendarIndicatorHtml(dayStatus) + count : ''}</div>`
                 };
             }
@@ -30754,10 +30810,9 @@
                 const host = document.getElementById('calendarGrid');
                 if (!host) return;
 
-                let todos = getData('todos');
-                todos = todos ? JSON.parse(todos) : [];
+                const todos = readTodos();
                 // 日別の勉強時間合計(セルの濃淡表示に使用)
-                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date(), eventsByDate: getCalendarEventsByDate() };
+                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date() };
 
                 if (!todoCalendarScroller || !todoCalendarScroller.isAttached()) {
                     monthYearDiv.textContent = formatCalendarMonthLabel(year, month);
@@ -30782,85 +30837,74 @@
                 renderCalendarAgenda();
             }
 
-            // ── カレンダーの予定(チェックのない、その日の用事。ToDoとは別に calendar_events に入れる) ──
+            // ── 予定は ToDo にまとめた(v1.27.0A) ──
+            // 日付のある1回きりのToDo(繰り返しでないもの)が「予定」の役目をする: マスに名前が出て、カレンダーのページの「今日 / これから」にも出る。
+            // v1.27.0 で入れた予定(calendar_events)は、同じ日･時刻のToDoへ移してから消す
             const CAL_EVENTS_KEY = 'calendar_events';
 
-            function getCalendarEvents() {
-                const list = safeJsonParse(getData(CAL_EVENTS_KEY) || '[]', []);
-                return Array.isArray(list)
-                    ? list.filter(ev => ev && typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) && typeof ev.title === 'string')
+            function migrateCalendarEventsToTodos() {
+                const raw = getData(CAL_EVENTS_KEY);
+                if (raw == null || raw === '') return;
+                const list = safeJsonParse(raw, []);
+                const events = Array.isArray(list)
+                    ? list.filter(ev => ev && typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) && typeof ev.title === 'string' && ev.title.trim())
                     : [];
-            }
-
-            function saveCalendarEvents(list) {
-                saveData(CAL_EVENTS_KEY, JSON.stringify(list));
-            }
-
-            // 日付順。同じ日は、時刻のないもの → 時刻の早い順 → 入れた順
-            function compareCalendarEvents(a, b) {
-                if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-                const ta = isValidRepeatTime(a.time) ? a.time : '';
-                const tb = isValidRepeatTime(b.time) ? b.time : '';
-                if (ta !== tb) {
-                    if (!ta) return -1;
-                    if (!tb) return 1;
-                    return ta.localeCompare(tb);
+                let ok = true;
+                if (events.length) {
+                    let todos = safeJsonParse(getData('todos') || '[]', []);
+                    if (!Array.isArray(todos)) todos = [];
+                    events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.at || 0) - (b.at || 0)));
+                    events.forEach(ev => {
+                        const todo = {
+                            text: ev.title.trim(),
+                            completed: false,
+                            id: generateTodoId(),
+                            repeat: 'none',
+                            priority: 'normal',
+                            createdAt: new Date(ev.at || Date.now()).toISOString(),
+                            order: getNextTodoOrder(todos),
+                            period: { start: ev.date, end: ev.date, dates: [] }
+                        };
+                        if (isValidRepeatTime(ev.time)) {
+                            const d = parseLocalDate(ev.date) || new Date();
+                            todo.repeatSchedule = { time: ev.time, weekdays: [d.getDay()], monthDay: d.getDate() };
+                        }
+                        todos.push(todo);
+                    });
+                    ok = saveData('todos', JSON.stringify(todos)) !== false;
                 }
-                return (a.at || 0) - (b.at || 0);
+                if (ok) {
+                    try { localStorage.removeItem(CAL_EVENTS_KEY); } catch (e) { }
+                    document.cookie = `${CAL_EVENTS_KEY}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+                }
             }
 
-            function getCalendarEventsByDate() {
-                const map = {};
-                getCalendarEvents().sort(compareCalendarEvents).forEach(ev => {
-                    (map[ev.date] = map[ev.date] || []).push(ev);
-                });
-                return map;
+            function isOneTimeTodo(todo) {
+                return !todo.repeat || todo.repeat === 'none';
             }
 
-            function calendarEventRowHtml(ev, opts = {}) {
-                const time = isValidRepeatTime(ev.time) ? `<span class="cal-event-time">${formatRepeatTime(ev.time)}</span>` : '';
-                const del = opts.deletable
-                    ? `<button type="button" class="trash-btn" title="${getText('deleteButton')}" aria-label="${getText('deleteButton')}" onclick="deleteCalendarEvent('${escapeHtml(ev.id)}')">${getTrashIconSvg()}</button>`
-                    : '';
+            // その日の「予定」(1回きりのToDo)。時刻のないもの → 時刻の早い順 → 並び順
+            function getDayPlanTodos(todos, date) {
+                return todos
+                    .filter(todo => isOneTimeTodo(todo) && todoAppearsOnDate(todo, date))
+                    .sort((a, b) => {
+                        const ta = getTodoNotifyTime(a) || '';
+                        const tb = getTodoNotifyTime(b) || '';
+                        if (ta !== tb) {
+                            if (!ta) return -1;
+                            if (!tb) return 1;
+                            return ta.localeCompare(tb);
+                        }
+                        return Number(a.order) - Number(b.order);
+                    });
+            }
+
+            function calendarPlanRowHtml(todo, opts = {}) {
+                const t = getTodoNotifyTime(todo);
+                const time = t ? `<span class="cal-event-time">${formatRepeatTime(t)}</span>` : '';
                 const when = opts.when ? `<span class="cal-event-when">${escapeHtml(opts.when)}</span>` : '';
-                return `<div class="cal-event-item">${when}${time}<span class="cal-event-title">${escapeHtml(ev.title)}</span>${del}</div>`;
-            }
-
-            function renderCalendarDayEvents(date) {
-                const box = document.getElementById('calendarDayEvents');
-                if (!box || !date) return;
-                const events = getCalendarEventsByDate()[toLocalDateKey(date)] || [];
-                box.innerHTML = events.length
-                    ? events.map(ev => calendarEventRowHtml(ev, { deletable: true })).join('')
-                    : `<div class="cal-event-empty">${getText('calendarNoEvents')}</div>`;
-            }
-
-            function addCalendarEvent() {
-                const input = document.getElementById('calendarAddEventInput');
-                const timeInput = document.getElementById('calendarAddEventTime');
-                const title = input ? input.value.trim() : '';
-                if (!title || !currentCalendarDate) { if (input) input.focus(); return; }
-                const time = timeInput && isValidRepeatTime(timeInput.value) ? timeInput.value : '';
-                const list = getCalendarEvents();
-                const ev = { id: 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: toLocalDateKey(currentCalendarDate), title, at: Date.now() };
-                if (time) ev.time = time;
-                list.push(ev);
-                saveCalendarEvents(list);
-                input.value = '';
-                if (timeInput) timeInput.value = '';
-                renderCalendarDayEvents(currentCalendarDate);
-                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
-            }
-
-            function deleteCalendarEvent(id) {
-                const list = getCalendarEvents();
-                const ev = list.find(e => e.id === id);
-                if (!ev) return;
-                const undoBefore = undoCapture();
-                saveCalendarEvents(list.filter(e => e.id !== id));
-                undoRecord(undoBefore, { label: 'undoDelEvent' });
-                if (currentCalendarDate) renderCalendarDayEvents(currentCalendarDate);
-                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
+                const done = opts.done ? ' is-done' : '';
+                return `<div class="cal-event-item${done}">${when}${time}<span class="cal-event-title">${escapeHtml(todo.text == null ? '' : todo.text)}</span></div>`;
             }
 
             // ── カレンダーのページ(メニューに出したとき) ──
@@ -30896,11 +30940,19 @@
                 if (!box || !isCalendarPageActive()) return;
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const todayKey = toLocalDateKey(today);
-                const limitKey = toLocalDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14));
-                const events = getCalendarEvents().sort(compareCalendarEvents);
-                const todays = events.filter(ev => ev.date === todayKey);
-                const upcoming = events.filter(ev => ev.date > todayKey && ev.date <= limitKey).slice(0, 5);
+                const todos = readTodos();
+                const todays = getDayPlanTodos(todos, today);
+                // これから: 2週間先まで、まだ終えていないものを近い順にいくつか(期間のあるものは最初の日だけ)
+                const upcoming = [];
+                const seen = new Set(todays.map(t => String(t.id)));
+                for (let i = 1; i <= 14 && upcoming.length < 5; i++) {
+                    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+                    getDayPlanTodos(todos, d).forEach(todo => {
+                        if (upcoming.length >= 5 || todo.completed || seen.has(String(todo.id))) return;
+                        seen.add(String(todo.id));
+                        upcoming.push({ todo, date: toLocalDateKey(d) });
+                    });
+                }
                 const whenLabel = (ev) => {
                     const d = parseLocalDate(ev.date);
                     const days = Math.round((d - today) / 86400000);
@@ -30914,11 +30966,11 @@
                     return;
                 }
                 let html = `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaToday')}</div>`
-                    + (todays.length ? todays.map(ev => calendarEventRowHtml(ev)).join('') : `<div class="cal-event-empty">${getText('calendarAgendaNoneToday')}</div>`)
+                    + (todays.length ? todays.map(todo => calendarPlanRowHtml(todo, { done: getCalendarTodoCheckState(todo, today).checked })).join('') : `<div class="cal-event-empty">${getText('calendarAgendaNoneToday')}</div>`)
                     + '</div>';
                 if (upcoming.length) {
                     html += `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaUpcoming')}</div>`
-                        + upcoming.map(ev => calendarEventRowHtml(ev, { when: whenLabel(ev) })).join('') + '</div>';
+                        + upcoming.map(it => calendarPlanRowHtml(it.todo, { when: whenLabel(it) })).join('') + '</div>';
                 }
                 box.innerHTML = html;
             }
@@ -31108,8 +31160,7 @@
                     }
                 }
 
-                // その日の予定とToDoを表示
-                renderCalendarDayEvents(date);
+                // その日のToDo(予定)を表示
                 renderCalendarDayTodos(date);
 
                 // 開いている間は、裏のページが指で動かないようにする(前後の日へ移るときは、もう止めてある)
@@ -31201,10 +31252,6 @@
                 if (dialog.classList.contains('show')) unlockBodyScroll();
                 dialog.classList.remove('show');
                 document.getElementById('calendarAddTodoInput').value = '';
-                const evInput = document.getElementById('calendarAddEventInput');
-                if (evInput) evInput.value = '';
-                const evTime = document.getElementById('calendarAddEventTime');
-                if (evTime) evTime.value = '';
                 selectedDate.calendarEnd = null;
                 selectedDate.calendarMulti = [];
                 resetCalendarAddOptions();
@@ -34932,6 +34979,10 @@
                 'todo_priority_colors',
                 'feature_todo_repeat_calendar',
                 'calendar_holidays',
+                'todo_calendar_tab',
+                'todo_today_box',
+                'calendar_day_simple',
+                'todo_filter_bar',
                 'tsumiki_group_colors',
                 'tsumiki_drop_card',
                 'group_colors',
@@ -34966,6 +35017,10 @@
                 'feature_todo',
                 'feature_todo_repeat_calendar',
                 'calendar_holidays',
+                'todo_calendar_tab',
+                'todo_today_box',
+                'calendar_day_simple',
+                'todo_filter_bar',
                 'tsumiki_group_colors',
                 'tsumiki_drop_card',
                 'notify_master',
@@ -37476,6 +37531,8 @@
             function rebuildMenu() {
                 const menu = document.getElementById('mainMenu');
                 if (!menu) return;
+                // メニューにカレンダーを出す/出さないで、ToDoの中のカレンダーのタブも合わせる
+                try { applyTodoFeatureSettings(); } catch (e) { }
 
                 // bottom-menu-logo-inner 要素を保持
                 const logoInner = menu.querySelector('.bottom-menu-logo-inner');
@@ -38359,7 +38416,9 @@
                     const toggle = document.getElementById('toggleTodoTimerLine');
                     if (toggle) toggle.classList.add('active');
                 }
+                try { migrateCalendarEventsToTodos(); } catch (e) { }
                 updateTodoLine();
+                applyTodoFeatureSettings();
                 applyIconStyle(); // デフォルトはこれまでどおり
                 applyShapeStyle(); // デフォルトはまるい
                 if (isGroupColorEnabled()) { // デフォルトON
