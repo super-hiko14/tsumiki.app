@@ -11085,27 +11085,25 @@
         /* ── 動画: 上に動画、下に [絵] 曲名  前 ▶ 次  ⌄ ── */
         .mini-player-popup.mp-video {
             display: grid;
-            grid-template-columns: 40px minmax(0, 1fr) auto;
+            grid-template-columns: 40px minmax(0, 1fr) auto auto;
             grid-template-areas:
-                "head head head"
-                "zone zone zone"
-                "art info ctrl";
+                "head head head head"
+                "zone zone zone zone"
+                "art info ctrl size";
             column-gap: 10px;
             row-gap: 10px;
             align-items: center;
-            width: 400px;
-            padding: 10px 12px 12px;
+            padding: 8px 12px 12px;
             border-radius: 28px;
         }
 
         .mini-player-popup.mp-video.mp-narrow {
-            width: auto;
             max-width: 560px;
             margin: 0 auto;
             grid-template-areas:
-                "zone zone zone"
-                "art info ctrl";
-            padding: 10px 10px 10px;
+                "zone zone zone zone"
+                "art info ctrl size";
+            padding: 10px;
         }
 
         #miniPlayerPopup.mp-video {
@@ -11114,10 +11112,6 @@
 
         #miniPlayerPopup.mp-video.mp-narrow {
             width: auto;
-        }
-
-        .mp-video .mini-player-window-header {
-            grid-area: head;
         }
 
         .mp-video #ytMiniZone {
@@ -11168,26 +11162,36 @@
             height: 22px;
         }
 
-        /* 小さくしたとき: 動画は 200×200(YouTube の決まりの最小の大きさ)。右に曲名とボタン */
-        .mini-player-popup.mp-video.mp-small {
-            grid-template-columns: 200px minmax(0, 1fr);
-            grid-template-rows: auto 1fr auto;
-            grid-template-areas:
-                "head head"
-                "zone info"
-                "zone ctrl";
-            width: auto;
-            row-gap: 8px;
+        .mp-video .mini-size-btn {
+            grid-area: size;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(127, 127, 127, 0.12);
         }
 
-        .mini-player-popup.mp-video.mp-small.mp-narrow {
+        /* 小さくしたとき(YouTube): 動画は 200×200(YouTube の決まりの最小)。右に曲名、ボタン、[絵][⌃] */
+        .mini-player-popup.mp-video.mp-small.mp-yt {
+            grid-template-columns: 200px 40px minmax(0, 1fr);
+            grid-template-rows: auto 1fr auto auto;
             grid-template-areas:
-                "zone info"
-                "zone ctrl";
-            grid-template-rows: 1fr auto;
+                "head head head"
+                "zone info info"
+                "zone ctrl ctrl"
+                "zone art size";
+            column-gap: 12px;
+            row-gap: 10px;
         }
 
-        .mp-video.mp-small #ytMiniZone {
+        .mini-player-popup.mp-video.mp-small.mp-yt.mp-narrow {
+            grid-template-rows: 1fr auto auto;
+            grid-template-areas:
+                "zone info info"
+                "zone ctrl ctrl"
+                "zone art size";
+        }
+
+        .mp-video.mp-small.mp-yt #ytMiniZone {
             width: 200px;
             height: 200px;
         }
@@ -11196,29 +11200,95 @@
             display: none;
         }
 
-        .mp-video.mp-small .mini-player-art {
-            display: none;
-        }
-
-        .mp-video.mp-small .mini-player-info {
+        .mp-video.mp-small.mp-yt .mini-player-info {
             align-self: end;
         }
 
-        .mp-video.mp-small .mini-player-title {
+        .mp-video.mp-small.mp-yt .mini-player-title {
             white-space: normal;
+            overflow-wrap: anywhere;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
         }
 
-        .mp-video.mp-small .mini-player-controls {
-            align-self: start;
-            flex-wrap: wrap;
+        .mp-video.mp-small.mp-yt .mini-player-controls {
             justify-content: flex-start;
+            margin-left: -6px;
         }
 
-        .mini-player-popup.mp-video.mp-small:not(.mp-narrow) {
-            width: 400px;
+        .mp-video.mp-small.mp-yt .mini-size-btn {
+            justify-self: start;
+        }
+
+        /* 小さくしたとき(自分で入れた動画): 音楽のバーと同じ形。左の丸い枠に動画を切り抜いて出す */
+        .mini-player-popup.mp-video.mp-small:not(.mp-yt) {
+            grid-template-columns: 56px minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "head head head head"
+                "zone info ctrl size";
+        }
+
+        .mini-player-popup.mp-video.mp-small.mp-narrow:not(.mp-yt) {
+            grid-template-areas: "zone info ctrl size";
+            padding: 7px 8px 7px 7px;
+            border-radius: 999px;
+        }
+
+        .mp-video.mp-small:not(.mp-yt) #ytMiniZone {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+        }
+
+        .mp-video.mp-small:not(.mp-yt) .mini-player-art {
+            display: none;
+        }
+
+        #videoPlayerContainer.mp-cover video {
+            object-fit: cover;
+        }
+
+        /* PC: 上の帯は、つかんで動かすための短い線と、閉じる(×)だけにする */
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-header {
+            grid-area: head;
+            position: relative;
+            justify-content: center;
+            min-height: 18px;
+            padding: 0;
+            border-bottom: none;
+            opacity: 1;
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-header::before {
+            content: '';
+            width: 36px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(127, 127, 127, 0.35);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) :is(.mini-player-header-spacer, .mini-player-back) {
+            display: none;
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-actions {
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-close {
+            width: 26px;
+            height: 26px;
+            font-size: 1rem;
+            opacity: 0.6;
+            background: rgba(127, 127, 127, 0.12);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-close:hover {
+            opacity: 1;
         }
 
         /* ── スマホ: 浮かぶバー ── */
@@ -18439,12 +18509,12 @@
                 <button class="mini-player-btn mini-next-btn" id="miniNextBtn" onclick="playNext()" aria-label="次へ">
                     <img src="next.webp" alt="次へ">
                 </button>
-                <!-- 動画のとき: 小さくする/大きくする(YouTube の動画は再生中に隠せないので、閉じずに小さくするだけ) -->
-                <button type="button" class="mini-player-btn mini-size-btn" id="miniVideoSizeBtn" onclick="toggleMiniVideoSmall()"
-                    aria-label="動画を小さくする" title="動画を小さくする">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
             </div>
+            <!-- 動画のとき: 小さくする/大きくする(YouTube の動画は再生中に隠せないので、閉じずに小さくするだけ) -->
+            <button type="button" class="mini-player-btn mini-size-btn" id="miniVideoSizeBtn" onclick="toggleMiniVideoSmall()"
+                aria-label="動画を小さくする" title="動画を小さくする">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
         </div>
         <h1 aria-label="ツミキapp">
             <img class="tsumiki-logo" id="tsumikiLogoMain" src="tsumiki_logo.svg" data-light-src="tsumiki_logo.svg"
@@ -43557,7 +43627,7 @@
                 if (isOnMusicPage()) {
                     placeYtContainerOnZone(container, 'ytMusicZone', document.body.classList.contains('music-classic') ? 8 : 24, 100);
                 } else if (miniPopup && miniPopup.classList.contains('visible')) {
-                    placeYtContainerOnZone(container, 'ytMiniZone', miniPopup.classList.contains('mp-video') ? 18 : 6, 100001);
+                    placeYtContainerOnZone(container, 'ytMiniZone', (miniPopup.classList.contains('mp-small') && !miniPopup.classList.contains('mp-yt')) ? 28 : (miniPopup.classList.contains('mp-video') ? 18 : 6), 100001);
                 } else {
                     hideYtContainer(container);
                 }
@@ -43995,7 +44065,7 @@
                 const titleEl = document.getElementById('miniPlayerTitle');
                 if (titleEl) {
                     if (currentMusicIndex >= 0 && musicFiles[currentMusicIndex]) {
-                        titleEl.textContent = musicFiles[currentMusicIndex].title || 'Unknown';
+                        titleEl.textContent = String(musicFiles[currentMusicIndex].title || 'Unknown').replace(/\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, '');
                     } else {
                         titleEl.textContent = '---';
                     }
@@ -44028,6 +44098,9 @@
                     const small = showZone && isMiniVideoSmall();
                     const wasSmall = miniPopup.classList.contains('mp-small');
                     miniPopup.classList.toggle('mp-small', small);
+                    miniPopup.classList.toggle('mp-yt', showZone && isYt);
+                    const vc = document.getElementById('videoPlayerContainer');
+                    if (vc) vc.classList.toggle('mp-cover', small && isVideo && !isYt && !isOnMusicPage());
                     const sizeBtn = document.getElementById('miniVideoSizeBtn');
                     if (sizeBtn) {
                         const label = getText(small ? 'miniVideoExpand' : 'miniVideoShrink');
