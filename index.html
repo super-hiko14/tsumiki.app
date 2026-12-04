@@ -19528,12 +19528,6 @@
                     themeImageFailed: 'この画像は読み込めませんでした。',
                     themeImageNoColor: 'この画像からは色を取れませんでした(白黒に近い画像です)。',
                     lockSettingsDuringTimer: 'タイマー作動中は設定を固定',
-                    multiTabTitle: '別のタブでも開いています',
-                    multiTabMessage: '両方で記録すると、片方の記録が消えることがあります。',
-                    multiTabUseHere: 'このタブで使う',
-                    multiTabUseHereShort: 'ここで使う',
-                    multiTabOverlayTitle: '別のタブで使っています',
-                    multiTabOverlayMessage: '記録が食い違わないように、このタブはお休みしています。こちらで続けるときは、下のボタンを押してください(最新の記録を読み込み直します)。',
                     tsumikiDropSetting: '勉強を終えたら積み木を見せる',
                     tsumikiDropGained: '積み木が{n}個ふえました',
                     tsumikiDropGainedOne: '積み木が1個ふえました',
@@ -19783,6 +19777,12 @@
                     tutorialWelcomeMessage: '主な使い方を、6つのステップでかんたんに紹介します。',
                     tutorialClose: 'あとで',
                     tutorialYes: '使い方を見る',
+                    multiTabTitle: '別のタブでも開いています',
+                    multiTabMessage: '両方で記録すると、片方の記録が消えることがあります。',
+                    multiTabUseHere: 'このタブで使う',
+                    multiTabUseHereShort: 'ここで使う',
+                    multiTabOverlayTitle: '別のタブで使っています',
+                    multiTabOverlayMessage: '記録が食い違わないように、このタブはお休みしています。こちらで続けるときは、下のボタンを押してください(最新の記録を読み込み直します)。',
                     tourStartTitle: '勉強をはじめる',
                     tourStartMessage: 'このボタンを押すと、時間の計測がはじまります。一時停止もでき、終わったら「終了」を押すと記録が保存されます。',
                     tourFocusTitle: '通常とフォーカス',
@@ -20628,12 +20628,6 @@
                     themeImageFailed: 'This image could not be loaded.',
                     themeImageNoColor: 'No color could be taken from this image (it is close to black and white).',
                     lockSettingsDuringTimer: 'Lock Settings during Timer',
-                    multiTabTitle: 'Open in another tab too',
-                    multiTabMessage: 'Recording in both can make one of them lose its records.',
-                    multiTabUseHere: 'Use this tab',
-                    multiTabUseHereShort: 'Use here',
-                    multiTabOverlayTitle: 'In use in another tab',
-                    multiTabOverlayMessage: 'This tab is paused so your records stay in sync. To continue here, press the button below (your latest records will be reloaded).',
                     tsumikiDropSetting: 'Show blocks when you finish',
                     tsumikiDropGained: '{n} new blocks',
                     tsumikiDropGainedOne: '1 new block',
@@ -20882,6 +20876,12 @@
                     tutorialWelcomeMessage: "Here's a quick look at the basics in 6 short steps.",
                     tutorialClose: 'Later',
                     tutorialYes: 'Show me',
+                    multiTabTitle: 'Open in another tab too',
+                    multiTabMessage: 'Recording in both can make one of them lose its records.',
+                    multiTabUseHere: 'Use this tab',
+                    multiTabUseHereShort: 'Use here',
+                    multiTabOverlayTitle: 'In use in another tab',
+                    multiTabOverlayMessage: 'This tab is paused so your records stay in sync. To continue here, press the button below (your latest records will be reloaded).',
                     tourStartTitle: 'Start studying',
                     tourStartMessage: 'Press this button to start the timer. You can pause anytime, and when you press "End" your session is saved.',
                     tourFocusTitle: 'Normal and Focus',
@@ -37274,6 +37274,80 @@
                 }
             }
 
+            // ── 同じブラウザの別のタブで開いているとき ──
+            // 記録は同じ localStorage に入るので、2つのタブで同時に使うと、あとから保存した方で上書きされてしまう。
+            // BroadcastChannel でほかのタブを見つけたらお知らせを出し、「このタブで使う」でほかのタブを止める
+            const multiTab = { ch: null, id: Math.random().toString(36).slice(2), others: new Set(), blocked: false, dismissed: false };
+
+            function showMultiTabBar() {
+                if (multiTab.blocked || multiTab.dismissed || multiTab.others.size === 0) return;
+                document.getElementById('multiTabBar')?.classList.add('show');
+            }
+
+            function hideMultiTabBar() {
+                document.getElementById('multiTabBar')?.classList.remove('show');
+            }
+
+            function dismissMultiTabBar() {
+                multiTab.dismissed = true;
+                hideMultiTabBar();
+            }
+
+            function claimThisTab() {
+                if (multiTab.blocked) {
+                    // 止まっていたタブは、ほかのタブで変わった記録を読み直すために開き直してから取る
+                    try { sessionStorage.setItem('tsumiki_claim_tab', '1'); } catch (e) { }
+                    location.reload();
+                    return;
+                }
+                if (multiTab.ch) multiTab.ch.postMessage({ type: 'claim', id: multiTab.id });
+                multiTab.others.clear();
+                hideMultiTabBar();
+            }
+
+            (function initMultiTabGuard() {
+                if (!('BroadcastChannel' in window)) return;
+                const ch = new BroadcastChannel('tsumiki-tabs');
+                multiTab.ch = ch;
+                ch.onmessage = e => {
+                    const m = e.data || {};
+                    if (!m.id || m.id === multiTab.id || multiTab.blocked) return;
+                    if (m.type === 'hello') {
+                        multiTab.others.add(m.id);
+                        ch.postMessage({ type: 'here', id: multiTab.id });
+                        showMultiTabBar();
+                    } else if (m.type === 'here') {
+                        multiTab.others.add(m.id);
+                        showMultiTabBar();
+                    } else if (m.type === 'bye') {
+                        multiTab.others.delete(m.id);
+                        if (multiTab.others.size === 0) hideMultiTabBar();
+                    } else if (m.type === 'claim') {
+                        // ほかのタブで使うことになったので、こちらは止める(動いているタイマーの状態は保存済みなので、向こうで続く)
+                        // 止まったタブはもう数に入らないので、ほかのタブにそう伝える
+                        ch.postMessage({ type: 'bye', id: multiTab.id });
+                        multiTab.blocked = true;
+                        multiTab.others.clear();
+                        hideMultiTabBar();
+                        const overlay = document.getElementById('multiTabOverlay');
+                        if (overlay) overlay.classList.add('show');
+                        if (typeof timerInterval !== 'undefined' && timerInterval) clearInterval(timerInterval);
+                        try { document.getElementById('audioPlayer')?.pause(); } catch (err) { }
+                        if (typeof stopAllAmbientSounds === 'function') stopAllAmbientSounds();
+                    }
+                };
+                const hello = () => {
+                    ch.postMessage({ type: 'hello', id: multiTab.id });
+                    let claim = false;
+                    try { claim = sessionStorage.getItem('tsumiki_claim_tab') === '1'; sessionStorage.removeItem('tsumiki_claim_tab'); } catch (e) { }
+                    if (claim) ch.postMessage({ type: 'claim', id: multiTab.id });
+                };
+                hello();
+                window.addEventListener('pagehide', () => { if (!multiTab.blocked) ch.postMessage({ type: 'bye', id: multiTab.id }); });
+                // 戻る・進むでページがそのまま戻ってきたときは、もう一度名乗る
+                window.addEventListener('pageshow', e => { if (e.persisted && !multiTab.blocked) { multiTab.others.clear(); hello(); } });
+            })();
+
             function toggleLockSettingsDuringTimer() {
                 const toggle = document.getElementById('toggleLockSettings');
                 const isActive = toggle.classList.contains('active');
@@ -43595,80 +43669,6 @@
                 setMusicAutoStop(minutes);
             }
 
-
-            // ── 同じブラウザの別のタブで開いているとき ──
-            // 記録は同じ localStorage に入るので、2つのタブで同時に使うと、あとから保存した方で上書きされてしまう。
-            // BroadcastChannel でほかのタブを見つけたらお知らせを出し、「このタブで使う」でほかのタブを止める
-            const multiTab = { ch: null, id: Math.random().toString(36).slice(2), others: new Set(), blocked: false, dismissed: false };
-
-            function showMultiTabBar() {
-                if (multiTab.blocked || multiTab.dismissed || multiTab.others.size === 0) return;
-                document.getElementById('multiTabBar')?.classList.add('show');
-            }
-
-            function hideMultiTabBar() {
-                document.getElementById('multiTabBar')?.classList.remove('show');
-            }
-
-            function dismissMultiTabBar() {
-                multiTab.dismissed = true;
-                hideMultiTabBar();
-            }
-
-            function claimThisTab() {
-                if (multiTab.blocked) {
-                    // 止まっていたタブは、ほかのタブで変わった記録を読み直すために開き直してから取る
-                    try { sessionStorage.setItem('tsumiki_claim_tab', '1'); } catch (e) { }
-                    location.reload();
-                    return;
-                }
-                if (multiTab.ch) multiTab.ch.postMessage({ type: 'claim', id: multiTab.id });
-                multiTab.others.clear();
-                hideMultiTabBar();
-            }
-
-            (function initMultiTabGuard() {
-                if (!('BroadcastChannel' in window)) return;
-                const ch = new BroadcastChannel('tsumiki-tabs');
-                multiTab.ch = ch;
-                ch.onmessage = e => {
-                    const m = e.data || {};
-                    if (!m.id || m.id === multiTab.id || multiTab.blocked) return;
-                    if (m.type === 'hello') {
-                        multiTab.others.add(m.id);
-                        ch.postMessage({ type: 'here', id: multiTab.id });
-                        showMultiTabBar();
-                    } else if (m.type === 'here') {
-                        multiTab.others.add(m.id);
-                        showMultiTabBar();
-                    } else if (m.type === 'bye') {
-                        multiTab.others.delete(m.id);
-                        if (multiTab.others.size === 0) hideMultiTabBar();
-                    } else if (m.type === 'claim') {
-                        // ほかのタブで使うことになったので、こちらは止める(動いているタイマーの状態は保存済みなので、向こうで続く)
-                        // 止まったタブはもう数に入らないので、ほかのタブにそう伝える
-                        ch.postMessage({ type: 'bye', id: multiTab.id });
-                        multiTab.blocked = true;
-                        multiTab.others.clear();
-                        hideMultiTabBar();
-                        const overlay = document.getElementById('multiTabOverlay');
-                        if (overlay) overlay.classList.add('show');
-                        if (typeof timerInterval !== 'undefined' && timerInterval) clearInterval(timerInterval);
-                        try { document.getElementById('audioPlayer')?.pause(); } catch (err) { }
-                        if (typeof stopAllAmbientSounds === 'function') stopAllAmbientSounds();
-                    }
-                };
-                const hello = () => {
-                    ch.postMessage({ type: 'hello', id: multiTab.id });
-                    let claim = false;
-                    try { claim = sessionStorage.getItem('tsumiki_claim_tab') === '1'; sessionStorage.removeItem('tsumiki_claim_tab'); } catch (e) { }
-                    if (claim) ch.postMessage({ type: 'claim', id: multiTab.id });
-                };
-                hello();
-                window.addEventListener('pagehide', () => { if (!multiTab.blocked) ch.postMessage({ type: 'bye', id: multiTab.id }); });
-                // 戻る・進むでページがそのまま戻ってきたときは、もう一度名乗る
-                window.addEventListener('pageshow', e => { if (e.persisted && !multiTab.blocked) { multiTab.others.clear(); hello(); } });
-            })();
 
             // ── 設定トグル ──
             function toggleSimpleFeatureSetting(toggleId, storageKey) {
