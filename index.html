@@ -19525,6 +19525,7 @@
                     playlistAddShort: '追加',
                     timeFixLink: '直す',
                     timeFixEndLink: '終わりの時刻を直す',
+                    longSessionNotice: '24時間以上計測が続いています。止め忘れていたら、終えたあとに「終わりの時刻を直す」で、実際にやめた時刻に直せます',
                     timeFixStartTitle: '始めた時刻を直す',
                     timeFixEndTitle: '終わった時刻を直す',
                     timeFixEndLabel: '終わった時刻',
@@ -20619,6 +20620,7 @@
                     playlistAddShort: 'Add',
                     timeFixLink: 'Fix',
                     timeFixEndLink: 'Fix the end time',
+                    longSessionNotice: 'This session has been running for over 24 hours. If you forgot to stop it, end it and use "Fix the end time" to set when you actually stopped.',
                     timeFixStartTitle: 'Fix the start time',
                     timeFixEndTitle: 'Fix the end time',
                     timeFixEndLabel: 'Ended at',
@@ -36699,16 +36701,11 @@
 
                     const now = Date.now();
                     const startTime_ms = startDate.getTime();
-                    const MAX_SESSION_HOURS = 24; // セッションの最大時間(24時間)
-
-                    // セッション開始時刻が未来または24時間以上前の場合は無視
-                    // (未来のときは端末の時計がずれているだけかもしれないので、消さずに残しておく)
+                    // 開始時刻が未来のときは無視(端末の時計がずれているだけかもしれないので、消さずに残しておく)
                     if (startTime_ms > now) return;
-                    if ((now - startTime_ms) > MAX_SESSION_HOURS * 60 * 60 * 1000) {
-                        // 古い計測状態を消す(Cookie だけでなく localStorage も。残ると開くたびにここで捨て直し、バックアップにも混ざる)
-                        clearStoredSessionState();
-                        return;
-                    }
+                    // 止め忘れて24時間以上たっていても、記録は捨てずにそのまま続ける。
+                    // 終えたあとに「終わりの時刻を直す」で、実際にやめた時刻に直せる
+                    const LONG_SESSION_MS = 24 * 60 * 60 * 1000;
 
                     const pausedAccum = parseInt(getData('studyPausedAccum') || '0', 10) || 0;
                     const pausedFlag = getData('studyPaused') === 'true';
@@ -36719,7 +36716,8 @@
                     currentPauseStartIso = (pauseStartDate && !isNaN(pauseStartDate.getTime())) ? pauseStartDate.toISOString() : null;
 
                     // pausedAccum の妥当性チェック(負数や異常に大きい値は無視)
-                    if (pausedAccum < 0 || pausedAccum > MAX_SESSION_HOURS * 60 * 60 * 1000) {
+                    // (それまでに計った時間が、開始からの経過時間より長いことはない)
+                    if (pausedAccum < 0 || pausedAccum > (now - startTime_ms) + 60 * 1000) {
                         clearStoredSessionState();
                         return;
                     }
@@ -36741,6 +36739,10 @@
                     pausedTime = pausedAccum;
                     isPaused = pausedFlag;
                     renderRunningSessionInfo();
+                    if (now - startTime_ms >= LONG_SESSION_MS) {
+                        const info = document.getElementById('sessionInfo');
+                        if (info) info.insertAdjacentHTML('beforeend', `<br><span class="auto-stop-log-line">${escapeHtml(getText('longSessionNotice'))}</span>`);
+                    }
 
                     // フォーカスモードのセッション内状態を復元
                     focusAnchorMs = Math.max(0, parseInt(getData('studyFocusAnchor') || '0', 10) || 0);
