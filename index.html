@@ -78,9 +78,90 @@
             font-display: swap;
         }
 
+        /* かっこ・スラッシュ用(v1.27.0)。日本語の文の中で ( ) / [ ] が漢字やかなより下がって見えるので、
+           それぞれの日本語フォントの ( ) / [ ] だけを取り出し、漢字の上下のまん中にそろえて持ち上げたもの。
+           元のフォントと同じ SIL Open Font License 1.1。kakko/ にある。日本語表示のときだけ使う(applyFonts) */
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenKakuGothicAntique';
+            src: url('kakko/kakko-ZenKakuGothicAntique-300.woff2') format('woff2');
+            font-weight: 300;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenKakuGothicAntique';
+            src: url('kakko/kakko-ZenKakuGothicAntique-400.woff2') format('woff2');
+            font-weight: 400;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenKakuGothicAntique';
+            src: url('kakko/kakko-ZenKakuGothicAntique-500.woff2') format('woff2');
+            font-weight: 500;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenKakuGothicAntique';
+            src: url('kakko/kakko-ZenKakuGothicAntique-700.woff2') format('woff2');
+            font-weight: 700;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko KleeOne';
+            src: url('kakko/kakko-KleeOne-400.woff2') format('woff2');
+            font-weight: 100 900;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko BIZUDPGothic';
+            src: url('kakko/kakko-BIZUDPGothic-400.woff2') format('woff2');
+            font-weight: 100 900;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenMaruGothic';
+            src: url('kakko/kakko-ZenMaruGothic-300.woff2') format('woff2');
+            font-weight: 300;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko ZenMaruGothic';
+            src: url('kakko/kakko-ZenMaruGothic-400.woff2') format('woff2');
+            font-weight: 400;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko NotoSansJP';
+            src: url('kakko/kakko-NotoSansJP-400.woff2') format('woff2');
+            font-weight: 100 900;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko SawarabiGothic';
+            src: url('kakko/kakko-SawarabiGothic-400.woff2') format('woff2');
+            font-weight: 100 900;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
+        @font-face {
+            font-family: 'Tsumiki Kakko HinaMincho';
+            src: url('kakko/kakko-HinaMincho-400.woff2') format('woff2');
+            font-weight: 100 900;
+            unicode-range: U+0028-0029, U+002F, U+005B, U+005D;
+        }
+
         :root {
             --font-ja: 'Zen Kaku Gothic Antique';
             --font-en: '';
+            --font-kakko: '';
 
             /* 上の段(左の時計･右のボタン･上に固定したメニュー)は、同じ高さ･同じ中心線にそろえる */
             --topbar-y: 20px;
@@ -119,7 +200,7 @@
             box-sizing: border-box;
             /* スマホでタップした所に一瞬かかる灰色の四角を消す(押したときの反応はボタンごとに付けている) */
             -webkit-tap-highlight-color: transparent;
-            font-family: var(--font-en), var(--font-ja), system-ui, sans-serif;
+            font-family: var(--font-kakko), var(--font-en), var(--font-ja), system-ui, sans-serif;
             font-weight: 400;
         }
 
@@ -6666,6 +6747,208 @@
             background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color-dark) 20%, var(--panel-dark)), color-mix(in srgb, var(--primary-color-dark) 85%, var(--panel-dark)));
         }
 
+        /* ===== カレンダーの予定 ===== */
+        /* マスの中: 予定の名前を小さく(スマホでは細い帯だけ) */
+        .calendar-day-events-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            margin-top: 2px;
+            pointer-events: none;
+        }
+
+        .calendar-day-event {
+            display: block;
+            min-width: 0;
+            padding: 0 4px;
+            border-radius: 6px;
+            font-size: 0.62rem;
+            line-height: 1.45;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .dark .calendar-day-event {
+            background: var(--primary-color-dark);
+        }
+
+        .calendar-day-event-more {
+            font-size: 0.6rem;
+            line-height: 1.2;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 480px) {
+            .calendar-day-events-mini {
+                align-items: center;
+                margin-top: 1px;
+            }
+
+            .calendar-day-event {
+                width: 70%;
+                height: 4px;
+                padding: 0;
+                font-size: 0;
+                border-radius: 2px;
+            }
+
+            .calendar-day-event-more {
+                display: none;
+            }
+        }
+
+        .calendar-legend-event {
+            width: 14px;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--primary-color);
+        }
+
+        .dark .calendar-legend-event {
+            background: var(--primary-color-dark);
+        }
+
+        /* 日付の詳しい画面: 「予定」「ToDo」の見出しと予定の行 */
+        .calendar-day-section-title {
+            margin: 14px 0 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0.7;
+        }
+
+        .calendar-day-event-add {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .calendar-day-event-add #calendarAddEventInput {
+            flex: 1 1 100%;
+            min-width: 0;
+            margin: 0;
+        }
+
+        .calendar-day-event-add .primary {
+            flex: 0 0 auto;
+        }
+
+        .calendar-event-time-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 44px;
+            padding: 0 14px;
+            border: none;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 0.85rem;
+            color: inherit;
+            background: var(--panel-light);
+        }
+
+        .dark .calendar-event-time-input {
+            background: var(--panel-dark-2);
+            color-scheme: dark;
+        }
+
+        .cal-event-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 44px;
+            padding: 6px 8px 6px 14px;
+            margin-bottom: 8px;
+            border-radius: 22px;
+            background: var(--panel-light);
+            text-align: left;
+        }
+
+        /* 予定の印: マスの中の帯と同じ色の短い縦線 */
+        .cal-event-item::before {
+            content: '';
+            flex: 0 0 auto;
+            width: 4px;
+            height: 18px;
+            border-radius: 2px;
+            background: var(--primary-color);
+        }
+
+        .dark .cal-event-item {
+            background: var(--panel-dark-2);
+        }
+
+        .dark .cal-event-item::before {
+            background: var(--primary-color-dark);
+        }
+
+        .cal-event-time,
+        .cal-event-when {
+            flex: 0 0 auto;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cal-event-title {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .cal-event-item .trash-btn {
+            flex: 0 0 auto;
+        }
+
+        .cal-event-empty {
+            padding: 6px 4px 10px;
+            font-size: 0.85rem;
+            opacity: 0.6;
+            text-align: center;
+        }
+
+        /* カレンダーのページの上: 今日の予定 / これからの予定 */
+        .cal-agenda {
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 28px;
+            background: var(--panel-light);
+            text-align: left;
+        }
+
+        .dark .cal-agenda {
+            background: var(--panel-dark);
+        }
+
+        .cal-agenda .cal-event-item {
+            background: var(--ctl-bg);
+            min-height: 40px;
+        }
+
+        .cal-agenda .cal-event-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .cal-agenda-block + .cal-agenda-block {
+            margin-top: 14px;
+        }
+
+        .cal-agenda-title {
+            margin: 0 0 8px 4px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .cal-agenda-empty {
+            font-size: 0.9rem;
+            opacity: 0.65;
+            text-align: center;
+        }
+
         .calendar-todo-count {
             font-size: 0.68rem;
             font-weight: 600;
@@ -7698,7 +7981,8 @@
         }
 
         /* カレンダー内ToDo追加フォーム統一スタイル */
-        #calendarAddTodoInput {
+        #calendarAddTodoInput,
+        #calendarAddEventInput {
             flex: 1;
             padding: 12px 15px !important;
             border: 2px solid transparent !important;
@@ -7736,30 +8020,36 @@
             gap: 4px;
         }
 
-        .light #calendarAddTodoInput {
+        .light #calendarAddTodoInput,
+        .light #calendarAddEventInput {
             background-color: var(--panel-light) !important;
             color: #323232;
         }
 
-        .dark #calendarAddTodoInput {
+        .dark #calendarAddTodoInput,
+        .dark #calendarAddEventInput {
             background-color: var(--panel-dark) !important;
             color: #e8e8e8;
         }
 
-        .light #calendarAddTodoInput::placeholder {
+        .light #calendarAddTodoInput::placeholder,
+        .light #calendarAddEventInput::placeholder {
             color: #8a8a8a;
         }
 
-        .dark #calendarAddTodoInput::placeholder {
+        .dark #calendarAddTodoInput::placeholder,
+        .dark #calendarAddEventInput::placeholder {
             color: #a8a8a8;
         }
 
-        .light #calendarAddTodoInput:focus {
+        .light #calendarAddTodoInput:focus,
+        .light #calendarAddEventInput:focus {
             outline: none;
             border-color: var(--primary-color) !important;
         }
 
-        .dark #calendarAddTodoInput:focus {
+        .dark #calendarAddTodoInput:focus,
+        .dark #calendarAddEventInput:focus {
             outline: none;
             border-color: var(--primary-color-dark) !important;
         }
@@ -9563,6 +9853,99 @@
             word-break: break-word;
         }
 
+        /* 暗記カードの画像: 画像のあるカードは少し背を高くし、上に画像・下に文字 */
+        .fc-card-scene.fcx-has-img,
+        .fc-no-flip-content.fcx-has-img {
+            height: min(420px, 58vh);
+        }
+
+        .fc-face-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .fc-face-img {
+            display: block;
+            max-width: 100%;
+            min-height: 0;
+            flex: 0 1 auto;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
+        .fc-face-content:has(.fc-face-text) .fc-face-img {
+            max-height: calc(100% - 3.2em);
+        }
+
+        .fc-face-text {
+            flex: 0 0 auto;
+            max-height: 40%;
+            overflow-y: auto;
+        }
+
+        .fc-face-img.is-missing,
+        .fcx-card-thumb.is-missing,
+        .fcx-img-preview.is-missing {
+            display: none;
+        }
+
+        .fcx-card-thumb {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 auto;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .fcx-card-img-word {
+            opacity: 0.6;
+        }
+
+        .fcx-img-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .fcx-img-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            opacity: 0.75;
+            background: rgba(128, 128, 128, 0.12);
+        }
+
+        .fcx-img-add:hover {
+            opacity: 1;
+        }
+
+        .fcx-img-preview {
+            max-width: 120px;
+            max-height: 90px;
+            border-radius: 10px;
+            object-fit: contain;
+            background: rgba(128, 128, 128, 0.12);
+        }
+
+        .fcx-img-remove {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
         /* ===== 暗記カード(リニューアル) ===== */
         #flashcardModal.fcx {
             padding: 18px 20px 22px;
@@ -10589,6 +10972,480 @@
         .mini-player-btn.mini-play-btn img {
             width: 26px;
             height: 26px;
+        }
+
+        /* ===== ミニプレイヤー(v1.27.0 の新しい形) =====
+           動画を出していないときだけ。スマホ(mp-pill)は画面の下に浮かぶ横長のバー、
+           PC(mp-desk)は曲名・再生位置・ボタンをまとめた小さなカード。動画のときはこれまでの形 */
+        .mini-player-art,
+        .mini-player-progress-row {
+            display: none;
+        }
+
+        .mini-player-info {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .mini-player-art {
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #fff;
+            background: var(--primary-color);
+        }
+
+        .dark .mini-player-art {
+            background: var(--primary-color-dark);
+        }
+
+        .mp-bars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 40%;
+        }
+
+        .mp-bars i {
+            display: block;
+            width: 3px;
+            height: 70%;
+            border-radius: 2px;
+            background: currentColor;
+        }
+
+        .mp-bars i:nth-child(2) {
+            height: 100%;
+        }
+
+        .mp-bars i:nth-child(3) {
+            height: 55%;
+        }
+
+        .mini-player-popup.is-playing .mp-bars i {
+            animation: mpBar 1s ease-in-out infinite;
+        }
+
+        .mini-player-popup.is-playing .mp-bars i:nth-child(2) {
+            animation-delay: -0.35s;
+        }
+
+        .mini-player-popup.is-playing .mp-bars i:nth-child(3) {
+            animation-delay: -0.7s;
+        }
+
+        @keyframes mpBar {
+            0%, 100% { transform: scaleY(0.45); }
+            50% { transform: scaleY(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mini-player-popup.is-playing .mp-bars i {
+                animation: none;
+            }
+        }
+
+        /* 真ん中の再生ボタンは、テーマの色の丸に白い印 */
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn {
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+
+        .dark .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn {
+            background: var(--primary-color-dark);
+        }
+
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn img {
+            filter: brightness(0) invert(1);
+        }
+
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-player-btn:hover {
+            opacity: 0.8;
+        }
+
+        .mini-size-btn {
+            display: none;
+            color: inherit;
+            opacity: 0.6;
+        }
+
+        .mp-video .mini-size-btn {
+            display: flex;
+        }
+
+        .mp-video.mp-small .mini-size-btn svg {
+            transform: rotate(180deg);
+        }
+
+        /* ── 動画: 上に動画、下に [絵] 曲名  前 ▶ 次  ⌄ ── */
+        .mini-player-popup.mp-video {
+            display: grid;
+            grid-template-columns: 40px minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "head head head head"
+                "zone zone zone zone"
+                "art info ctrl size";
+            column-gap: 10px;
+            row-gap: 10px;
+            align-items: center;
+            padding: 8px 12px 12px;
+            border-radius: 28px;
+        }
+
+        .mini-player-popup.mp-video.mp-narrow {
+            max-width: 560px;
+            margin: 0 auto;
+            grid-template-areas:
+                "zone zone zone zone"
+                "art info ctrl size";
+            padding: 10px;
+        }
+
+        #miniPlayerPopup.mp-video {
+            width: 400px;
+        }
+
+        #miniPlayerPopup.mp-video.mp-narrow {
+            width: auto;
+        }
+
+        .mp-video #ytMiniZone {
+            grid-area: zone;
+            border-radius: 18px;
+        }
+
+        .mp-video .mini-player-art {
+            grid-area: art;
+            display: flex;
+            width: 40px;
+            height: 40px;
+        }
+
+        .mp-video .mini-player-info {
+            grid-area: info;
+        }
+
+        .mp-video .mini-player-title {
+            margin: 0;
+            font-size: 0.92rem;
+            text-align: left;
+            opacity: 1;
+        }
+
+        .mp-video .mini-player-controls {
+            grid-area: ctrl;
+            gap: 2px;
+        }
+
+        .mp-video .mini-player-btn {
+            width: 38px;
+            height: 38px;
+        }
+
+        .mp-video .mini-player-btn img {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mp-video .mini-play-btn {
+            width: 48px;
+            height: 48px;
+        }
+
+        .mp-video .mini-play-btn img {
+            width: 22px;
+            height: 22px;
+        }
+
+        .mp-video .mini-size-btn {
+            grid-area: size;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(127, 127, 127, 0.12);
+        }
+
+        /* YouTube は小さくできない(YouTube の決まりで、再生中の動画は隠せず、200×200 より小さくできないため) */
+        .mp-video.mp-yt .mini-size-btn {
+            display: none;
+        }
+
+        /* 小さくしたとき(自分で入れた動画): 音楽のバーと同じ形。左の丸い枠に動画を切り抜いて出す */
+        .mini-player-popup.mp-video.mp-small:not(.mp-yt) {
+            grid-template-columns: 56px minmax(0, 1fr) auto auto;
+            grid-template-areas:
+                "head head head head"
+                "zone info ctrl size";
+        }
+
+        .mini-player-popup.mp-video.mp-small.mp-narrow:not(.mp-yt) {
+            grid-template-areas: "zone info ctrl size";
+            padding: 7px 8px 7px 7px;
+            border-radius: 999px;
+        }
+
+        .mp-video.mp-small:not(.mp-yt) #ytMiniZone {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+        }
+
+        .mp-video.mp-small:not(.mp-yt) .mini-player-art {
+            display: none;
+        }
+
+        #videoPlayerContainer.mp-cover video {
+            object-fit: cover;
+        }
+
+        /* PC: 上の帯は、つかんで動かすための短い線と、閉じる(×)だけにする */
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-header {
+            grid-area: head;
+            position: relative;
+            justify-content: center;
+            min-height: 18px;
+            padding: 0;
+            border-bottom: none;
+            opacity: 1;
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-header::before {
+            content: '';
+            width: 36px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(127, 127, 127, 0.35);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) :is(.mini-player-header-spacer, .mini-player-back) {
+            display: none;
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-window-actions {
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-close {
+            width: 26px;
+            height: 26px;
+            font-size: 1rem;
+            opacity: 0.6;
+            background: rgba(127, 127, 127, 0.12);
+        }
+
+        .mini-player-popup:is(.mp-desk, .mp-video):not(.mp-narrow) .mini-player-close:hover {
+            opacity: 1;
+        }
+
+        /* ── スマホ: 浮かぶバー ── */
+        .mini-player-popup.mp-pill {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            width: auto;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 7px 10px 7px 7px;
+            border-radius: 999px;
+            transform: translateY(14px);
+            touch-action: pan-x;
+        }
+
+        /* 飾りは控えめに: 面の色 + うすい線 + やわらかい影だけ */
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
+            background: var(--panel-light);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .dark .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
+            background: var(--panel-dark);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .mini-player-popup.mp-narrow {
+            transform: translateY(14px);
+        }
+
+        .mini-player-popup.mp-narrow.mp-at-top {
+            transform: translateY(-14px);
+        }
+
+        .mini-player-popup.mp-narrow.visible {
+            transform: none;
+        }
+
+        .mp-narrow .mini-player-window-header {
+            display: none;
+        }
+
+        .mp-pill .mini-player-art {
+            display: flex;
+            width: 46px;
+            height: 46px;
+        }
+
+        .mp-pill .mini-player-info {
+            flex: 1;
+        }
+
+        .mp-pill .mini-player-title {
+            margin: 0;
+            font-size: 0.98rem;
+            text-align: left;
+            opacity: 1;
+        }
+
+        .mp-pill .mini-player-controls {
+            flex: 0 0 auto;
+            gap: 4px;
+        }
+
+        .mp-pill .mini-player-btn {
+            width: 40px;
+            height: 40px;
+        }
+
+        .mp-pill .mini-player-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .mp-pill .mini-play-btn {
+            width: 52px;
+            height: 52px;
+        }
+
+        .mp-pill .mini-play-btn img {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* 下に浮かべている間は、ページのいちばん下がバーに隠れないよう余白を足す */
+        body.mp-pill-space .container::after {
+            content: '';
+            display: block;
+            height: var(--mp-space, 76px);
+        }
+
+        /* ── PC: 小さなカード ── */
+        .mini-player-popup.mp-desk {
+            display: grid;
+            grid-template-columns: 52px minmax(0, 1fr);
+            grid-template-areas:
+                "head head"
+                "art info"
+                "ctrl ctrl";
+            column-gap: 12px;
+            row-gap: 10px;
+            align-items: center;
+            width: 280px;
+            padding: 10px 16px 14px;
+            border-radius: 28px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .mini-player-popup.mp-desk {
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .mp-desk .mini-player-window-header {
+            grid-area: head;
+        }
+
+        .mp-desk .mini-player-art {
+            grid-area: art;
+            display: flex;
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+        }
+
+        .mp-desk .mini-player-info {
+            grid-area: info;
+        }
+
+        .mp-desk .mini-player-title {
+            margin: 0 0 8px;
+            font-size: 0.92rem;
+            text-align: left;
+            opacity: 1;
+        }
+
+        .mp-desk .mini-player-progress-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mp-desk.mp-no-progress .mini-player-progress-row {
+            display: none;
+        }
+
+        .mp-desk.mp-no-progress .mini-player-title {
+            margin: 0;
+        }
+
+        .mini-player-progress {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+            background: rgba(127, 127, 127, 0.22);
+        }
+
+        .mini-player-progress span {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--primary-color);
+        }
+
+        .dark .mini-player-progress span {
+            background: var(--primary-color-dark);
+        }
+
+        .mini-player-time {
+            flex: 0 0 auto;
+            font-size: 0.7rem;
+            opacity: 0.6;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mp-desk .mini-player-controls {
+            grid-area: ctrl;
+            justify-self: center;
+            gap: 18px;
+        }
+
+        .mp-desk .mini-player-btn {
+            width: 36px;
+            height: 36px;
+        }
+
+        .mp-desk .mini-player-btn img {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mp-desk .mini-play-btn {
+            width: 46px;
+            height: 46px;
+        }
+
+        .mp-desk .mini-play-btn img {
+            width: 22px;
+            height: 22px;
         }
 
         /* ===== YouTubeプレイヤー ===== */
@@ -12570,6 +13427,7 @@
         #groupAddInput,
         #textPromptInput,
         #calendarAddTodoInput,
+        #calendarAddEventInput,
         .custom-confirm-dialog input[type="text"],
         .custom-confirm-dialog input[type="url"],
         .calendar-day-add-form input[type="text"],
@@ -17331,6 +18189,20 @@
                     data-i18n="closeButton">閉じる</button>
             </div>
             <div class="calendar-day-study-time" id="calendarDayStudyTime"></div>
+            <!-- 予定(チェックのない、その日の用事。ToDoとは別) -->
+            <div class="calendar-day-events-section">
+                <h4 class="calendar-day-section-title" data-i18n="calendarEventsTitle">予定</h4>
+                <div class="calendar-day-events" id="calendarDayEvents"></div>
+                <div class="calendar-day-event-add">
+                    <input type="text" id="calendarAddEventInput" class="todo-input" placeholder="予定を入力(例: 英検・塾)"
+                        data-i18n="calendarEventPlaceholder" maxlength="80" autocomplete="off"
+                        onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); addCalendarEvent(); }">
+                    <input type="time" id="calendarAddEventTime" class="calendar-event-time-input" aria-label="時刻(なくてもよい)"
+                        data-i18n-aria="calendarEventTimeAria">
+                    <button type="button" class="primary" onclick="addCalendarEvent()" data-i18n="addButton">追加</button>
+                </div>
+            </div>
+            <h4 class="calendar-day-section-title" data-i18n="calendarTodosTitle">ToDo</h4>
             <div class="calendar-day-todos" id="calendarDayTodos">
                 <!-- ToDoリストがここに表示される -->
             </div>
@@ -17568,7 +18440,18 @@
                         aria-label="閉じる" title="閉じる">&times;</button>
                 </div>
             </div>
-            <div class="mini-player-title" id="miniPlayerTitle">---</div>
+            <!-- 新しい形(v1.27.0)で使う: 左の丸い絵(押すと音楽ページへ)と、曲名・再生位置 -->
+            <button type="button" class="mini-player-art" id="miniPlayerArt" onclick="showPage('music')"
+                aria-label="音楽ページに戻る" title="音楽ページに戻る" data-i18n-aria="miniPlayerOpenMusic" data-i18n-title="miniPlayerOpenMusic">
+                <span class="mp-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <div class="mini-player-info">
+                <div class="mini-player-title" id="miniPlayerTitle">---</div>
+                <div class="mini-player-progress-row" id="miniPlayerProgressRow">
+                    <div class="mini-player-progress"><span id="miniPlayerProgressFill"></span></div>
+                    <span class="mini-player-time" id="miniPlayerTime"></span>
+                </div>
+            </div>
             <div id="ytMiniZone"></div>
             <div class="mini-player-controls">
                 <button class="mini-player-btn mini-prev-btn" id="miniPrevBtn" onclick="playPrevious()" aria-label="前へ">
@@ -17581,6 +18464,11 @@
                     <img src="next.webp" alt="次へ">
                 </button>
             </div>
+            <!-- 動画のとき: 小さくする/大きくする(YouTube の動画は再生中に隠せないので、閉じずに小さくするだけ) -->
+            <button type="button" class="mini-player-btn mini-size-btn" id="miniVideoSizeBtn" onclick="toggleMiniVideoSmall()"
+                aria-label="動画を小さくする" title="動画を小さくする">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
         </div>
         <h1 aria-label="ツミキapp">
             <img class="tsumiki-logo" id="tsumikiLogoMain" src="tsumiki_logo.svg" data-light-src="tsumiki_logo.svg"
@@ -18087,6 +18975,11 @@
                 <div class="calendar-scroll-host" id="calendarGrid"></div>
                 <div class="calendar-legend" id="calendarLegend"></div>
             </div>
+        </div>
+        <!-- カレンダーのページ(メニューに出したとき)。カレンダー本体は ToDo のものをここへ移して使う -->
+        <div id="calendarPage" class="page">
+            <div class="cal-agenda" id="calendarAgenda" aria-live="polite"></div>
+            <div id="calendarPageSlot"></div>
         </div>
         <div id="settingsPage" class="page">
             <div class="settings-search">
@@ -19736,6 +20629,9 @@
                     musicResumeWindowNote: '設定した時間を過ぎると、再開は手動になります。',
                     editorModeMiniPlayer: 'ミニプレイヤー',
                     miniPlayerEnabled: 'ミニプレイヤーを表示',
+                    miniPlayerOpenMusic: '音楽ページに戻る',
+                    miniVideoShrink: '動画を小さくする',
+                    miniVideoExpand: '動画を大きくする',
                     miniPlayerHideSkip: '次/前の曲ボタンを非表示',
                     miniPlayerAutoHideLabel: '停止後の自動非表示時間',
                     miniPlayerNoAutoHide: 'なし',
@@ -20150,10 +21046,23 @@
                     todoDateTomorrow: '明日',
                     todoDateNextWeek: '1週間後',
                     todoDateEnd: '終了日',
-                    calendarLegendPending: '予定あり',
+                    calendarLegendPending: 'ToDoあり',
                     calendarLegendDone: 'すべて完了',
                     calendarLegendMissed: '期限切れの未完了あり',
                     calendarLegendStudy: '濃いほど長く勉強した日',
+                    calendarLegendEvent: '予定',
+                    calendarEventsTitle: '予定',
+                    calendarTodosTitle: 'ToDo',
+                    calendarEventPlaceholder: '予定を入力(例: 英検・塾)',
+                    calendarEventTimeAria: '時刻(なくてもよい)',
+                    calendarNoEvents: 'この日の予定はありません',
+                    calendarAgendaToday: '今日の予定',
+                    calendarAgendaUpcoming: 'これからの予定',
+                    calendarAgendaEmpty: '日付を押すと、予定を入れられます',
+                    calendarAgendaTomorrow: '明日',
+                    calendarAgendaInDays: '{n}日後',
+                    calendarAgendaNoneToday: '今日の予定はありません',
+                    menuCalendar: 'カレンダー',
                     notifySettingsTitle: '通知',
                     settingsTabsAria: '設定のカテゴリ',
                     settingsTabGeneral: '基本',
@@ -20375,6 +21284,11 @@
                     fcQuestion: '問題(表)',
                     fcAnswer: '答え(裏)',
                     fcAnswerHint: '空欄にすると、表だけのメモカードになります',
+                    fcAttachImage: '画像をつける',
+                    fcRemoveImage: '画像を外す',
+                    fcImageLabel: '画像',
+                    fcImageHint: '画像をつけると、問題の文字は空欄でもかまいません。貼り付け(Ctrl+V)でもつけられます',
+                    fcImageFailed: '画像を読み込めませんでした。別の画像でためしてください',
                     fcFormulaLabel: '式',
                     fcFormulaEmpty: '下のボタンで式を作ります(例: 1〜9 × 1〜9)',
                     fcFormulaExample: '出題例: {q} = {a}',
@@ -20848,6 +21762,9 @@
                     musicResumeWindowNote: 'After this time, resume is manual.',
                     editorModeMiniPlayer: 'Mini Player',
                     miniPlayerEnabled: 'Show Mini Player',
+                    miniPlayerOpenMusic: 'Back to the music page',
+                    miniVideoShrink: 'Make the video smaller',
+                    miniVideoExpand: 'Make the video larger',
                     miniPlayerHideSkip: 'Hide Next/Previous Buttons',
                     miniPlayerAutoHideLabel: 'Auto-hide after stop',
                     miniPlayerNoAutoHide: 'None',
@@ -21208,10 +22125,23 @@
                     todoDateTomorrow: 'Tomorrow',
                     todoDateNextWeek: 'In a week',
                     todoDateEnd: 'End date',
-                    calendarLegendPending: 'Planned',
+                    calendarLegendPending: 'Has ToDos',
                     calendarLegendDone: 'All done',
                     calendarLegendMissed: 'Overdue',
                     calendarLegendStudy: 'Darker = more study time',
+                    calendarLegendEvent: 'Event',
+                    calendarEventsTitle: 'Events',
+                    calendarTodosTitle: 'ToDo',
+                    calendarEventPlaceholder: 'Add an event (e.g. exam, class)',
+                    calendarEventTimeAria: 'Time (optional)',
+                    calendarNoEvents: 'No events on this day',
+                    calendarAgendaToday: 'Today',
+                    calendarAgendaUpcoming: 'Upcoming',
+                    calendarAgendaEmpty: 'Tap a date to add an event',
+                    calendarAgendaTomorrow: 'Tomorrow',
+                    calendarAgendaInDays: 'In {n} days',
+                    calendarAgendaNoneToday: 'No events today',
+                    menuCalendar: 'Calendar',
                     notifySettingsTitle: 'Notifications',
                     settingsTabsAria: 'Settings categories',
                     settingsTabGeneral: 'General',
@@ -21436,6 +22366,11 @@
                     fcQuestion: 'Question (front)',
                     fcAnswer: 'Answer (back)',
                     fcAnswerHint: 'Leave empty for a front-only note card',
+                    fcAttachImage: 'Add image',
+                    fcRemoveImage: 'Remove image',
+                    fcImageLabel: 'Image',
+                    fcImageHint: 'With an image, the question text can be left empty. You can also paste an image (Ctrl+V)',
+                    fcImageFailed: 'Could not load that image. Please try another one',
                     fcFormulaLabel: 'Formula',
                     fcFormulaEmpty: 'Build a formula with the buttons below (e.g. 1–9 × 1–9)',
                     fcFormulaExample: 'Example: {q} = {a}',
@@ -21666,6 +22601,7 @@
                 undoDelPlaylist: 'プレイリスト「{name}」を削除しました',
                 undoDelDeck: 'デッキ「{name}」を削除しました',
                 undoDelCard: 'カードを削除しました',
+                undoDelEvent: '予定を削除しました',
                 undoDelBook: '「{name}」を削除しました',
                 todoPeekOpen: 'ToDoを開く',
                 todoTimerLineSetting: 'タイマーの下に今日の残りのタスクを表示',
@@ -21752,6 +22688,7 @@
                 undoDelPlaylist: 'Playlist "{name}" deleted',
                 undoDelDeck: 'Deck "{name}" deleted',
                 undoDelCard: 'Card deleted',
+                undoDelEvent: 'Event deleted',
                 undoDelBook: '"{name}" deleted',
                 todoPeekOpen: 'Open To-do',
                 todoTimerLineSetting: "Show today's remaining tasks under the timer",
@@ -21822,6 +22759,7 @@
                 currentLanguage = lang;
                 saveData('app_language', lang);
                 applyTranslations();
+                applyFonts();
                 // 一時停止中は、ボタンの文字を「再開」のままにする(data-i18n の「一時停止」に戻さない)
                 if (typeof isPaused !== 'undefined' && isPaused) {
                     const pb = document.getElementById('pauseBtn');
@@ -21846,7 +22784,7 @@
                 renderGraphSegs();
                 updateGoalLine(true);
                 todoCalendarScroller = null;
-                if (currentTodoView === 'calendar') renderCalendar(calendarYear, calendarMonth);
+                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
                 if (document.getElementById('flashcardOverlay').classList.contains('show')) {
                     if (fcView === 'deck') openFlashcardEditor(fcCurrentGroupId); else fcGoHome();
                 }
@@ -21862,7 +22800,7 @@
                 applyExamSettingUI();
                 ['timer', 'music'].forEach(ctx => { if (autoStopPanelOpen[ctx]) renderAutoStopPanel(ctx); });
                 updateNotifyPermissionUI();
-                if (currentTodoView === 'calendar') renderCalendar(calendarYear, calendarMonth);
+                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
             }
 
             // すべての翻訳を適用
@@ -23852,7 +24790,7 @@
                 setTodoCompleted(todo, completed);
                 saveData('todos', JSON.stringify(todos));
                 loadTodos(); // ToDoページとタイマーの下の1行も合わせる
-                if (currentTodoView === 'calendar') renderCalendar(calendarYear, calendarMonth);
+                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
                 renderTodoPeek();
                 const next = Array.from(document.querySelectorAll('#todoPeekList input[type="checkbox"]')).find(cb => cb.dataset.id === id);
                 animateCheckboxToggle(next, completed);
@@ -24585,7 +25523,7 @@
 
                 document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
                 document.querySelectorAll('.menu button').forEach(btn => btn.classList.remove('active'));
-                const pages = { 'timer': 'timerPage', 'stats': 'statsPage', 'list': 'listPage', 'music': 'musicPage', 'todo': 'todoPage', 'settings': 'settingsPage' };
+                const pages = { 'timer': 'timerPage', 'stats': 'statsPage', 'list': 'listPage', 'music': 'musicPage', 'todo': 'todoPage', 'calendar': 'calendarPage', 'settings': 'settingsPage' };
                 if (pages[pageName]) {
                     document.getElementById(pages[pageName]).classList.add('active');
                     const menuButtons = Array.from(document.querySelectorAll('.menu button'));
@@ -24599,7 +25537,14 @@
                     if (pageName === 'stats') { loadStats(); updateGraphs(); }
                     if (pageName === 'list') { updateGroupFilter(); loadHistory(); updateGraphs(); }
                     if (pageName === 'music') loadPlaylist();
-                    if (pageName === 'todo') loadTodos();
+                    if (pageName === 'todo') {
+                        loadTodos();
+                        if (currentTodoView === 'calendar') {
+                            placeTodoCalendar('todo');
+                            renderCalendar(calendarYear, calendarMonth);
+                        }
+                    }
+                    if (pageName === 'calendar') openCalendarPage();
                 }
             }
 
@@ -24984,7 +25929,7 @@
             }
 
             function toggleMenuPageVisibility(key) {
-                if (key !== 'timer' && key !== 'stats') return;
+                if (key !== 'timer' && key !== 'stats' && key !== 'calendar') return;
                 setMenuItemVisible(key, !getMenuVisibility()[key]);
             }
 
@@ -27936,6 +28881,7 @@
                     `<span class="calendar-legend-item">${getCalendarIndicatorHtml(status)}${getText(CALENDAR_STATUS_LABEL_KEYS[status])}</span>`
                 ).join('')
                     // マスの濃さ = その日に勉強した時間
+                    + `<span class="calendar-legend-item"><span class="calendar-legend-event" aria-hidden="true"></span>${getText('calendarLegendEvent')}</span>`
                     + `<span class="calendar-legend-item"><span class="calendar-legend-study" aria-hidden="true"></span>${getText('calendarLegendStudy')}</span>`;
             }
 
@@ -29124,7 +30070,7 @@
                 const todos = readTodos().filter(todo => !targets.has(String(todo.id)));
                 saveData('todos', JSON.stringify(todos));
                 loadTodos();
-                if (typeof renderCalendar === 'function' && currentTodoView === 'calendar') renderCalendar(calendarYear, calendarMonth);
+                if (typeof renderCalendar === 'function' && isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
                 undoRecord(undoBefore, { label: 'undoClearTodos', n: targets.size });
             }
 
@@ -29397,6 +30343,7 @@
                     calendarBtn.classList.remove('active');
                     if (!wasList) playEnterAnimation(listView);
                 } else if (view === 'calendar') {
+                    placeTodoCalendar('todo');
                     listView.style.display = 'none';
                     calendarView.style.display = 'block';
                     listBtn.classList.remove('active');
@@ -29775,6 +30722,7 @@
                 const dateStr = toLocalDateKey(date);
                 const dayTodos = data.todos.filter(todo => isTodoShownOnCalendarDate(todo, date));
                 const dayStatus = dayTodos.length ? getCalendarDayStatus(dayTodos, date) : null;
+                const dayEvents = data.eventsByDate[dateStr] || [];
                 const cls = [];
                 if (date.toDateString() === data.today.toDateString()) cls.push('today');
                 // 勉強時間が長いほどセルの色を濃くする(0〜85%)
@@ -29784,6 +30732,7 @@
                 const holiday = getHolidayName(date);
                 const titleParts = [];
                 if (holiday) titleParts.push(holiday);
+                dayEvents.forEach(ev => titleParts.push((ev.time ? formatRepeatTime(ev.time) + ' ' : '') + ev.title));
                 if (dayStatus) titleParts.push(`${getText(CALENDAR_STATUS_LABEL_KEYS[dayStatus])}${dayTodos.length > 1 ? ` (${dayTodos.length})` : ''}`);
                 if (studyMs > 0) titleParts.push(`${getText('studyTime')}: ${formatChartHours(studyMs / 3600000)}`);
                 const attrs = (intensity > 0 ? ` style="--cal-intensity: ${intensity}%;"` : '')
@@ -29795,6 +30744,7 @@
                     attrs,
                     html: `<div class="calendar-day-number">${date.getDate()}</div>`
                         + (holiday ? `<div class="calendar-day-holiday">${escapeHtml(holiday)}</div>` : '')
+                        + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(ev => `<span class="calendar-day-event">${escapeHtml(ev.title)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
                         + `<div class="calendar-todo-indicators">${dayStatus ? getCalendarIndicatorHtml(dayStatus) + count : ''}</div>`
                 };
             }
@@ -29807,7 +30757,7 @@
                 let todos = getData('todos');
                 todos = todos ? JSON.parse(todos) : [];
                 // 日別の勉強時間合計(セルの濃淡表示に使用)
-                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date() };
+                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date(), eventsByDate: getCalendarEventsByDate() };
 
                 if (!todoCalendarScroller || !todoCalendarScroller.isAttached()) {
                     monthYearDiv.textContent = formatCalendarMonthLabel(year, month);
@@ -29829,6 +30779,148 @@
                     todoCalendarScroller.refresh();
                 }
                 renderCalendarLegend();
+                renderCalendarAgenda();
+            }
+
+            // ── カレンダーの予定(チェックのない、その日の用事。ToDoとは別に calendar_events に入れる) ──
+            const CAL_EVENTS_KEY = 'calendar_events';
+
+            function getCalendarEvents() {
+                const list = safeJsonParse(getData(CAL_EVENTS_KEY) || '[]', []);
+                return Array.isArray(list)
+                    ? list.filter(ev => ev && typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) && typeof ev.title === 'string')
+                    : [];
+            }
+
+            function saveCalendarEvents(list) {
+                saveData(CAL_EVENTS_KEY, JSON.stringify(list));
+            }
+
+            // 日付順。同じ日は、時刻のないもの → 時刻の早い順 → 入れた順
+            function compareCalendarEvents(a, b) {
+                if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+                const ta = isValidRepeatTime(a.time) ? a.time : '';
+                const tb = isValidRepeatTime(b.time) ? b.time : '';
+                if (ta !== tb) {
+                    if (!ta) return -1;
+                    if (!tb) return 1;
+                    return ta.localeCompare(tb);
+                }
+                return (a.at || 0) - (b.at || 0);
+            }
+
+            function getCalendarEventsByDate() {
+                const map = {};
+                getCalendarEvents().sort(compareCalendarEvents).forEach(ev => {
+                    (map[ev.date] = map[ev.date] || []).push(ev);
+                });
+                return map;
+            }
+
+            function calendarEventRowHtml(ev, opts = {}) {
+                const time = isValidRepeatTime(ev.time) ? `<span class="cal-event-time">${formatRepeatTime(ev.time)}</span>` : '';
+                const del = opts.deletable
+                    ? `<button type="button" class="trash-btn" title="${getText('deleteButton')}" aria-label="${getText('deleteButton')}" onclick="deleteCalendarEvent('${escapeHtml(ev.id)}')">${getTrashIconSvg()}</button>`
+                    : '';
+                const when = opts.when ? `<span class="cal-event-when">${escapeHtml(opts.when)}</span>` : '';
+                return `<div class="cal-event-item">${when}${time}<span class="cal-event-title">${escapeHtml(ev.title)}</span>${del}</div>`;
+            }
+
+            function renderCalendarDayEvents(date) {
+                const box = document.getElementById('calendarDayEvents');
+                if (!box || !date) return;
+                const events = getCalendarEventsByDate()[toLocalDateKey(date)] || [];
+                box.innerHTML = events.length
+                    ? events.map(ev => calendarEventRowHtml(ev, { deletable: true })).join('')
+                    : `<div class="cal-event-empty">${getText('calendarNoEvents')}</div>`;
+            }
+
+            function addCalendarEvent() {
+                const input = document.getElementById('calendarAddEventInput');
+                const timeInput = document.getElementById('calendarAddEventTime');
+                const title = input ? input.value.trim() : '';
+                if (!title || !currentCalendarDate) { if (input) input.focus(); return; }
+                const time = timeInput && isValidRepeatTime(timeInput.value) ? timeInput.value : '';
+                const list = getCalendarEvents();
+                const ev = { id: 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: toLocalDateKey(currentCalendarDate), title, at: Date.now() };
+                if (time) ev.time = time;
+                list.push(ev);
+                saveCalendarEvents(list);
+                input.value = '';
+                if (timeInput) timeInput.value = '';
+                renderCalendarDayEvents(currentCalendarDate);
+                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
+            }
+
+            function deleteCalendarEvent(id) {
+                const list = getCalendarEvents();
+                const ev = list.find(e => e.id === id);
+                if (!ev) return;
+                const undoBefore = undoCapture();
+                saveCalendarEvents(list.filter(e => e.id !== id));
+                undoRecord(undoBefore, { label: 'undoDelEvent' });
+                if (currentCalendarDate) renderCalendarDayEvents(currentCalendarDate);
+                if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
+            }
+
+            // ── カレンダーのページ(メニューに出したとき) ──
+            function isCalendarPageActive() {
+                const page = document.getElementById('calendarPage');
+                return !!(page && page.classList.contains('active'));
+            }
+
+            function isTodoCalendarShown() {
+                return currentTodoView === 'calendar' || isCalendarPageActive();
+            }
+
+            // カレンダー本体は1つだけなので、開くページ(ToDo / カレンダー)へ移して使う。移したら作り直す
+            function placeTodoCalendar(where) {
+                const view = document.getElementById('todoCalendarView');
+                if (!view) return;
+                const target = where === 'page' ? document.getElementById('calendarPageSlot') : document.getElementById('todoPage');
+                if (!target || view.parentElement === target) return;
+                target.appendChild(view);
+                todoCalendarScroller = null;
+                if (where === 'page') view.style.display = 'block';
+                else view.style.display = currentTodoView === 'calendar' ? 'block' : 'none';
+            }
+
+            function openCalendarPage() {
+                placeTodoCalendar('page');
+                renderCalendar(calendarYear, calendarMonth);
+            }
+
+            // カレンダーのページの上: 今日の予定と、これからの予定(2週間先まで、いくつか)
+            function renderCalendarAgenda() {
+                const box = document.getElementById('calendarAgenda');
+                if (!box || !isCalendarPageActive()) return;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const todayKey = toLocalDateKey(today);
+                const limitKey = toLocalDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14));
+                const events = getCalendarEvents().sort(compareCalendarEvents);
+                const todays = events.filter(ev => ev.date === todayKey);
+                const upcoming = events.filter(ev => ev.date > todayKey && ev.date <= limitKey).slice(0, 5);
+                const whenLabel = (ev) => {
+                    const d = parseLocalDate(ev.date);
+                    const days = Math.round((d - today) / 86400000);
+                    const md = currentLanguage === 'ja'
+                        ? `${d.getMonth() + 1}${getText('month')}${d.getDate()}${getText('day')}(${getText('weekday_' + REPEAT_WEEKDAY_KEYS[d.getDay()])})`
+                        : `${d.getMonth() + 1}/${d.getDate()} (${getText('weekday_' + REPEAT_WEEKDAY_KEYS[d.getDay()])})`;
+                    return days === 1 ? `${md} ${getText('calendarAgendaTomorrow')}` : md;
+                };
+                if (!todays.length && !upcoming.length) {
+                    box.innerHTML = `<div class="cal-agenda-empty">${getText('calendarAgendaEmpty')}</div>`;
+                    return;
+                }
+                let html = `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaToday')}</div>`
+                    + (todays.length ? todays.map(ev => calendarEventRowHtml(ev)).join('') : `<div class="cal-event-empty">${getText('calendarAgendaNoneToday')}</div>`)
+                    + '</div>';
+                if (upcoming.length) {
+                    html += `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaUpcoming')}</div>`
+                        + upcoming.map(ev => calendarEventRowHtml(ev, { when: whenLabel(ev) })).join('') + '</div>';
+                }
+                box.innerHTML = html;
             }
 
             function stepTodoCalendarMonth(delta) {
@@ -30016,7 +31108,8 @@
                     }
                 }
 
-                // その日のToDoを表示
+                // その日の予定とToDoを表示
+                renderCalendarDayEvents(date);
                 renderCalendarDayTodos(date);
 
                 // 開いている間は、裏のページが指で動かないようにする(前後の日へ移るときは、もう止めてある)
@@ -30108,6 +31201,10 @@
                 if (dialog.classList.contains('show')) unlockBodyScroll();
                 dialog.classList.remove('show');
                 document.getElementById('calendarAddTodoInput').value = '';
+                const evInput = document.getElementById('calendarAddEventInput');
+                if (evInput) evInput.value = '';
+                const evTime = document.getElementById('calendarAddEventTime');
+                if (evTime) evTime.value = '';
                 selectedDate.calendarEnd = null;
                 selectedDate.calendarMulti = [];
                 resetCalendarAddOptions();
@@ -33688,7 +34785,7 @@
                 if (has('todos')) {
                     safe(() => {
                         loadTodos();
-                        if (currentTodoView === 'calendar') {
+                        if (isTodoCalendarShown()) {
                             renderCalendar(calendarYear, calendarMonth);
                             if (currentCalendarDate) renderCalendarDayTodos(currentCalendarDate);
                         }
@@ -34226,6 +35323,13 @@
                 if (selected.has('todos')) data.todos = Array.isArray(todos) ? todos : [];
                 if (selected.has('settings')) data.settings = collectExportSettings();
                 if (selected.has('music')) data.music = music;
+                // 暗記カードの画像(IndexedDB にあるので、ファイルにだけ入れる。QRコードでは送らない)
+                if (selected.has('settings')) {
+                    try {
+                        const images = await fcExportImages();
+                        if (Object.keys(images).length) data.flashcardImages = images;
+                    } catch (e) { }
+                }
 
                 const json = JSON.stringify(data, null, 2);
                 const blob = new Blob([json], { type: 'application/json' });
@@ -34359,6 +35463,7 @@
                 if (selected.has('history')) saveData('studyHistory', JSON.stringify(studyHistory));
                 if (selected.has('todos')) saveData('todos', JSON.stringify(todos));
                 if (selected.has('settings')) applyImportedSettings(settings, legacy);
+                if (selected.has('settings') && legacy && legacy.flashcardImages) await fcImportImages(legacy.flashcardImages);
                 if (selected.has('music')) mergeImportedMusic(music);
                 // 読み直したあとも5分間は「インポート前に戻す」ができるように、保存を待ってから読み直す
                 await undoRecord(undoBefore, { label: 'undoImport', reload: true, announce: true });
@@ -35947,12 +37052,17 @@
             }
 
             function applyFonts() {
+                // かっこ・スラッシュをそろえたフォントがある日本語フォント(kakko/ にある)
+                const KAKKO_FONTS = new Set(['Zen Kaku Gothic Antique', 'Klee One', 'BIZ UDPGothic', 'Zen Maru Gothic', 'Noto Sans JP', 'Sawarabi Gothic', 'Hina Mincho']);
                 const fontJa = getData('font_ja') || 'Zen Kaku Gothic Antique';
                 const fontEnRaw = getData('font_en');
                 const fontEn = fontEnRaw !== null ? fontEnRaw : 'Jost';
 
                 document.documentElement.style.setProperty('--font-ja', `'${fontJa}'`);
                 document.documentElement.style.setProperty('--font-en', fontEn ? `'${fontEn}'` : '');
+                // 日本語のときは、かっこ・スラッシュを漢字の高さにそろえたものを先に使う(そのフォント用があるときだけ)
+                const kakko = currentLanguage === 'ja' && KAKKO_FONTS.has(fontJa) ? `'Tsumiki Kakko ${fontJa.replace(/ /g, '')}'` : '';
+                document.documentElement.style.setProperty('--font-kakko', kakko);
 
                 const jaSelect = document.getElementById('fontJaSelect');
                 const enSelect = document.getElementById('fontEnSelect');
@@ -36137,21 +37247,22 @@
                 list: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="4" y1="6" x2="12" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="4" y1="18" x2="16" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
                 music: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
                 music_yt: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 4.5L19.5 12L7 19.5V4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-                todo: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+                todo: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+                calendar: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5" width="17" height="15" rx="3"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/></svg>`
             };
 
             // ドット絵のアイコン(設定で切り替え)。統計は棒、リストは線の絵を使う
             const MENU_DOT_ICONS = { timer: 'timer', stats: 'stats', list: 'list', music: 'music', music_yt: 'music', todo: 'todo' };
             Object.keys(MENU_ICONS).forEach(k => {
-                MENU_ICONS[k] = MENU_ICONS[k].replace('<svg ', `<svg data-dot="${MENU_DOT_ICONS[k]}" `);
+                if (MENU_DOT_ICONS[k]) MENU_ICONS[k] = MENU_ICONS[k].replace('<svg ', `<svg data-dot="${MENU_DOT_ICONS[k]}" `);
             });
 
-            const MENU_ITEM_KEYS = ['timer', 'stats', 'list', 'music', 'todo'];
+            const MENU_ITEM_KEYS = ['timer', 'stats', 'list', 'music', 'todo', 'calendar'];
             const MENU_BREAK_KEY = '__menu_break__';
-            const MENU_ITEM_I18N = { timer: 'menuTimer', stats: 'menuStats', list: 'menuList', music: 'menuMusic', todo: 'menuTodo' };
-            const MENU_PAGE_IDS = { timer: 'timerPage', stats: 'statsPage', list: 'listPage', music: 'musicPage', todo: 'todoPage' };
-            const MENU_DEFAULT_LABELS = { timer: 'タイマー', stats: '統計', list: 'リスト', music: '音楽', todo: 'ToDo' };
-            const MENU_DEFAULT_ORDER = ['timer', 'stats', 'list', 'music', 'todo'];
+            const MENU_ITEM_I18N = { timer: 'menuTimer', stats: 'menuStats', list: 'menuList', music: 'menuMusic', todo: 'menuTodo', calendar: 'menuCalendar' };
+            const MENU_PAGE_IDS = { timer: 'timerPage', stats: 'statsPage', list: 'listPage', music: 'musicPage', todo: 'todoPage', calendar: 'calendarPage' };
+            const MENU_DEFAULT_LABELS = { timer: 'タイマー', stats: '統計', list: 'リスト', music: '音楽', todo: 'ToDo', calendar: 'カレンダー' };
+            const MENU_DEFAULT_ORDER = ['timer', 'stats', 'list', 'music', 'todo', 'calendar'];
 
             function isMenuBreakEnabled() {
                 return getData('menu_break_enabled') === 'true';
@@ -36284,7 +37395,9 @@
                                 stats: o.stats !== false,
                                 list: o.list !== false,
                                 music: isPageFeatureOn('music') && !!o.music,
-                                todo: isPageFeatureOn('todo') && !!o.todo
+                                todo: isPageFeatureOn('todo') && !!o.todo,
+                                // カレンダーは v1.27.0 で増えたページ。はじめはメニューに出さない(「基本 → メニュー」で出す)
+                                calendar: !!o.calendar
                             };
                         }
                     } catch (e) { }
@@ -36292,7 +37405,8 @@
                 return {
                     timer: true, stats: true, list: true,
                     music: isPageFeatureOn('music'),
-                    todo: isPageFeatureOn('todo')
+                    todo: isPageFeatureOn('todo'),
+                    calendar: false
                 };
             }
 
@@ -37946,7 +39060,7 @@
             // くわしい設定は、いちばん下の「設定でくわしく」からその設定のタブへ移る
             const emmRows = {
                 menuItem: function (key) {
-                    const toggles = { timer: function () { toggleMenuPageVisibility('timer'); }, stats: function () { toggleMenuPageVisibility('stats'); }, list: function () { toggleHistoryListVisible(); }, music: function () { toggleFeature('music'); }, todo: function () { toggleFeature('todo'); } };
+                    const toggles = { timer: function () { toggleMenuPageVisibility('timer'); }, stats: function () { toggleMenuPageVisibility('stats'); }, list: function () { toggleHistoryListVisible(); }, music: function () { toggleFeature('music'); }, todo: function () { toggleFeature('todo'); }, calendar: function () { toggleMenuPageVisibility('calendar'); } };
                     return { type: 'toggle', label: getText('emShowInMenu'), key: 'menu_' + key + '_visible', onToggle: toggles[key] };
                 },
                 titleTime: function () { return { type: 'toggle', label: getText('editorModeTitleTime'), id: 'toggleTitleTime', key: 'feature_title_time', onToggle: function () { toggleTitleTime(); } }; },
@@ -38041,6 +39155,9 @@
                 },
                 todoPage: function () {
                     return { title: getText('editorModeTodoPage'), settingsTab: 'todo', rows: [emmRows.todoLine(), emmRows.priorityColor()] };
+                },
+                calendar: function () {
+                    return { title: getText('menuCalendar'), settingsTab: 'general', rows: [emmRows.menuItem('calendar')] };
                 }
             };
 
@@ -38355,6 +39472,7 @@
                 if (key === 'menu_stats_visible') return getMenuVisibility().stats;
                 if (key === 'menu_music_visible') return getMenuVisibility().music;
                 if (key === 'menu_todo_visible') return getMenuVisibility().todo;
+                if (key === 'menu_calendar_visible') return getMenuVisibility().calendar;
                 if (key === 'feature_music' || key === 'feature_todo') return isPageFeatureOn(key.slice(8));
                 if (key === 'feature_todo_timer_line') return isTodoTimerLineEnabled();
                 if (key === 'manual_record_enabled') return isManualRecordEnabled();
@@ -39178,6 +40296,179 @@
 
             function fcGenerateId() {
                 return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+            }
+
+            // ── 暗記カードの画像 ──
+            // 画像は大きいので localStorage ではなく IndexedDB に入れ、カードには画像のIDだけを持たせる
+            // (localStorage があふれると、勉強の記録まで保存できなくなるため)
+            var FC_IMG_DB_NAME = 'tsumiki_fc_images';
+            var FC_IMG_MAX_SIDE = 1280;          // 長い辺をこれ以下に縮める
+            var FC_IMG_GC_AGE_MS = 60 * 60 * 1000; // どのカードも使っていない画像は、1時間たったら片づける(元に戻すの5分より十分長く)
+            var _fcImgDB = null;
+            var fcImgUrls = {};                  // 画像ID → 表示用のURL
+
+            function openFcImgDB() {
+                return new Promise(function (resolve, reject) {
+                    if (_fcImgDB) return resolve(_fcImgDB);
+                    var req;
+                    try { req = indexedDB.open(FC_IMG_DB_NAME, 1); } catch (e) { reject(e); return; }
+                    req.onupgradeneeded = function (e) {
+                        var db = e.target.result;
+                        if (!db.objectStoreNames.contains('images')) db.createObjectStore('images', { keyPath: 'id' });
+                    };
+                    req.onsuccess = function (e) { _fcImgDB = e.target.result; resolve(_fcImgDB); };
+                    req.onerror = function (e) { reject(e); };
+                });
+            }
+
+            function fcImgRequest(mode, run) {
+                return openFcImgDB().then(function (db) {
+                    return new Promise(function (resolve, reject) {
+                        var tx = db.transaction('images', mode);
+                        var req = run(tx.objectStore('images'));
+                        tx.oncomplete = function () { resolve(req && req.result); };
+                        tx.onerror = function () { reject(tx.error); };
+                        tx.onabort = function () { reject(tx.error); };
+                    });
+                });
+            }
+
+            function fcPutImage(blob, id) {
+                id = id || ('fcimg_' + fcGenerateId());
+                return fcImgRequest('readwrite', function (store) { return store.put({ id: id, blob: blob, at: Date.now() }); })
+                    .then(function () {
+                        if (fcImgUrls[id]) URL.revokeObjectURL(fcImgUrls[id]);
+                        fcImgUrls[id] = URL.createObjectURL(blob);
+                        return id;
+                    });
+            }
+
+            // 表示用のURL(読めないときは '')
+            function fcGetImageUrl(id) {
+                if (!id) return Promise.resolve('');
+                if (fcImgUrls[id]) return Promise.resolve(fcImgUrls[id]);
+                return fcImgRequest('readonly', function (store) { return store.get(id); })
+                    .then(function (rec) {
+                        if (!rec || !rec.blob) return '';
+                        if (!fcImgUrls[id]) fcImgUrls[id] = URL.createObjectURL(rec.blob);
+                        return fcImgUrls[id];
+                    })
+                    .catch(function () { return ''; });
+            }
+
+            function fcImgTag(id, cls) {
+                if (!id) return '';
+                var src = fcImgUrls[id] ? ' src="' + fcImgUrls[id] + '"' : '';
+                return '<img class="' + cls + '" data-fc-img="' + escapeHtml(id) + '"' + src + ' alt="" draggable="false">';
+            }
+
+            // まだURLのない画像を読み込んで出す。見つからない画像は隠す
+            function fcHydrateImages(root) {
+                if (!root) return;
+                root.querySelectorAll('img[data-fc-img]').forEach(function (img) {
+                    if (img.getAttribute('src')) return;
+                    fcGetImageUrl(img.getAttribute('data-fc-img')).then(function (url) {
+                        if (url) img.src = url;
+                        else img.classList.add('is-missing');
+                    });
+                });
+            }
+
+            function fcCardImageIds(c) {
+                return c ? [c.frontImage, c.backImage].filter(Boolean) : [];
+            }
+
+            // 学習の前に、そのデッキの画像を読んでおく(めくったときに遅れて出ないように)
+            function fcPreloadGroupImages(group) {
+                var ids = [];
+                (group && group.cards || []).forEach(function (c) { ids = ids.concat(fcCardImageIds(c)); });
+                return Promise.all(ids.map(fcGetImageUrl));
+            }
+
+            // 写真をそのまま入れると重いので、縮めてから入れる
+            function fcShrinkImage(file) {
+                return new Promise(function (resolve, reject) {
+                    var url = URL.createObjectURL(file);
+                    var img = new Image();
+                    img.onload = function () {
+                        URL.revokeObjectURL(url);
+                        var w = img.naturalWidth, h = img.naturalHeight;
+                        if (!w || !h) { reject(new Error('size')); return; }
+                        var scale = Math.min(1, FC_IMG_MAX_SIDE / Math.max(w, h));
+                        // 小さい GIF/PNG などはそのまま(透明やアニメを残す)
+                        if (scale === 1 && file.size < 400 * 1024) { resolve(file); return; }
+                        var canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(w * scale));
+                        canvas.height = Math.max(1, Math.round(h * scale));
+                        var ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(function (blob) {
+                            if (blob && blob.type === 'image/webp') { resolve(blob); return; }
+                            canvas.toBlob(function (jpg) { jpg ? resolve(jpg) : reject(new Error('encode')); }, 'image/jpeg', 0.85);
+                        }, 'image/webp', 0.85);
+                    };
+                    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+                    img.src = url;
+                });
+            }
+
+            // どのカードからも使われなくなった画像を片づける(つけてすぐの画像や、元に戻せる間の画像は残す)
+            function fcCleanupImages() {
+                if (!fcData || !Array.isArray(fcData.groups)) return Promise.resolve();
+                var used = {};
+                fcData.groups.forEach(function (g) { (g.cards || []).forEach(function (c) { fcCardImageIds(c).forEach(function (id) { used[id] = true; }); }); });
+                var limit = Date.now() - FC_IMG_GC_AGE_MS;
+                return fcImgRequest('readwrite', function (store) {
+                    var req = store.openCursor();
+                    req.onsuccess = function () {
+                        var cur = req.result;
+                        if (!cur) return;
+                        var rec = cur.value;
+                        if (rec && !used[rec.id] && !(rec.at > limit)) {
+                            cur.delete();
+                            if (fcImgUrls[rec.id]) { URL.revokeObjectURL(fcImgUrls[rec.id]); delete fcImgUrls[rec.id]; }
+                        }
+                        cur.continue();
+                    };
+                    return req;
+                }).catch(function () { });
+            }
+
+            // バックアップのファイルに入れる形({ 画像ID: dataURL })
+            async function fcExportImages() {
+                var ids = {};
+                var raw = safeJsonParse(getData('flashcards') || 'null', null);
+                (raw && Array.isArray(raw.groups) ? raw.groups : []).forEach(function (g) {
+                    (g && Array.isArray(g.cards) ? g.cards : []).forEach(function (c) { fcCardImageIds(c).forEach(function (id) { ids[id] = true; }); });
+                });
+                var out = {};
+                for (var id of Object.keys(ids)) {
+                    try {
+                        var rec = await fcImgRequest('readonly', function (store) { return store.get(id); });
+                        if (!rec || !rec.blob) continue;
+                        out[id] = await new Promise(function (resolve, reject) {
+                            var fr = new FileReader();
+                            fr.onload = function () { resolve(fr.result); };
+                            fr.onerror = function () { reject(fr.error); };
+                            fr.readAsDataURL(rec.blob);
+                        });
+                    } catch (e) { }
+                }
+                return out;
+            }
+
+            async function fcImportImages(images) {
+                if (!images || typeof images !== 'object' || Array.isArray(images)) return;
+                for (var id of Object.keys(images)) {
+                    var dataUrl = images[id];
+                    if (typeof dataUrl !== 'string' || !/^data:image\//.test(dataUrl) || !/^fcimg_[A-Za-z0-9]+$/.test(id)) continue;
+                    try {
+                        var blob = await (await fetch(dataUrl)).blob();
+                        await fcPutImage(blob, id);
+                    } catch (e) { }
+                }
             }
 
             function fcFindGroup(groupId) {
@@ -40720,6 +42011,7 @@
             var fcFormulaTokens = [];
             var fcFormulaInput = null;       // null | 'num' | 'range'
             var fcRenamingDeck = false;
+            var fcFormImages = { front: null, back: null };  // フォームでつけている画像のID
 
             function fcEnsureData() {
                 if (!fcData) loadFlashcardData();
@@ -40733,6 +42025,7 @@
                 loadFlashcardData();
                 fcEnsureData();
                 fcGoHome();
+                fcCleanupImages();
                 const overlay = document.getElementById('flashcardOverlay');
                 if (!overlay.classList.contains('show')) lockBodyScroll();
                 overlay.classList.add('show');
@@ -40929,21 +42222,24 @@
                     if (c.type === 'math') {
                         q = '<span class="fcx-badge">' + getText('fcMath') + '</span>' + escapeHtml(fcFormulaToText(c));
                         a = '';
-                    } else if (c.back) {
-                        q = escapeHtml(c.front || '');
-                        a = escapeHtml(c.back);
+                    } else if (c.back || c.backImage) {
+                        q = escapeHtml(c.front || '') || (c.frontImage ? '<span class="fcx-card-img-word">' + getText('fcImageLabel') + '</span>' : '');
+                        a = escapeHtml(c.back || '') || (c.backImage ? '<span class="fcx-card-img-word">' + getText('fcImageLabel') + '</span>' : '');
                     } else {
-                        q = '<span class="fcx-badge is-note">' + getText('fcNote') + '</span>' + escapeHtml(c.front || '');
+                        q = '<span class="fcx-badge is-note">' + getText('fcNote') + '</span>' + (escapeHtml(c.front || '') || (c.frontImage ? '<span class="fcx-card-img-word">' + getText('fcImageLabel') + '</span>' : ''));
                         a = '';
                     }
+                    var thumb = c.type !== 'math' && (c.frontImage || c.backImage) ? fcImgTag(c.frontImage || c.backImage, 'fcx-card-thumb') : '';
                     var ref = 'fcFindGroup(fcCurrentGroupId).cards[' + i + '].id';
                     return '<div class="fc-card-entry" data-card-index="' + i + '" draggable="false">'
                         + '<img src="' + handleSrc + '" class="fc-drag-handle" data-index="' + i + '" draggable="true" alt="" aria-label="' + getText('dragHandle') + '">'
+                        + thumb
                         + '<div class="fc-card-body"><div class="fcx-card-q">' + q + '</div>' + (a ? '<div class="fcx-card-a">' + a + '</div>' : '') + '</div>'
                         + '<button type="button" class="todo-icon-btn" title="' + getText('fcEditCard') + '" aria-label="' + getText('fcEditCard') + '" onclick="fcOpenCardForm(' + ref + ')">' + getEditIconSvg() + '</button>'
                         + '<button type="button" class="trash-btn" title="' + getText('deleteButton') + '" aria-label="' + getText('deleteButton') + '" onclick="deleteFlashcard(fcCurrentGroupId, ' + ref + ')">' + getTrashIconSvg() + '</button>'
                         + '</div>';
                 }).join('');
+                fcHydrateImages(container);
                 fcAttachCardDragHandlers();
             }
 
@@ -41082,6 +42378,7 @@
                 fcFormType = card && card.type === 'math' ? 'math' : 'normal';
                 fcFormulaTokens = card && card.formula ? JSON.parse(JSON.stringify(card.formula)) : [];
                 fcFormulaInput = null;
+                fcFormImages = { front: card && card.frontImage || null, back: card && card.backImage || null };
                 fcFormOpen = true;
                 fcRenderForm(true);
                 if (card && fcFormType === 'normal') {
@@ -41094,6 +42391,7 @@
             function fcCloseCardForm() {
                 fcFormOpen = false;
                 fcEditingCardId = null;
+                fcFormImages = { front: null, back: null };
                 fcBulkText = '';
                 if (fcFormType === 'bulk') fcFormType = 'normal';
                 fcRenderForm(false);
@@ -41114,6 +42412,58 @@
                 if (keep && document.getElementById('fcFrontInput')) {
                     document.getElementById('fcFrontInput').value = keep.front;
                     document.getElementById('fcBackInput').value = keep.back;
+                }
+                fcHydrateImages(wrap);
+            }
+
+            // 問題/答えの欄の下の「画像をつける」(つけたあとは小さな絵と「外す」)
+            function fcBuildImageFieldHtml(side) {
+                var id = fcFormImages[side];
+                if (id) {
+                    return '<div class="fcx-img-field has-img">' + fcImgTag(id, 'fcx-img-preview')
+                        + '<button type="button" class="secondary fcx-img-remove" onclick="fcRemoveFormImage(\'' + side + '\')">' + getText('fcRemoveImage') + '</button></div>';
+                }
+                return '<div class="fcx-img-field"><label class="fcx-img-add">'
+                    + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>'
+                    + '<span>' + getText('fcAttachImage') + '</span>'
+                    + '<input type="file" accept="image/*" hidden onchange="fcOnImagePicked(this, \'' + side + '\')"></label></div>';
+            }
+
+            async function fcSetFormImageFromFile(side, file) {
+                if (!file || !/^image\//.test(file.type || '')) return;
+                try {
+                    var blob = await fcShrinkImage(file);
+                    var id = await fcPutImage(blob);
+                    if (!fcFormOpen) return;
+                    fcFormImages[side] = id;
+                    fcRenderForm(false);
+                } catch (e) {
+                    console.warn('[Flashcard] image failed:', e);
+                    await customConfirm(getText('fcImageFailed'), getText('fcAttachImage'));
+                }
+            }
+
+            function fcOnImagePicked(input, side) {
+                var file = input.files && input.files[0];
+                input.value = '';
+                fcSetFormImageFromFile(side, file);
+            }
+
+            function fcRemoveFormImage(side) {
+                fcFormImages[side] = null;
+                fcRenderForm(false);
+            }
+
+            // 問題/答えの欄に画像を貼り付けたら、その面の画像にする
+            function fcOnFieldPaste(e, side) {
+                var items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].kind === 'file' && /^image\//.test(items[i].type)) {
+                        e.preventDefault();
+                        fcSetFormImageFromFile(side, items[i].getAsFile());
+                        return;
+                    }
                 }
             }
 
@@ -41149,10 +42499,13 @@
                 }
                 if (fcFormType === 'normal') {
                     body = '<div class="fcx-field"><label for="fcFrontInput">' + getText('fcQuestion') + '</label>'
-                        + '<input type="text" id="fcFrontInput" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); document.getElementById(\'fcBackInput\').focus(); }"></div>'
+                        + '<input type="text" id="fcFrontInput" onpaste="fcOnFieldPaste(event, \'front\')" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); document.getElementById(\'fcBackInput\').focus(); }">'
+                        + fcBuildImageFieldHtml('front') + '</div>'
                         + '<div class="fcx-field"><label for="fcBackInput">' + getText('fcAnswer') + '</label>'
-                        + '<input type="text" id="fcBackInput" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); saveFlashcardFromForm(); }">'
-                        + '<div class="fcx-field-note">' + getText('fcAnswerHint') + '</div></div>';
+                        + '<input type="text" id="fcBackInput" onpaste="fcOnFieldPaste(event, \'back\')" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); saveFlashcardFromForm(); }">'
+                        + fcBuildImageFieldHtml('back')
+                        + '<div class="fcx-field-note">' + getText('fcAnswerHint') + '</div>'
+                        + '<div class="fcx-field-note">' + getText('fcImageHint') + '</div></div>';
                 } else {
                     body = '<div class="fcx-field"><label>' + getText('fcFormulaLabel') + '</label>' + fcBuildFormulaHtml() + '</div>';
                 }
@@ -41262,10 +42615,12 @@
                 if (fcFormType === 'normal') {
                     var front = document.getElementById('fcFrontInput').value.trim();
                     var back = document.getElementById('fcBackInput').value.trim();
-                    if (!front) { document.getElementById('fcFrontInput').focus(); return; }
+                    if (!front && !fcFormImages.front) { document.getElementById('fcFrontInput').focus(); return; }
                     data.front = front;
                     data.back = back;
-                    data.flip = !!back;
+                    if (fcFormImages.front) data.frontImage = fcFormImages.front;
+                    if (fcFormImages.back) data.backImage = fcFormImages.back;
+                    data.flip = !!back || !!fcFormImages.back;
                 } else {
                     if (!fcFormulaIsValid()) return;
                     data.formula = JSON.parse(JSON.stringify(fcFormulaTokens));
@@ -41291,6 +42646,7 @@
                 // 続けて入力できるよう、フォームは開いたまま中身だけ空にする
                 fcFormulaTokens = [];
                 fcFormulaInput = null;
+                fcFormImages = { front: null, back: null };
                 var keepType = fcFormType;
                 fcRenderDeck();
                 fcFormType = keepType;
@@ -41538,7 +42894,7 @@
                     return { front: problem.expression, back: problem.answer, flip: true, original: c };
                 }
                 var back = (c.back || '').trim();
-                return { front: c.front || '', back: back, flip: !!back, original: c };
+                return { front: c.front || '', back: back, frontImage: c.frontImage || null, backImage: c.backImage || null, flip: !!back || !!c.backImage, original: c };
             }
 
             // 1周ぶんの出題順(シャッフル時は全カードを1回ずつ、数式は毎回作り直す)
@@ -41552,6 +42908,17 @@
                 fcEnsureData();
                 var group = fcFindGroup(groupId);
                 if (!group || group.cards.length === 0) return;
+                // 画像のあるデッキは、先に読んでから始める(少しだけ待つ。読めなくても始める)
+                var needImages = group.cards.some(function (c) { return fcCardImageIds(c).some(function (id) { return !fcImgUrls[id]; }); });
+                if (needImages && !startFlashcardViewer._loading) {
+                    startFlashcardViewer._loading = true;
+                    fcPreloadGroupImages(group).catch(function () { }).then(function () {
+                        startFlashcardViewer._loading = false;
+                        startFlashcardViewer(groupId);
+                    });
+                    return;
+                }
+                if (startFlashcardViewer._loading) return;
                 fcStudy = { groupId: groupId, queue: fcBuildStudyQueue(group), index: 0, flipped: false, swiping: false, ended: false, results: {}, retry: false };
                 closeFlashcardModal();
                 document.getElementById('fcViewerOverlay').classList.add('show');
@@ -41624,16 +42991,27 @@
                     inner.style.transition = 'none';
                     inner.style.transform = 'rotate3d(0,1,0,0deg)';
                     backEl.style.transform = 'rotateY(180deg)';
-                    document.getElementById('fcCardFront').innerHTML = '<span class="fc-card-number">' + num + '</span>' + escapeHtml(card.front);
-                    backEl.innerHTML = '<span class="fc-card-number">' + num + '</span>' + escapeHtml(card.back);
+                    document.getElementById('fcCardFront').innerHTML = '<span class="fc-card-number">' + num + '</span>' + fcFaceContentHtml(card.front, card.frontImage);
+                    backEl.innerHTML = '<span class="fc-card-number">' + num + '</span>' + fcFaceContentHtml(card.back, card.backImage);
+                    scene.classList.toggle('fcx-has-img', !!(card.frontImage || card.backImage));
+                    fcHydrateImages(scene);
                     void inner.offsetHeight;
                     inner.style.transition = 'transform 0.18s ease';
                 } else {
                     scene.style.display = 'none';
                     noFlip.style.display = 'flex';
-                    noFlip.innerHTML = '<span class="fc-card-number" style="color:#222;">' + num + '</span>' + escapeHtml(card.front);
+                    noFlip.innerHTML = '<span class="fc-card-number" style="color:#222;">' + num + '</span>' + fcFaceContentHtml(card.front, card.frontImage);
+                    noFlip.classList.toggle('fcx-has-img', !!card.frontImage);
+                    fcHydrateImages(noFlip);
                 }
                 fcUpdateStudyHint();
+            }
+
+            // カードの面の中身(画像があれば上に画像、下に文字)
+            function fcFaceContentHtml(text, imageId) {
+                if (!imageId) return escapeHtml(text || '');
+                return '<div class="fc-face-content">' + fcImgTag(imageId, 'fc-face-img')
+                    + (text ? '<div class="fc-face-text">' + escapeHtml(text) + '</div>' : '') + '</div>';
             }
 
             function fcUpdateStudyHint() {
@@ -42203,7 +43581,7 @@
                 if (isOnMusicPage()) {
                     placeYtContainerOnZone(container, 'ytMusicZone', document.body.classList.contains('music-classic') ? 8 : 24, 100);
                 } else if (miniPopup && miniPopup.classList.contains('visible')) {
-                    placeYtContainerOnZone(container, 'ytMiniZone', 6, 100001);
+                    placeYtContainerOnZone(container, 'ytMiniZone', (miniPopup.classList.contains('mp-small') && !miniPopup.classList.contains('mp-yt')) ? 28 : (miniPopup.classList.contains('mp-video') ? 18 : 6), 100001);
                 } else {
                     hideYtContainer(container);
                 }
@@ -42586,11 +43964,13 @@
                     popup.classList.remove('visible');
                     clearMiniAutoHideTimer();
                     repositionYtPlayer();
+                    updateMiniPillSpace();
                     return;
                 }
 
                 if (isPlaying) {
                     popup.classList.add('visible');
+                    updateMiniPillSpace();
                     clearMiniAutoHideTimer();
                     if (isYt || isCurrentTrackVideo()) setTimeout(repositionYtPlayer, 30);
                 } else {
@@ -42606,6 +43986,7 @@
                 miniPlayerDismissed = true;
                 clearMiniAutoHideTimer();
                 repositionYtPlayer();
+                updateMiniPillSpace();
             }
 
             function clearMiniAutoHideTimer() {
@@ -42622,6 +44003,7 @@
                 miniPlayerAutoHideTimer = setTimeout(function () {
                     const popup = document.getElementById('miniPlayerPopup');
                     if (popup) popup.classList.remove('visible');
+                    updateMiniPillSpace();
                     miniPlayerAutoHideTimer = null;
                 }, seconds * 1000);
             }
@@ -42637,7 +44019,7 @@
                 const titleEl = document.getElementById('miniPlayerTitle');
                 if (titleEl) {
                     if (currentMusicIndex >= 0 && musicFiles[currentMusicIndex]) {
-                        titleEl.textContent = musicFiles[currentMusicIndex].title || 'Unknown';
+                        titleEl.textContent = String(musicFiles[currentMusicIndex].title || 'Unknown').replace(/\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, '');
                     } else {
                         titleEl.textContent = '---';
                     }
@@ -42657,7 +44039,78 @@
                 if (miniPopup) {
                     miniPopup.classList.toggle('yt-active', showZone);
                     miniPopup.classList.toggle('video-active', isVideo);
+                    // 新しい形: 動画のないときだけ。スマホは浮かぶバー、PCは小さなカード
+                    const wasNarrow = miniPopup.classList.contains('mp-narrow');
+                    const wasMode = miniPopup.classList.contains('mp-video') ? 'v' : miniPopup.classList.contains('mp-pill') ? 'p' : miniPopup.classList.contains('mp-desk') ? 'd' : '';
+                    const narrow = window.innerWidth <= 760;
+                    const pill = !showZone && narrow;
+                    const desk = !showZone && !narrow;
+                    miniPopup.classList.toggle('mp-narrow', narrow);
+                    miniPopup.classList.toggle('mp-pill', pill);
+                    miniPopup.classList.toggle('mp-desk', desk);
+                    miniPopup.classList.toggle('mp-video', showZone);
+                    const small = showZone && !isYt && isMiniVideoSmall();
+                    const wasSmall = miniPopup.classList.contains('mp-small');
+                    miniPopup.classList.toggle('mp-small', small);
+                    miniPopup.classList.toggle('mp-yt', showZone && isYt);
+                    const vc = document.getElementById('videoPlayerContainer');
+                    if (vc) vc.classList.toggle('mp-cover', small && isVideo && !isYt && !isOnMusicPage());
+                    const sizeBtn = document.getElementById('miniVideoSizeBtn');
+                    if (sizeBtn) {
+                        const label = getText(small ? 'miniVideoExpand' : 'miniVideoShrink');
+                        sizeBtn.setAttribute('aria-label', label);
+                        sizeBtn.title = label;
+                    }
+                    const mode = showZone ? 'v' : pill ? 'p' : 'd';
+                    miniPopup.classList.toggle('is-playing', !!isPlaying);
+                    // YouTube は再生位置がとれないので、バーを出さない
+                    miniPopup.classList.toggle('mp-no-progress', isYt);
+                    renderMiniPlayerProgress();
+                    if (wasNarrow !== narrow || wasMode !== mode || wasSmall !== small) {
+                        applyMiniPlayerPosition();
+                        if (showZone) setTimeout(repositionYtPlayer, 30);
+                    }
+                    updateMiniPillSpace();
                 }
+            }
+
+            // 動画を小さくしているか(閉じずに小さくするだけ。YouTube は再生中に隠してはいけないため)
+            function isMiniVideoSmall() {
+                return getData('mini_player_video_small') === 'true';
+            }
+
+            function toggleMiniVideoSmall() {
+                saveData('mini_player_video_small', isMiniVideoSmall() ? 'false' : 'true');
+                syncMiniPlayerUI();
+                repositionYtPlayer();
+                setTimeout(repositionYtPlayer, 260);
+            }
+
+            // スマホの幅のとき(音楽のバーも動画のカードも、画面の下か上に横いっぱいで置く)
+            function isMiniPillMode() {
+                const popup = document.getElementById('miniPlayerPopup');
+                return !!(popup && popup.classList.contains('mp-narrow'));
+            }
+
+            // PCのカードの再生位置
+            function renderMiniPlayerProgress() {
+                const popup = document.getElementById('miniPlayerPopup');
+                if (!popup || !popup.classList.contains('mp-desk') || popup.classList.contains('mp-no-progress')) return;
+                const audio = document.getElementById('audioPlayer');
+                const cur = audio ? audio.currentTime || 0 : 0;
+                const dur = audio && isFinite(audio.duration) ? audio.duration : 0;
+                const fill = document.getElementById('miniPlayerProgressFill');
+                if (fill) fill.style.width = (dur ? Math.min(100, cur / dur * 100) : 0) + '%';
+                const time = document.getElementById('miniPlayerTime');
+                if (time) time.textContent = dur ? `${formatAudioTime(cur)} / ${formatAudioTime(dur)}` : '';
+            }
+
+            // 下に浮かべたバーが出ている間だけ、ページの下に余白を足す
+            function updateMiniPillSpace() {
+                const popup = document.getElementById('miniPlayerPopup');
+                const on = !!(popup && popup.classList.contains('mp-narrow') && popup.classList.contains('visible') && !popup.classList.contains('mp-at-top'));
+                document.body.classList.toggle('mp-pill-space', on);
+                if (on) document.body.style.setProperty('--mp-space', (popup.offsetHeight + 16) + 'px');
             }
 
             let miniPlayerFixed = false;
@@ -42717,9 +44170,32 @@
                 if (maxBottom > 0 && pr.top < maxBottom + 8) popup.style.top = (maxBottom + 8) + 'px';
             }
 
+            // スマホのバー: 左右いっぱい(最大560px、まん中)。「上」を選んでいればメニューの下、ほかは画面の下
+            function applyMiniPillPosition(popup) {
+                popup.classList.remove('pos-top-right', 'pos-top-left', 'pos-bottom-right', 'pos-bottom-left');
+                popup.style.position = 'fixed';
+                popup.style.left = '10px';
+                popup.style.right = '10px';
+                // スマホのバーはいつも画面の下(上にするとメニューのすぐ下、ページのまん中に出てじゃまになるため)
+                const top = false;
+                popup.classList.toggle('mp-at-top', top);
+                if (top) {
+                    popup.style.bottom = 'auto';
+                    popup.style.top = getMiniPlayerTopY() + 'px';
+                    adjustMiniPlayerTopOverlap(popup);
+                } else {
+                    popup.style.top = 'auto';
+                    popup.style.bottom = `calc(${getMiniPlayerBottomY()}px + env(safe-area-inset-bottom, 0px))`;
+                }
+                miniPlayerFixed = true;
+                updateMiniPillSpace();
+            }
+
             function applyMiniPlayerPosition() {
-                if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
                 const popup = document.getElementById('miniPlayerPopup');
+                if (popup && popup.classList.contains('mp-narrow')) { applyMiniPillPosition(popup); return; }
+                if (popup) popup.classList.remove('mp-at-top');
+                if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
                 if (!popup) return;
                 const pos = getMiniPlayerPosition();
                 popup.classList.remove('pos-top-right', 'pos-top-left', 'pos-bottom-right', 'pos-bottom-left');
@@ -42749,12 +44225,14 @@
                 if (!popup || !popup.classList.contains('visible')) return;
                 const pos = getMiniPlayerPosition();
                 if (!pos.startsWith('top')) return;
+                if (isMiniPillMode()) return;
                 // メニューがスクロールで消える際にY座標を更新
                 popup.style.top = getMiniPlayerTopY() + 'px';
                 adjustMiniPlayerTopOverlap(popup);
             }
 
             function calcMiniPlayerFixedX() {
+                if (isMiniPillMode()) return;
                 if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
                 const popup = document.getElementById('miniPlayerPopup');
                 if (!popup) return;
@@ -42796,7 +44274,11 @@
             window.addEventListener('scroll', updateMiniPlayerScroll, { passive: true });
             window.addEventListener('scroll', repositionYtPlayer, { passive: true });
             window.addEventListener('resize', function () {
-                if (isMiniPlayerFreePlace()) {
+                // スマホ ⇔ PC の幅をまたいだら、形を切り替える(位置もそこで置き直す)
+                syncMiniPlayerUI();
+                if (isMiniPillMode()) {
+                    applyMiniPlayerPosition();
+                } else if (isMiniPlayerFreePlace()) {
                     applyMiniPlayerFreePosition();
                 } else {
                     calcMiniPlayerFixedX();
@@ -42805,6 +44287,52 @@
                 syncBottomMenuPadding();
                 updateMenuFixedTopOffset();
             });
+
+            // スマホのバー: 下へ(上に置いたときは上へ)すべらせると閉じる。PCのカード: 再生位置を動かす
+            function initMiniPlayerPill() {
+                const popup = document.getElementById('miniPlayerPopup');
+                const audio = document.getElementById('audioPlayer');
+                if (audio) ['timeupdate', 'loadedmetadata', 'durationchange', 'emptied'].forEach(ev => audio.addEventListener(ev, renderMiniPlayerProgress));
+                if (!popup) return;
+                let start = null;
+                popup.addEventListener('touchstart', (e) => {
+                    // YouTube の動画は再生中に隠してはいけないので、すべらせても閉じない
+                    if (!popup.classList.contains('mp-narrow') || e.touches.length !== 1 || e.target.closest('#ytMiniZone') || isCurrentTrackYoutube()) { start = null; return; }
+                    start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }, { passive: true });
+                popup.addEventListener('touchmove', (e) => {
+                    if (!start) return;
+                    const dy = e.touches[0].clientY - start.y;
+                    const dir = popup.classList.contains('mp-at-top') ? -1 : 1;
+                    if (dy * dir > 0 && Math.abs(dy) > Math.abs(e.touches[0].clientX - start.x)) {
+                        popup.style.transition = 'none';
+                        popup.style.transform = `translateY(${dy}px)`;
+                        popup.style.opacity = String(Math.max(0.3, 1 - Math.abs(dy) / 140));
+                    }
+                }, { passive: true });
+                popup.addEventListener('touchend', (e) => {
+                    if (!start) return;
+                    const t = e.changedTouches[0];
+                    const dy = t.clientY - start.y;
+                    const dir = popup.classList.contains('mp-at-top') ? -1 : 1;
+                    const sx = start.x;
+                    start = null;
+                    popup.style.transition = '';
+                    popup.style.transform = '';
+                    popup.style.opacity = '';
+                    if (dy * dir > 50 && Math.abs(dy) > Math.abs(t.clientX - sx)) {
+                        closeMiniPlayer();
+                    } else if (popup.classList.contains('mp-video')) {
+                        setTimeout(repositionYtPlayer, 30);
+                    }
+                }, { passive: true });
+                popup.addEventListener('touchcancel', () => {
+                    start = null;
+                    popup.style.transition = '';
+                    popup.style.transform = '';
+                    popup.style.opacity = '';
+                }, { passive: true });
+            }
 
             function initMiniPlayerDrag() {
                 const popup = document.getElementById('miniPlayerPopup');
@@ -43000,6 +44528,7 @@
                     syncMiniPlayerUI();
                     updateMusicRelatedSettingsVisibility();
                     initMiniPlayerDrag();
+                    initMiniPlayerPill();
 
                     const audio = document.getElementById('audioPlayer');
                     if (audio) {
