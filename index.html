@@ -11050,23 +11050,175 @@
         }
 
         /* 真ん中の再生ボタンは、テーマの色の丸に白い印 */
-        .mini-player-popup:is(.mp-pill, .mp-desk) .mini-play-btn {
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn {
             flex: 0 0 auto;
             border-radius: 50%;
             background: var(--primary-color);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.35);
         }
 
-        .dark .mini-player-popup:is(.mp-pill, .mp-desk) .mini-play-btn {
+        .dark .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn {
             background: var(--primary-color-dark);
         }
 
-        .mini-player-popup:is(.mp-pill, .mp-desk) .mini-play-btn img {
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-play-btn img {
             filter: brightness(0) invert(1);
         }
 
-        .mini-player-popup:is(.mp-pill, .mp-desk) .mini-player-btn:hover {
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) .mini-player-btn:hover {
             opacity: 0.8;
+        }
+
+        .mini-size-btn {
+            display: none;
+            color: inherit;
+            opacity: 0.6;
+        }
+
+        .mp-video .mini-size-btn {
+            display: flex;
+        }
+
+        .mp-video.mp-small .mini-size-btn svg {
+            transform: rotate(180deg);
+        }
+
+        /* ── 動画: 上に動画、下に [絵] 曲名  前 ▶ 次  ⌄ ── */
+        .mini-player-popup.mp-video {
+            display: grid;
+            grid-template-columns: 40px minmax(0, 1fr) auto;
+            grid-template-areas:
+                "head head head"
+                "zone zone zone"
+                "art info ctrl";
+            column-gap: 10px;
+            row-gap: 10px;
+            align-items: center;
+            width: 400px;
+            padding: 10px 12px 12px;
+            border-radius: 28px;
+        }
+
+        .mini-player-popup.mp-video.mp-narrow {
+            width: auto;
+            max-width: 560px;
+            margin: 0 auto;
+            grid-template-areas:
+                "zone zone zone"
+                "art info ctrl";
+            padding: 10px 10px 10px;
+        }
+
+        #miniPlayerPopup.mp-video {
+            width: 400px;
+        }
+
+        #miniPlayerPopup.mp-video.mp-narrow {
+            width: auto;
+        }
+
+        .mp-video .mini-player-window-header {
+            grid-area: head;
+        }
+
+        .mp-video #ytMiniZone {
+            grid-area: zone;
+            border-radius: 18px;
+        }
+
+        .mp-video .mini-player-art {
+            grid-area: art;
+            display: flex;
+            width: 40px;
+            height: 40px;
+        }
+
+        .mp-video .mini-player-info {
+            grid-area: info;
+        }
+
+        .mp-video .mini-player-title {
+            margin: 0;
+            font-size: 0.92rem;
+            text-align: left;
+            opacity: 1;
+        }
+
+        .mp-video .mini-player-controls {
+            grid-area: ctrl;
+            gap: 2px;
+        }
+
+        .mp-video .mini-player-btn {
+            width: 38px;
+            height: 38px;
+        }
+
+        .mp-video .mini-player-btn img {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mp-video .mini-play-btn {
+            width: 48px;
+            height: 48px;
+        }
+
+        .mp-video .mini-play-btn img {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* 小さくしたとき: 動画は 200×200(YouTube の決まりの最小の大きさ)。右に曲名とボタン */
+        .mini-player-popup.mp-video.mp-small {
+            grid-template-columns: 200px minmax(0, 1fr);
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas:
+                "head head"
+                "zone info"
+                "zone ctrl";
+            width: auto;
+            row-gap: 8px;
+        }
+
+        .mini-player-popup.mp-video.mp-small.mp-narrow {
+            grid-template-areas:
+                "zone info"
+                "zone ctrl";
+            grid-template-rows: 1fr auto;
+        }
+
+        .mp-video.mp-small #ytMiniZone {
+            width: 200px;
+            height: 200px;
+        }
+
+        .mp-video.mp-small #ytMiniZone::before {
+            display: none;
+        }
+
+        .mp-video.mp-small .mini-player-art {
+            display: none;
+        }
+
+        .mp-video.mp-small .mini-player-info {
+            align-self: end;
+        }
+
+        .mp-video.mp-small .mini-player-title {
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .mp-video.mp-small .mini-player-controls {
+            align-self: start;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .mini-player-popup.mp-video.mp-small:not(.mp-narrow) {
+            width: 400px;
         }
 
         /* ── スマホ: 浮かぶバー ── */
@@ -11079,34 +11231,36 @@
             margin: 0 auto;
             padding: 7px 10px 7px 7px;
             border-radius: 999px;
-            background: color-mix(in srgb, var(--panel-light) 78%, transparent);
-            -webkit-backdrop-filter: blur(18px) saturate(1.5);
-            backdrop-filter: blur(18px) saturate(1.5);
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-            transform: translateY(14px) scale(0.98);
+            transform: translateY(14px);
             touch-action: pan-x;
         }
 
-        .dark .mini-player-popup.mp-pill {
-            background: color-mix(in srgb, var(--panel-dark) 78%, transparent);
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        /* 飾りは控えめに: 面の色 + うすい線 + やわらかい影だけ */
+        .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
+            background: var(--panel-light);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
         }
 
-        .mini-player-popup.mp-pill.visible {
+        .dark .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
+            background: var(--panel-dark);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .mini-player-popup.mp-narrow {
+            transform: translateY(14px);
+        }
+
+        .mini-player-popup.mp-narrow.mp-at-top {
+            transform: translateY(-14px);
+        }
+
+        .mini-player-popup.mp-narrow.visible {
             transform: none;
         }
 
-        .mini-player-popup.mp-pill.mp-at-top {
-            transform: translateY(-14px) scale(0.98);
-        }
-
-        .mini-player-popup.mp-pill.mp-at-top.visible {
-            transform: none;
-        }
-
-        .mp-pill .mini-player-window-header {
+        .mp-narrow .mini-player-window-header {
             display: none;
         }
 
@@ -11156,7 +11310,7 @@
         body.mp-pill-space .container::after {
             content: '';
             display: block;
-            height: 76px;
+            height: var(--mp-space, 76px);
         }
 
         /* ── PC: 小さなカード ── */
@@ -18285,6 +18439,11 @@
                 <button class="mini-player-btn mini-next-btn" id="miniNextBtn" onclick="playNext()" aria-label="次へ">
                     <img src="next.webp" alt="次へ">
                 </button>
+                <!-- 動画のとき: 小さくする/大きくする(YouTube の動画は再生中に隠せないので、閉じずに小さくするだけ) -->
+                <button type="button" class="mini-player-btn mini-size-btn" id="miniVideoSizeBtn" onclick="toggleMiniVideoSmall()"
+                    aria-label="動画を小さくする" title="動画を小さくする">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
             </div>
         </div>
         <h1 aria-label="ツミキapp">
@@ -20447,6 +20606,8 @@
                     editorModeMiniPlayer: 'ミニプレイヤー',
                     miniPlayerEnabled: 'ミニプレイヤーを表示',
                     miniPlayerOpenMusic: '音楽ページに戻る',
+                    miniVideoShrink: '動画を小さくする',
+                    miniVideoExpand: '動画を大きくする',
                     miniPlayerHideSkip: '次/前の曲ボタンを非表示',
                     miniPlayerAutoHideLabel: '停止後の自動非表示時間',
                     miniPlayerNoAutoHide: 'なし',
@@ -21578,6 +21739,8 @@
                     editorModeMiniPlayer: 'Mini Player',
                     miniPlayerEnabled: 'Show Mini Player',
                     miniPlayerOpenMusic: 'Back to the music page',
+                    miniVideoShrink: 'Make the video smaller',
+                    miniVideoExpand: 'Make the video larger',
                     miniPlayerHideSkip: 'Hide Next/Previous Buttons',
                     miniPlayerAutoHideLabel: 'Auto-hide after stop',
                     miniPlayerNoAutoHide: 'None',
@@ -43394,7 +43557,7 @@
                 if (isOnMusicPage()) {
                     placeYtContainerOnZone(container, 'ytMusicZone', document.body.classList.contains('music-classic') ? 8 : 24, 100);
                 } else if (miniPopup && miniPopup.classList.contains('visible')) {
-                    placeYtContainerOnZone(container, 'ytMiniZone', 6, 100001);
+                    placeYtContainerOnZone(container, 'ytMiniZone', miniPopup.classList.contains('mp-video') ? 18 : 6, 100001);
                 } else {
                     hideYtContainer(container);
                 }
@@ -43853,24 +44016,53 @@
                     miniPopup.classList.toggle('yt-active', showZone);
                     miniPopup.classList.toggle('video-active', isVideo);
                     // 新しい形: 動画のないときだけ。スマホは浮かぶバー、PCは小さなカード
-                    const wasPill = miniPopup.classList.contains('mp-pill');
-                    const wasDesk = miniPopup.classList.contains('mp-desk');
-                    const pill = !showZone && window.innerWidth <= 760;
-                    const desk = !showZone && !pill;
+                    const wasNarrow = miniPopup.classList.contains('mp-narrow');
+                    const wasMode = miniPopup.classList.contains('mp-video') ? 'v' : miniPopup.classList.contains('mp-pill') ? 'p' : miniPopup.classList.contains('mp-desk') ? 'd' : '';
+                    const narrow = window.innerWidth <= 760;
+                    const pill = !showZone && narrow;
+                    const desk = !showZone && !narrow;
+                    miniPopup.classList.toggle('mp-narrow', narrow);
                     miniPopup.classList.toggle('mp-pill', pill);
                     miniPopup.classList.toggle('mp-desk', desk);
+                    miniPopup.classList.toggle('mp-video', showZone);
+                    const small = showZone && isMiniVideoSmall();
+                    const wasSmall = miniPopup.classList.contains('mp-small');
+                    miniPopup.classList.toggle('mp-small', small);
+                    const sizeBtn = document.getElementById('miniVideoSizeBtn');
+                    if (sizeBtn) {
+                        const label = getText(small ? 'miniVideoExpand' : 'miniVideoShrink');
+                        sizeBtn.setAttribute('aria-label', label);
+                        sizeBtn.title = label;
+                    }
+                    const mode = showZone ? 'v' : pill ? 'p' : 'd';
                     miniPopup.classList.toggle('is-playing', !!isPlaying);
                     // YouTube は再生位置がとれないので、バーを出さない
                     miniPopup.classList.toggle('mp-no-progress', isYt);
                     renderMiniPlayerProgress();
-                    if (wasPill !== pill || wasDesk !== desk) applyMiniPlayerPosition();
+                    if (wasNarrow !== narrow || wasMode !== mode || wasSmall !== small) {
+                        applyMiniPlayerPosition();
+                        if (showZone) setTimeout(repositionYtPlayer, 30);
+                    }
                     updateMiniPillSpace();
                 }
             }
 
+            // 動画を小さくしているか(閉じずに小さくするだけ。YouTube は再生中に隠してはいけないため)
+            function isMiniVideoSmall() {
+                return getData('mini_player_video_small') === 'true';
+            }
+
+            function toggleMiniVideoSmall() {
+                saveData('mini_player_video_small', isMiniVideoSmall() ? 'false' : 'true');
+                syncMiniPlayerUI();
+                repositionYtPlayer();
+                setTimeout(repositionYtPlayer, 260);
+            }
+
+            // スマホの幅のとき(音楽のバーも動画のカードも、画面の下か上に横いっぱいで置く)
             function isMiniPillMode() {
                 const popup = document.getElementById('miniPlayerPopup');
-                return !!(popup && popup.classList.contains('mp-pill'));
+                return !!(popup && popup.classList.contains('mp-narrow'));
             }
 
             // PCのカードの再生位置
@@ -43889,8 +44081,9 @@
             // 下に浮かべたバーが出ている間だけ、ページの下に余白を足す
             function updateMiniPillSpace() {
                 const popup = document.getElementById('miniPlayerPopup');
-                const on = !!(popup && popup.classList.contains('mp-pill') && popup.classList.contains('visible') && !popup.classList.contains('mp-at-top'));
+                const on = !!(popup && popup.classList.contains('mp-narrow') && popup.classList.contains('visible') && !popup.classList.contains('mp-at-top'));
                 document.body.classList.toggle('mp-pill-space', on);
+                if (on) document.body.style.setProperty('--mp-space', (popup.offsetHeight + 16) + 'px');
             }
 
             let miniPlayerFixed = false;
@@ -43972,7 +44165,7 @@
 
             function applyMiniPlayerPosition() {
                 const popup = document.getElementById('miniPlayerPopup');
-                if (popup && popup.classList.contains('mp-pill')) { applyMiniPillPosition(popup); return; }
+                if (popup && popup.classList.contains('mp-narrow')) { applyMiniPillPosition(popup); return; }
                 if (popup) popup.classList.remove('mp-at-top');
                 if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
                 if (!popup) return;
@@ -44075,7 +44268,7 @@
                 if (!popup) return;
                 let start = null;
                 popup.addEventListener('touchstart', (e) => {
-                    if (!popup.classList.contains('mp-pill') || e.touches.length !== 1) { start = null; return; }
+                    if (!popup.classList.contains('mp-narrow') || e.touches.length !== 1 || e.target.closest('#ytMiniZone')) { start = null; return; }
                     start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                 }, { passive: true });
                 popup.addEventListener('touchmove', (e) => {
@@ -44098,7 +44291,13 @@
                     popup.style.transition = '';
                     popup.style.transform = '';
                     popup.style.opacity = '';
-                    if (dy * dir > 50 && Math.abs(dy) > Math.abs(t.clientX - sx)) closeMiniPlayer();
+                    if (dy * dir > 50 && Math.abs(dy) > Math.abs(t.clientX - sx)) {
+                        // YouTube の動画は再生中に隠してはいけないので、すべらせても小さくするだけ
+                        if (isCurrentTrackYoutube()) { if (!isMiniVideoSmall()) toggleMiniVideoSmall(); }
+                        else closeMiniPlayer();
+                    } else if (popup.classList.contains('mp-video')) {
+                        setTimeout(repositionYtPlayer, 30);
+                    }
                 }, { passive: true });
                 popup.addEventListener('touchcancel', () => {
                     start = null;
