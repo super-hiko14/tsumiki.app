@@ -15142,6 +15142,10 @@
             margin: 0 6px;
         }
 
+        .session-done-label {
+            font-size: 0.82rem;
+        }
+
         .session-done-actions {
             margin-top: 8px;
         }
@@ -33008,11 +33012,11 @@
                     applySessionInfoVisibility();
                     return;
                 }
-                // 学習時間を主役に(履歴のカードと同じ書き方)、その下に「14:44 – 14:45 · グループ」を小さく
+                // 学習時間を主役に(履歴のカードと同じ書き方)、その下に「14:44 – 14:45 / グループ」を小さく。区切りは半角の「/」
                 const meta = `${formatSessionEdgeTime(s, e)}<span class="session-done-dash">–</span>${formatSessionEdgeTime(e, s)}`
-                    + (record.group ? `<span class="session-done-sep">·</span>${escapeHtml(record.group)}` : '');
+                    + (record.group ? `<span class="session-done-sep">/</span>${escapeHtml(record.group)}` : '');
                 info.innerHTML = `<div class="session-done">`
-                    + `<div class="session-done-dur"><span class="hrec-dur-label">${escapeHtml(getText('studyTime'))}</span>${buildRecordDurationHtml(record.duration)}</div>`
+                    + `<div class="session-done-dur"><span class="session-done-label">${escapeHtml(getText('studyTime'))}</span><span class="session-done-sep">/</span>${buildRecordDurationHtml(record.duration)}</div>`
                     + `<div class="session-done-meta">${meta}</div>`
                     + `<div class="session-done-actions">${timeFixButtonHtml('end')}${continueButtonHtml()}</div>`
                     + `</div>`;
