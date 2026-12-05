@@ -11200,6 +11200,16 @@
             display: none;
         }
 
+        /* 伸び縮みのあいだ(v1.27.0B)、中身はふわっと出す */
+        .mini-player-popup.mp-resizing > :not(#ytMiniZone) {
+            animation: mpContentIn 0.28s ease both;
+        }
+
+        @keyframes mpContentIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
         /* 最小モード(v1.27.0B): 上のつまみと動画だけ。動画は YouTube の16:9のいちばん小さい大きさ(356×200) */
         .mini-player-popup.mp-video.mp-min {
             grid-template-columns: minmax(0, 1fr);
@@ -44230,7 +44240,52 @@
                 }, seconds * 1000);
             }
 
+            // ミニプレイヤーの伸び縮み(v1.27.0B): 形や曲名で大きさが変わったら、前の大きさから新しい大きさへなめらかに動かす
+            function animateMiniPlayerSize(popup, before) {
+                if (!popup || !before || !popup.animate || prefersReducedMotion()) return;
+                if (!popup.classList.contains('visible') || popup.classList.contains('dragging')) return;
+                const after = popup.getBoundingClientRect();
+                if (Math.abs(before.width - after.width) < 2 && Math.abs(before.height - after.height) < 2) return;
+                if (popup._sizeAnim) popup._sizeAnim.cancel();
+                popup.style.overflow = 'hidden';
+                popup.classList.add('mp-resizing');
+                // 置き場所も変わったとき(スマホのバー → 最小モードのカードなど)は、前の場所からすべらせる。
+                // 右や下にそろえているときは、伸び縮みでその端が動かないので、その端を基準に始めの位置を出す
+                const cs = getComputedStyle(popup);
+                const rightAnchored = cs.left === 'auto' || popup.style.left === 'auto';
+                const bottomAnchored = popup.style.top === 'auto';
+                const startLeft = rightAnchored && popup.style.right !== '' && popup.style.right !== 'auto' ? after.right - before.width : after.left;
+                const startTop = bottomAnchored ? after.bottom - before.height : after.top;
+                const dx = Math.round(before.left - startLeft), dy = Math.round(before.top - startTop);
+                const move = Math.abs(dx) > 2 || Math.abs(dy) > 2;
+                const anim = popup.animate([
+                    Object.assign({ width: before.width + 'px', height: before.height + 'px' }, move ? { transform: `translate(${dx}px, ${dy}px)` } : {}),
+                    Object.assign({ width: after.width + 'px', height: after.height + 'px' }, move ? { transform: 'translate(0, 0)' } : {})
+                ], { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+                popup._sizeAnim = anim;
+                // 動いているあいだも、動画(上に重ねている)の位置を合わせ続ける
+                const follow = () => {
+                    if (popup._sizeAnim !== anim) return;
+                    repositionYtPlayer();
+                    requestAnimationFrame(follow);
+                };
+                requestAnimationFrame(follow);
+                const done = () => {
+                    if (popup._sizeAnim !== anim) return;
+                    popup._sizeAnim = null;
+                    popup.style.overflow = '';
+                    popup.classList.remove('mp-resizing');
+                    repositionYtPlayer();
+                };
+                anim.onfinish = done;
+                anim.oncancel = done;
+            }
+
             function syncMiniPlayerUI() {
+                const sizeBefore = (() => {
+                    const p = document.getElementById('miniPlayerPopup');
+                    return p && p.classList.contains('visible') ? p.getBoundingClientRect() : null;
+                })();
                 const audio = document.getElementById('audioPlayer');
                 const isYt = isCurrentTrackYoutube();
                 const isPlaying = isYt ? ytPlayerIsPlaying : (audio && !audio.paused);
@@ -44296,6 +44351,7 @@
                         applyMiniPlayerPosition();
                         if (showZone) setTimeout(repositionYtPlayer, 30);
                     }
+                    animateMiniPlayerSize(miniPopup, sizeBefore);
                     updateMiniPillSpace();
                 }
             }
