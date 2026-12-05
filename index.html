@@ -44439,12 +44439,21 @@
                     : (cr.left >= pw + 12);
             }
 
+            // メインの列の上端(アプリのタイトル「ツミキapp」の上)の高さ。スクロールで上に消えたら画面の上の端
+            function getMiniPlayerTitleTopY() {
+                const title = document.querySelector('.container > h1');
+                if (!title) return 14;
+                const r = title.getBoundingClientRect();
+                if (r.width < 2 || r.height < 2) return 14;
+                return Math.max(14, Math.round(r.top));
+            }
+
             function getMiniPlayerTopY() {
+                const popup = document.getElementById('miniPlayerPopup');
+                // コンテナ横に置ける広い画面では、メインの列の右(左)に、タイトルの高さからそろえて置く(v1.27.0B)
+                if (isMiniPlayerBesideContainer(popup)) return getMiniPlayerTitleTopY();
                 // ボトムメニュー時は上部にメニューが無いため画面上端付近に配置
                 if (isMenuBottomMode()) return 14;
-                // コンテナ横に置ける広い画面ではメニューと重ならないため上端に配置
-                const popup = document.getElementById('miniPlayerPopup');
-                if (isMiniPlayerBesideContainer(popup)) return 14;
                 const menu = document.getElementById('mainMenu');
                 if (!menu) return 14;
                 const mr = menu.getBoundingClientRect();
@@ -44461,6 +44470,19 @@
 
             // 下配置のY: ボトムメニュー時はメニューに重ならないようその上に載せる
             function getMiniPlayerBottomY() {
+                // メインの列の横に置ける広い画面では、いま開いているページ(セクション)の下の端にそろえる(v1.27.0B)。
+                // ページが短いときも長いときも、スクロールに合わせて横に並ぶ。画面の外には出さない
+                const popup = document.getElementById('miniPlayerPopup');
+                if (isMiniPlayerBesideContainer(popup)) {
+                    const page = document.querySelector('.container .page.active') || document.querySelector('.container');
+                    const r = page ? page.getBoundingClientRect() : null;
+                    if (r && r.height > 2) {
+                        const h = popup.offsetHeight || 0;
+                        const want = Math.round(window.innerHeight - r.bottom);
+                        return Math.max(14, Math.min(want, window.innerHeight - h - 14));
+                    }
+                    return 14;
+                }
                 if (isMenuBottomMode()) {
                     const menu = document.getElementById('mainMenu');
                     if (menu) {
@@ -44541,12 +44563,33 @@
                 const popup = document.getElementById('miniPlayerPopup');
                 if (!popup || !popup.classList.contains('visible')) return;
                 const pos = getMiniPlayerPosition();
-                if (!pos.startsWith('top')) return;
                 if (isMiniPillMode()) return;
-                // メニューがスクロールで消える際にY座標を更新
+                if (!pos.startsWith('top')) {
+                    // 下: メインの列の横では、ページの下の端に合わせて動かす
+                    if (isMiniPlayerBesideContainer(popup)) popup.style.bottom = getMiniPlayerBottomY() + 'px';
+                    return;
+                }
+                // メニューがスクロールで消える際や、ページの高さが変わったときにY座標を更新
                 popup.style.top = getMiniPlayerTopY() + 'px';
                 adjustMiniPlayerTopOverlap(popup);
             }
+
+            // ページの中身が伸び縮みしたり、ページを切りかえたりして、メインの列の位置が変わったらついていく
+            (function () {
+                if (!window.ResizeObserver) return;
+                let frame = 0;
+                const ro = new ResizeObserver(() => {
+                    if (frame) return;
+                    frame = requestAnimationFrame(() => { frame = 0; updateMiniPlayerScroll(); repositionYtPlayer(); });
+                });
+                const start = () => {
+                    const c = document.querySelector('.container');
+                    if (c) ro.observe(c);
+                    document.querySelectorAll('.container .page').forEach(pg => ro.observe(pg));
+                };
+                if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+                else start();
+            })();
 
             function calcMiniPlayerFixedX() {
                 if (isMiniPillMode()) return;
