@@ -1219,6 +1219,14 @@
         }
 
         /* めったに使わない操作なので、目立たない文字だけのボタンにする */
+        .settings-clear-history {
+            display: block;
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px 20px;
+            color: #c0504d;
+        }
+
         .list-clear-all {
             margin-top: 18px;
             padding: 8px 18px;
@@ -1350,12 +1358,33 @@
         }
 
         /* グループ統計: 1枚のカードに名前･時間･比べる棒 */
+        .group-stats-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 0 0 10px 6px;
+        }
+
         #groupStatsSelector h2 {
             font-size: 0.95rem;
             font-weight: 400;
             text-align: left;
             opacity: 0.7;
-            margin: 0 0 10px 6px;
+            margin: 0;
+        }
+
+        .group-stat-pct {
+            margin-left: 8px;
+            font-size: 0.78rem;
+            opacity: 0.7;
+        }
+
+        .group-stats-card.group-stats-empty {
+            padding: 20px;
+            font-size: 0.88rem;
+            opacity: 0.7;
+            text-align: center;
         }
 
         .group-stats-card {
@@ -19028,8 +19057,6 @@
                 <canvas id="studyChart"></canvas>
             </div>
             <div id="historyList" class="history-list" data-editor-target="historyList"></div>
-            <button class="secondary list-clear-all" onclick="clearHistory()"
-                data-i18n="clearHistory">すべての履歴をクリア</button>
         </div>
 
         <div id="musicPage" class="page">
@@ -20229,6 +20256,9 @@
                     <button type="button" class="storage-persist-btn" id="storagePersistBtn" onclick="onStoragePersistClick()" data-i18n="storagePersistBtn" hidden>有効にする</button>
                 </div>
                 <div class="setting-note" data-i18n="storagePersistNote">空き容量が足りないときなどに、ブラウザが記録を消してしまうのを防ぎます。ホーム画面に追加して使っている場合は、もともと消えにくくなっています。</div>
+                <!-- 押し間違えないよう、リストのいちばん下からここへ移した(v1.27.0D) -->
+                <button type="button" class="secondary settings-clear-history" onclick="clearHistory()"
+                    data-i18n="clearHistory">すべての履歴をクリア</button>
             </div>
 
             <div class="settings-section">
@@ -22882,6 +22912,7 @@
                 todoSecDone: '完了',
                 historyPauseSummary: '休み {n}回・{t}',
                 historyDayTotal: '合計 {t}',
+                groupStatsEmpty: 'この期間の記録はまだありません',
                 historyShowMore: 'もっと見る(あと{n}件)',
                 historySelectLabel: 'この記録を選ぶ',
                 dailyTimelineCount: '{n}回',
@@ -22982,6 +23013,7 @@
                 todoSecDone: 'Done',
                 historyPauseSummary: '{n} breaks · {t}',
                 historyDayTotal: 'Total {t}',
+                groupStatsEmpty: 'No records in this period yet',
                 historyShowMore: 'Show more ({n} left)',
                 historySelectLabel: 'Select this record',
                 dailyTimelineCount: '{n} sessions',
@@ -35148,8 +35180,16 @@
                     + `<button type="button" class="stats-shortcut" onclick="openTsumikiPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/></svg><span class="stats-shortcut-label">${getText('statTsumiki')}</span><span class="stats-shortcut-meta">${tsumikiCount}${currentLanguage === 'en' ? '' : getText('tsumikiCountSuffix')}</span>${chevron}</button>`
                     + `<button type="button" class="stats-shortcut" onclick="openBooksPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/></svg><span class="stats-shortcut-label">${getText('books')}</span><span class="stats-shortcut-meta">${activeBookCount || ''}</span>${chevron}</button>`
                     + `</div>`;
+                // グループ統計は「今週･今月･今年･全期間」から選べる(はじめは全期間)
+                const gsRange = ['week', 'month', 'year', 'all'].includes(getData('group_stats_range')) ? getData('group_stats_range') : 'all';
+                const gsNow = new Date();
+                const gsFrom = gsRange === 'week' ? weekStartMs
+                    : gsRange === 'month' ? new Date(gsNow.getFullYear(), gsNow.getMonth(), 1).getTime()
+                    : gsRange === 'year' ? new Date(gsNow.getFullYear(), 0, 1).getTime() : -Infinity;
+                const gsHistory = history.filter(item => new Date(item.start).getTime() >= gsFrom);
+                const gsTotal = gsHistory.reduce((sum, item) => sum + (item.duration || 0), 0);
                 const groups = {};
-                history.forEach(item => {
+                gsHistory.forEach(item => {
                     const itemGroups = getItemGroups(item);
                     if (itemGroups.length === 0) {
                         const uncat = getUncategorizedLabel();
@@ -35162,18 +35202,31 @@
                 });
                 const groupStatsSelector = document.getElementById('groupStatsSelector');
                 const groupStats = document.getElementById('groupStats');
-                if (Object.keys(groups).length > 0) {
-                    groupStatsSelector.innerHTML = `<h2>${getText('groupStats')}</h2>`;
+                const gsRangeBtns = ['week', 'month', 'year', 'all'].map(r => {
+                    const key = { week: 'chartRangeWeek', month: 'chartRangeMonth', year: 'chartRangeYear', all: 'chartRangeAll' }[r];
+                    return `<button type="button" class="chart-range-btn${r === gsRange ? ' active' : ''}" aria-pressed="${r === gsRange}" onclick="setGroupStatsRange('${r}')">${getText(key)}</button>`;
+                }).join('');
+                const gsHead = `<div class="group-stats-head"><h2>${getText('groupStats')}</h2><div class="chart-range" role="group" aria-label="${escapeHtml(getText('chartRangeLabel'))}">${gsRangeBtns}</div></div>`;
+                if (history.length > 0 && Object.keys(groups).length === 0) {
+                    groupStatsSelector.innerHTML = gsHead;
+                    groupStats.innerHTML = `<div class="group-stats-card group-stats-empty">${getText('groupStatsEmpty')}</div>`;
+                } else if (Object.keys(groups).length > 0) {
+                    groupStatsSelector.innerHTML = gsHead;
                     // 1枚のカードに並べ、いちばん長いグループを基準にした棒で比べられるようにする
                     const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
                     const maxDuration = entries[0][1] || 1;
-                    groupStats.innerHTML = `<div class="group-stats-card">${entries.map(([group, duration]) => `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span><span class="group-stat-time">${formatChartHours(duration / 3600000)}</span></div><div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%"></span></div></div>`).join('')}</div>`;
+                    groupStats.innerHTML = `<div class="group-stats-card">${entries.map(([group, duration]) => `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span><span class="group-stat-time">${formatChartHours(duration / 3600000)}<span class="group-stat-pct">${Math.round(duration / (gsTotal || 1) * 100)}%</span></span></div><div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%"></span></div></div>`).join('')}</div>`;
                 } else {
                     if (groupStatsSelector) groupStatsSelector.innerHTML = '';
                     if (groupStats) groupStats.innerHTML = '';
                 }
                 renderDailyTimeline();
                 renderYearHeatmap(history);
+            }
+
+            function setGroupStatsRange(range) {
+                saveData('group_stats_range', range);
+                loadStats();
             }
 
             async function clearHistory() {
@@ -39249,7 +39302,7 @@
                     saveData('graph_enabled', 'true');
                     saveData('graph_type', 'bar');
                     saveData('graph_period', 'month');
-                    saveData('graph_location', 'list');
+                    saveData('graph_location', 'stats'); // はじめて使う人は、グラフを統計ページに出す(v1.27.0D)
                 }
 
                 const graphEnabled = getData('graph_enabled') === 'true';
@@ -40492,6 +40545,8 @@
                     type,
                     tipLabels,
                     todayIndex,
+                    // 日ごとの棒のときだけ、押した日を統計の上のタイムラインに出せるよう、その日を渡す
+                    slotDates: dailyBars ? slots.map(s => s.from) : null,
                     avgValue: dailyBars ? avgHours : 0,
                     goalValue: dailyBars && isGoalEnabled() ? getGoalMinutes() / 60 : 0
                 });
@@ -40634,6 +40689,7 @@
                     weekly: !!opts.weekly,
                     tipLabels: opts.tipLabels || opts.labels,
                     todayIndex: (opts.todayIndex != null) ? opts.todayIndex : -1,
+                    slotDates: opts.slotDates || null,
                     avgValue: Number.isFinite(opts.avgValue) ? opts.avgValue : 0,
                     goalValue: Number.isFinite(opts.goalValue) ? opts.goalValue : 0,
                     hoverIndex: -1
@@ -40664,6 +40720,17 @@
                     };
                     canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pick(e); });
                     canvas.addEventListener('pointerdown', pick);
+                    // 統計ページのグラフで日の棒を押したら、上のタイムラインをその日にする
+                    canvas.addEventListener('click', () => {
+                        const st = customCharts[canvas.id];
+                        if (canvas.id !== 'statsChart' || !st || !st.slotDates || st.hoverIndex < 0) return;
+                        const d = st.slotDates[st.hoverIndex];
+                        if (!d) return;
+                        dailyTimelineDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                        renderDailyTimeline();
+                        const sec = document.getElementById('dailyTimelineSection');
+                        if (sec && !sec.hidden) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
                     canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') clear(); });
                     document.addEventListener('pointerdown', (e) => { if (e.target !== canvas) clear(); });
                 }
