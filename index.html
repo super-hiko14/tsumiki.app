@@ -19908,6 +19908,12 @@
                         </div>
                     </div>
                     <div class="toggle-item">
+                        <span data-i18n="miniPlayerFullscreenFree">PCのフルスクリーンでは自由設置にする</span>
+                        <div class="toggle-switch" id="toggleMiniPlayerFullscreenFree" onclick="toggleMiniPlayerFullscreenFree()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="toggle-item">
                         <span data-i18n="miniPlayerMinimal">ミニプレイヤーの最小モード</span>
                         <div class="toggle-switch" id="toggleMiniPlayerMinimal" onclick="toggleMiniPlayerMinimal()">
                             <div class="toggle-slider"></div>
@@ -20477,6 +20483,7 @@
                     editorModeResumeOnTapYt: 'タップで再生を自動再開',
                     miniPlayerFreePlace: 'ミニプレイヤーの自由設置',
                     miniPlayerMinimal: 'ミニプレイヤーの最小モード',
+                    miniPlayerFullscreenFree: 'PCのフルスクリーンでは自由設置にする',
                     miniPlayerMinimalNote: 'YouTubeや動画のときは、動画だけを小さく出します(上のつまみで動かせます)。音楽(mp3など)のときはミニプレイヤーを出しません。',
                     previous: '前へ',
                     play: '再生',
@@ -21635,6 +21642,7 @@
                     editorModeResumeOnTapYt: 'Auto resume playback on tap',
                     miniPlayerFreePlace: 'Free Placement Mode',
                     miniPlayerMinimal: 'Minimal mini player',
+                    miniPlayerFullscreenFree: 'Free placement in full screen (PC)',
                     miniPlayerMinimalNote: 'For YouTube and videos, shows only a small video (drag the handle on top to move it). Hidden for music files such as mp3.',
                     previous: 'Previous',
                     play: 'Play',
@@ -35175,6 +35183,7 @@
                 'mini_player_enabled',
                 'mini_player_hide_skip',
                 'mini_player_minimal',
+                'mini_player_fullscreen_free',
                 'mini_player_auto_hide',
                 'mini_player_position',
                 'menu_mode',
@@ -35229,6 +35238,7 @@
                 'mini_player_enabled',
                 'mini_player_hide_skip',
                 'mini_player_minimal',
+                'mini_player_fullscreen_free',
                 'menu_wide_overflow',
                 'menu_fit'
             ];
@@ -39375,6 +39385,7 @@
                             { type: 'toggle', label: getText('miniPlayerEnabled'), id: 'toggleMiniPlayer', key: 'mini_player_enabled', onToggle: function () { toggleMiniPlayerSetting(); } },
                             { type: 'toggle', label: getText('miniPlayerHideSkip'), id: 'toggleMiniPlayerHideSkip', key: 'mini_player_hide_skip', onToggle: function () { toggleMiniPlayerHideSkip(); } },
                             { type: 'toggle', label: getText('miniPlayerFreePlace'), id: 'toggleMiniPlayerFreePlace', key: 'mini_player_free_place', onToggle: function () { toggleMiniPlayerFreePlace(); } },
+                            { type: 'toggle', label: getText('miniPlayerFullscreenFree'), id: 'toggleMiniPlayerFullscreenFree', key: 'mini_player_fullscreen_free', onToggle: function () { toggleMiniPlayerFullscreenFree(); } },
                             { type: 'toggle', label: getText('miniPlayerMinimal'), id: 'toggleMiniPlayerMinimal', key: 'mini_player_minimal', onToggle: function () { toggleMiniPlayerMinimal(); } },
                             {
                                 type: 'seg', cols: 2, label: getText('miniPlayerPositionLabel'), key: 'mini_player_position', options: [
@@ -39712,7 +39723,7 @@
                 if (key === 'feature_todo_timer_line') return isTodoTimerLineEnabled();
                 if (key === 'manual_record_enabled') return isManualRecordEnabled();
                 var val = getData(key);
-                var defaultOnKeys = ['feature_title_time', 'feature_clock', 'feature_theme_toggle_btn', 'feature_history_timeline', 'feature_loading_anim', 'feature_focus_mode_display', 'feature_stop_music_on_timer_end', 'feature_music_resume_on_tap_after_reload', 'mini_player_enabled', 'session_info_visible', 'group_input_visible', 'history_list_visible'];
+                var defaultOnKeys = ['feature_title_time', 'feature_clock', 'feature_theme_toggle_btn', 'feature_history_timeline', 'feature_loading_anim', 'feature_focus_mode_display', 'feature_stop_music_on_timer_end', 'feature_music_resume_on_tap_after_reload', 'mini_player_enabled', 'mini_player_fullscreen_free', 'session_info_visible', 'group_input_visible', 'history_list_visible'];
                 if (val === null || val === undefined) return defaultOnKeys.indexOf(key) !== -1;
                 return val === 'true';
             }
@@ -44134,6 +44145,39 @@
                 return getData('mini_player_free_place') === 'true';
             }
 
+            // タイマーのフルスクリーンを開いているか
+            function isTimerFullscreenOpen() {
+                const overlay = document.getElementById('fullscreenTimerOverlay');
+                return !!(overlay && overlay.style.display === 'flex');
+            }
+
+            // PCのフルスクリーンでは自由設置にする(v1.27.0B、はじめはオン)。メニューやページがないので、置きたい所へ動かせるように
+            function isMiniPlayerFullscreenFree() {
+                return getData('mini_player_fullscreen_free') !== 'false';
+            }
+
+            function toggleMiniPlayerFullscreenFree() {
+                const next = !isMiniPlayerFullscreenFree();
+                saveData('mini_player_fullscreen_free', next ? 'true' : 'false');
+                setToggleActive('toggleMiniPlayerFullscreenFree', next);
+                applyMiniPlayerPosition();
+                repositionYtPlayer();
+            }
+
+            // いま自由設置で置くか(設定の自由設置、または PC のフルスクリーン中)
+            function isMiniPlayerFreePlaceActive() {
+                if (isMiniPlayerFreePlace()) return true;
+                return isTimerFullscreenOpen() && window.innerWidth > 760 && isMiniPlayerFullscreenFree();
+            }
+
+            // フルスクリーンを開いた/閉じたら置き直す
+            function onTimerFullscreenChange() {
+                if (typeof applyMiniPlayerPosition !== 'function') return;
+                applyMiniPlayerPosition();
+                repositionYtPlayer();
+                updateMiniPillSpace();
+            }
+
             function toggleMiniPlayerFreePlace() {
                 const toggle = document.getElementById('toggleMiniPlayerFreePlace');
                 if (!toggle) return;
@@ -44429,7 +44473,7 @@
 
             // 広い画面でコンテナ横に配置される(=上部メニューと横方向に重ならない)かどうか
             function isMiniPlayerBesideContainer(popup) {
-                if (window.innerWidth <= 760) return false;
+                if (window.innerWidth <= 760 || isTimerFullscreenOpen()) return false;
                 const container = document.querySelector('.container');
                 if (!container || !popup) return false;
                 const pw = popup.offsetWidth > 0 ? popup.offsetWidth : 130;
@@ -44449,6 +44493,8 @@
             }
 
             function getMiniPlayerTopY() {
+                // フルスクリーンではメニューもページもかくれているので、画面の上の端
+                if (isTimerFullscreenOpen()) return 14;
                 const popup = document.getElementById('miniPlayerPopup');
                 // コンテナ横に置ける広い画面では、メインの列の右(左)に、タイトルの高さからそろえて置く(v1.27.0B)
                 if (isMiniPlayerBesideContainer(popup)) return getMiniPlayerTitleTopY();
@@ -44470,6 +44516,8 @@
 
             // 下配置のY: ボトムメニュー時はメニューに重ならないようその上に載せる
             function getMiniPlayerBottomY() {
+                // フルスクリーンでは下のメニューがかくれているので、そのぶんの余白をあけない
+                if (isTimerFullscreenOpen()) return 14;
                 // メインの列の横に置ける広い画面では、いま開いているページ(セクション)の下の端にそろえる(v1.27.0B)。
                 // ページが短いときも長いときも、スクロールに合わせて横に並ぶ。画面の外には出さない
                 const popup = document.getElementById('miniPlayerPopup');
@@ -44533,7 +44581,7 @@
                 const popup = document.getElementById('miniPlayerPopup');
                 if (popup && popup.classList.contains('mp-narrow')) { applyMiniPillPosition(popup); return; }
                 if (popup) popup.classList.remove('mp-at-top');
-                if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
+                if (isMiniPlayerFreePlaceActive()) { applyMiniPlayerFreePosition(); return; }
                 if (!popup) return;
                 const pos = getMiniPlayerPosition();
                 popup.classList.remove('pos-top-right', 'pos-top-left', 'pos-bottom-right', 'pos-bottom-left');
@@ -44559,7 +44607,7 @@
             }
 
             function updateMiniPlayerScroll() {
-                if (isMiniPlayerFreePlace()) return;
+                if (isMiniPlayerFreePlaceActive()) return;
                 const popup = document.getElementById('miniPlayerPopup');
                 if (!popup || !popup.classList.contains('visible')) return;
                 const pos = getMiniPlayerPosition();
@@ -44593,7 +44641,7 @@
 
             function calcMiniPlayerFixedX() {
                 if (isMiniPillMode()) return;
-                if (isMiniPlayerFreePlace()) { applyMiniPlayerFreePosition(); return; }
+                if (isMiniPlayerFreePlaceActive()) { applyMiniPlayerFreePosition(); return; }
                 const popup = document.getElementById('miniPlayerPopup');
                 if (!popup) return;
                 const container = document.querySelector('.container');
@@ -44638,7 +44686,7 @@
                 syncMiniPlayerUI();
                 if (isMiniPillMode()) {
                     applyMiniPlayerPosition();
-                } else if (isMiniPlayerFreePlace()) {
+                } else if (isMiniPlayerFreePlaceActive()) {
                     applyMiniPlayerFreePosition();
                 } else {
                     calcMiniPlayerFixedX();
@@ -44764,7 +44812,7 @@
 
                     const rect = popup.getBoundingClientRect();
 
-                    if (isMiniPlayerFreePlace()) {
+                    if (isMiniPlayerFreePlaceActive()) {
                         const xPct = (rect.left / window.innerWidth) * 100;
                         const yPct = (rect.top / window.innerHeight) * 100;
                         saveData('mini_player_free_x', xPct.toFixed(2));
@@ -44895,6 +44943,7 @@
                     setToggleActive('toggleMiniPlayerHideSkip', isMiniPlayerHideSkip());
                     setToggleActive('toggleMiniPlayerFreePlace', isMiniPlayerFreePlace());
                     setToggleActive('toggleMiniPlayerMinimal', isMiniPlayerMinimal());
+                    setToggleActive('toggleMiniPlayerFullscreenFree', isMiniPlayerFullscreenFree());
                     updateMiniPlayerPositionSettingVisibility();
 
                     applyMiniPlayerAutoHideSetting();
@@ -46257,6 +46306,7 @@
                     if (document.documentElement.requestFullscreen) {
                         document.documentElement.requestFullscreen().catch(function () { });
                     }
+                    if (typeof onTimerFullscreenChange === 'function') onTimerFullscreenChange();
                 };
 
                 window.exitFullscreenTimer = function () {
@@ -46269,6 +46319,7 @@
                     if (document.fullscreenElement) {
                         document.exitFullscreen().catch(function () { });
                     }
+                    if (typeof onTimerFullscreenChange === 'function') onTimerFullscreenChange();
                 };
 
                 function updateFullscreenTimerDisplay() {
@@ -46321,6 +46372,8 @@
                             }
                         }
                     }
+                    // 画面の大きさが変わる(resize でも置き直すが、念のため)
+                    if (typeof onTimerFullscreenChange === 'function') setTimeout(onTimerFullscreenChange, 60);
                 });
             })();
         </script>
