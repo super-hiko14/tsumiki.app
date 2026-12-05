@@ -6826,6 +6826,15 @@
             opacity: 0.45;
         }
 
+        /* 期限切れの印(!)と同じ色 */
+        .calendar-day-event.is-missed {
+            background: #e06c6c;
+        }
+
+        .dark .calendar-day-event.is-missed {
+            background: #f08c8c;
+        }
+
         .cal-event-item.is-done .cal-event-title {
             opacity: 0.45;
             text-decoration: line-through;
@@ -11096,6 +11105,7 @@
             padding: 10px;
         }
 
+        /* YouTube は 200×200 より小さくできないので、動画の高さが 200px を切らない幅にしておく */
         #miniPlayerPopup.mp-video {
             width: 400px;
         }
@@ -11143,13 +11153,13 @@
         }
 
         .mp-video .mini-play-btn {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
         }
 
         .mp-video .mini-play-btn img {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
         }
 
         .mp-video .mini-size-btn {
@@ -11243,23 +11253,24 @@
             width: auto;
             max-width: 560px;
             margin: 0 auto;
-            padding: 7px 10px 7px 7px;
+            gap: 8px;
+            padding: 5px 8px 5px 5px;
             border-radius: 999px;
             transform: translateY(14px);
             touch-action: pan-x;
         }
 
-        /* 飾りは控えめに: 面の色 + うすい線 + やわらかい影だけ */
+        /* 飾りはなし(v1.27.0B): 面の色 + うすい線だけ。影はつけない */
         .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
             background: var(--panel-light);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: none;
         }
 
         .dark .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
             background: var(--panel-dark);
-            border-color: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
         }
 
         .mini-player-popup.mp-narrow {
@@ -11280,8 +11291,8 @@
 
         .mp-pill .mini-player-art {
             display: flex;
-            width: 46px;
-            height: 46px;
+            width: 40px;
+            height: 40px;
         }
 
         .mp-pill .mini-player-info {
@@ -11290,34 +11301,49 @@
 
         .mp-pill .mini-player-title {
             margin: 0;
-            font-size: 0.98rem;
+            font-size: 0.9rem;
             text-align: left;
             opacity: 1;
         }
 
+        /* スマホでも再生位置を細い線で(時間の文字は出さない) */
+        .mp-pill .mini-player-progress-row {
+            display: flex;
+            margin-top: 5px;
+        }
+
+        .mp-pill.mp-no-progress .mini-player-progress-row,
+        .mp-pill .mini-player-time {
+            display: none;
+        }
+
+        .mp-pill .mini-player-progress {
+            height: 3px;
+        }
+
         .mp-pill .mini-player-controls {
             flex: 0 0 auto;
-            gap: 4px;
+            gap: 2px;
         }
 
         .mp-pill .mini-player-btn {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
         }
 
         .mp-pill .mini-player-btn img {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
         }
 
         .mp-pill .mini-play-btn {
-            width: 52px;
-            height: 52px;
+            width: 44px;
+            height: 44px;
         }
 
         .mp-pill .mini-play-btn img {
-            width: 24px;
-            height: 24px;
+            width: 20px;
+            height: 20px;
         }
 
         /* 下に浮かべている間は、ページのいちばん下がバーに隠れないよう余白を足す */
@@ -11330,22 +11356,17 @@
         /* ── PC: 小さなカード ── */
         .mini-player-popup.mp-desk {
             display: grid;
-            grid-template-columns: 52px minmax(0, 1fr);
+            grid-template-columns: 44px minmax(0, 1fr);
             grid-template-areas:
                 "head head"
                 "art info"
                 "ctrl ctrl";
-            column-gap: 12px;
-            row-gap: 10px;
+            column-gap: 10px;
+            row-gap: 8px;
             align-items: center;
-            width: 280px;
-            padding: 10px 16px 14px;
-            border-radius: 28px;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
-        }
-
-        .dark .mini-player-popup.mp-desk {
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            width: 260px;
+            padding: 6px 14px 12px;
+            border-radius: 24px;
         }
 
         .mp-desk .mini-player-window-header {
@@ -11355,19 +11376,26 @@
         .mp-desk .mini-player-art {
             grid-area: art;
             display: flex;
-            width: 52px;
-            height: 52px;
-            border-radius: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
         }
 
         .mp-desk .mini-player-info {
             grid-area: info;
         }
 
+        /* 長い曲名も読めるよう、PCでは2行まで出す */
         .mp-desk .mini-player-title {
-            margin: 0 0 8px;
-            font-size: 0.92rem;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            margin: 0 0 6px;
+            font-size: 0.86rem;
+            line-height: 1.35;
             text-align: left;
+            white-space: normal;
+            overflow: hidden;
             opacity: 1;
         }
 
@@ -11415,27 +11443,27 @@
         .mp-desk .mini-player-controls {
             grid-area: ctrl;
             justify-self: center;
-            gap: 18px;
+            gap: 16px;
         }
 
         .mp-desk .mini-player-btn {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
         }
 
         .mp-desk .mini-player-btn img {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
         }
 
         .mp-desk .mini-play-btn {
-            width: 46px;
-            height: 46px;
+            width: 42px;
+            height: 42px;
         }
 
         .mp-desk .mini-play-btn img {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
         }
 
         /* ===== YouTubeプレイヤー ===== */
@@ -21050,7 +21078,7 @@
                     todoDateTomorrow: '明日',
                     todoDateNextWeek: '1週間後',
                     todoDateEnd: '終了日',
-                    calendarLegendPending: 'ToDoあり',
+                    calendarLegendPending: '繰り返しToDoあり',
                     calendarLegendDone: 'すべて完了',
                     calendarLegendMissed: '期限切れの未完了あり',
                     calendarLegendStudy: '濃いほど長く勉強した日',
@@ -22125,7 +22153,7 @@
                     todoDateTomorrow: 'Tomorrow',
                     todoDateNextWeek: 'In a week',
                     todoDateEnd: 'End date',
-                    calendarLegendPending: 'Has ToDos',
+                    calendarLegendPending: 'Has repeating ToDos',
                     calendarLegendDone: 'All done',
                     calendarLegendMissed: 'Overdue',
                     calendarLegendStudy: 'Darker = more study time',
@@ -22556,6 +22584,14 @@
 
                 todoNotifySet: '時刻を決める',
                 todoNotifyOff: '通知しない',
+                todoTimeTitle: '時刻',
+                todoTimeClear: '時刻をなくす',
+                todoChipTimeNone: '時刻なし',
+                todoNotifyTitle: '通知',
+                todoChipNotifyOn: '通知オン',
+                todoChipNotifyOff: '通知オフ',
+                todoNotifyAtTime: '{t} に通知する',
+                todoNotifyNeedsTime: '時刻を決めると、その時刻に通知できます',
                 todoEditTextLabel: 'タスクの名前',
                 todoFilterLabel: '表示するタスク',
                 todoFilterEmpty: '当てはまるタスクがありません',
@@ -22647,6 +22683,14 @@
 
                 todoNotifySet: 'Set a time',
                 todoNotifyOff: 'No reminder',
+                todoTimeTitle: 'Time',
+                todoTimeClear: 'Remove time',
+                todoChipTimeNone: 'No time',
+                todoNotifyTitle: 'Reminder',
+                todoChipNotifyOn: 'Reminder on',
+                todoChipNotifyOff: 'Reminder off',
+                todoNotifyAtTime: 'Remind me at {t}',
+                todoNotifyNeedsTime: 'Set a time to get a reminder at that time',
                 todoEditTextLabel: 'Task name',
                 todoFilterLabel: 'Tasks to show',
                 todoFilterEmpty: 'No matching tasks',
@@ -24816,7 +24860,7 @@
                 list.innerHTML = today.map(it => {
                     const todo = it.todo;
                     const priority = ['low', 'normal', 'high'].includes(todo.priority) ? todo.priority : 'normal';
-                    const time = getTodoNotifyTime(todo);
+                    const time = getTodoTime(todo);
                     return `<label class="todo-peek-item todo-priority-${priority}${it.done ? ' completed' : ''}">`
                         + `<input type="checkbox" data-id="${escapeHtml(String(todo.id))}" ${it.done ? 'checked' : ''} onchange="toggleTodoFromPeek(this)">`
                         + `<span class="todo-text">${escapeHtml(todo.text == null ? '' : todo.text)}<span class="todo-priority-dot"></span></span>`
@@ -28947,9 +28991,17 @@
 
             const TODO_BADGE_BELL_SVG = '<svg class="todo-badge-bell" data-dot="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
-            function getTodoNotifyTime(todo) {
+            // ToDoの時刻(v1.27.0B から「時刻」と「通知」を分けた)。
+            // 時刻は repeatSchedule.time に入れ、通知しないときだけ todo.notify = false を持つ(前のデータは時刻があれば通知する)
+            function getTodoTime(todo) {
                 const s = todo && todo.repeatSchedule;
                 return s && isValidRepeatTime(s.time) ? s.time : null;
+            }
+
+            // 通知する時刻(時刻があって、通知をオフにしていないとき)
+            function getTodoNotifyTime(todo) {
+                if (!todo || todo.notify === false) return null;
+                return getTodoTime(todo);
             }
 
             function getRepeatScheduleDetailLabel(repeat, schedule) {
@@ -28972,6 +29024,7 @@
             const TODO_ICONS = {
                 repeat: '<svg class="todo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></svg>',
                 bell: TODO_BADGE_BELL_SVG.replace('todo-badge-bell', 'todo-icon'),
+                clock: '<svg class="todo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
                 calendar: '<svg class="todo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
                 edit: getEditIconSvg(),
                 trash: getTrashIconSvg()
@@ -29010,8 +29063,9 @@
                         : '';
                     items.push(`${TODO_ICONS.repeat}${[getRepeatLabel(todo.repeat), days].filter(Boolean).join(' ')}`);
                 }
-                const time = getTodoNotifyTime(todo);
-                if (time) items.push(`${TODO_ICONS.bell}${formatRepeatTime(time)}`);
+                // 時刻: 通知するときはベル、しないときは時計の絵で
+                const time = getTodoTime(todo);
+                if (time) items.push(`${getTodoNotifyTime(todo) ? TODO_ICONS.bell : TODO_ICONS.clock}${formatRepeatTime(time)}`);
                 if (!items.length) return '';
                 return `<div class="todo-info">${items.map(item => `<span class="todo-info-item">${item}</span>`).join('')}</div>`;
             }
@@ -29029,7 +29083,7 @@
             function createTodoEditorState() {
                 // weekdays / monthDay が null のあいだは基準日(開始日･カレンダーで選んだ日)に合わせる
                 // dateMode: 日付の決め方(null のあいだは選んである日から読み取る)
-                return { repeat: 'none', priority: 'normal', time: null, weekdays: null, monthDay: null, open: null, dateMode: null };
+                return { repeat: 'none', priority: 'normal', time: null, notify: true, weekdays: null, monthDay: null, open: null, dateMode: null };
             }
 
             const todoEditors = { list: createTodoEditorState(), calendar: createTodoEditorState(), modal: null };
@@ -29086,16 +29140,45 @@
             }
 
             // 通知の時刻: 決めていないあいだはボタン1つ。決めると時刻のドラムと「通知しない」が出る
+            // 時刻: ドラムで決める。決めていないときは「時刻を決める」だけ
+            function buildTimeEditorHtml(ctx) {
+                const st = todoEditors[ctx];
+                const body = isValidRepeatTime(st.time)
+                    ? `<div class="time-drum" data-mode="time" data-value="${st.time}" data-todo-ctx="${ctx}" aria-label="${getText('todoTimeTitle')}"></div>
+                        <button type="button" class="todo-editor-clear todo-notify-off" onclick="setTodoEditorTime('${ctx}', null)">${getText('todoTimeClear')}</button>`
+                    : `<button type="button" class="secondary" onclick="setTodoEditorTime('${ctx}', 'default')">${getText('todoNotifySet')}</button>`;
+                const notifying = isValidRepeatTime(st.time) && st.notify;
+                const note = notifying && st.repeat === 'none'
+                    ? `<div class="repeat-schedule-note">${getText('repeatScheduleOnceNote')}</div>` : '';
+                // 追加欄では通知はチップのスイッチだけなので、通知が届かない設定のときの注意はここに出す
+                const warning = notifying && ctx !== 'modal' ? getTodoNotifyWarningText() : '';
+                return `<div class="todo-notify-row">${body}</div>${note}`
+                    + (warning ? `<div class="repeat-schedule-note repeat-schedule-warning">${warning}</div>` : '');
+            }
+
+            // 通知: 時刻があるときは、その時刻に知らせるかどうかのスイッチ(設定のダイアログで使う)
             function buildNotifyEditorHtml(ctx) {
                 const st = todoEditors[ctx];
-                const warning = getTodoNotifyWarningText();
-                const body = isValidRepeatTime(st.time)
-                    ? `<div class="time-drum" data-mode="time" data-value="${st.time}" data-todo-ctx="${ctx}" aria-label="${getText('repeatScheduleTime')}"></div>
-                        <button type="button" class="todo-editor-clear todo-notify-off" onclick="setTodoEditorTime('${ctx}', null)">${getText('todoNotifyOff')}</button>`
-                    : `<button type="button" class="secondary" onclick="setTodoEditorTime('${ctx}', 'default')">${getText('todoNotifySet')}</button>`;
-                return `<div class="todo-notify-row">${body}</div>
-                    ${st.repeat === 'none' ? `<div class="repeat-schedule-note">${getText('repeatScheduleOnceNote')}</div>` : ''}
-                    ${warning ? `<div class="repeat-schedule-note repeat-schedule-warning">${warning}</div>` : ''}`;
+                if (!isValidRepeatTime(st.time)) return `<div class="repeat-schedule-note">${getText('todoNotifyNeedsTime')}</div>`;
+                const warning = st.notify ? getTodoNotifyWarningText() : '';
+                return `<div class="toggle-item todo-notify-toggle"><span>${getText('todoNotifyAtTime').replace('{t}', formatRepeatTime(st.time))}</span>`
+                    + `<div class="toggle-switch${st.notify ? ' active' : ''}" role="switch" aria-checked="${st.notify}" tabindex="0" onclick="toggleTodoEditorNotify('${ctx}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleTodoEditorNotify('${ctx}'); }"><div class="toggle-slider"></div></div></div>`
+                    + (warning ? `<div class="repeat-schedule-note repeat-schedule-warning">${warning}</div>` : '');
+            }
+
+            function toggleTodoEditorNotify(ctx) {
+                const st = todoEditors[ctx];
+                if (!st) return;
+                // 時刻がまだないときは、時刻のパネルを開く(通知は時刻に合わせて出すため)
+                if (!isValidRepeatTime(st.time)) {
+                    st.notify = true;
+                    if (ctx === 'modal') renderTodoEditor(ctx);
+                    else { st.open = 'time'; renderTodoEditor(ctx); }
+                    return;
+                }
+                st.notify = !st.notify;
+                renderTodoEditor(ctx);
+                if (st.notify && isNotifyEnabled('todo', 'browser')) requestNotifyPermission();
             }
 
             function buildPriorityEditorHtml(ctx) {
@@ -29372,7 +29455,8 @@
 
             const TODO_EDITOR_PANELS = {
                 repeat: { titleKey: 'repeat', build: buildRepeatEditorHtml },
-                notify: { titleKey: 'repeatScheduleTime', build: buildNotifyEditorHtml },
+                time: { titleKey: 'todoTimeTitle', build: buildTimeEditorHtml },
+                notify: { titleKey: 'todoNotifyTitle', build: buildNotifyEditorHtml },
                 priority: { titleKey: 'priority', build: buildPriorityEditorHtml },
                 date: { titleKey: 'todoDateSettings', build: buildDateEditorHtml }
             };
@@ -29403,13 +29487,17 @@
                 const dateChip = getTodoEditorDateChip(ctx);
                 const chips = [
                     { key: 'repeat', icon: TODO_ICONS.repeat, text: repeatText, set: st.repeat !== 'none' },
-                    { key: 'notify', icon: TODO_ICONS.bell, text: schedule.time ? formatRepeatTime(schedule.time) : getText('todoChipNotifyNone'), set: !!schedule.time },
+                    { key: 'time', icon: TODO_ICONS.clock, text: schedule.time ? formatRepeatTime(schedule.time) : getText('todoChipTimeNone'), set: !!schedule.time },
+                    // 通知は時刻があるときだけ使えるスイッチ(押すとオン/オフが切りかわる)
+                    { key: 'notify', icon: TODO_ICONS.bell, text: !schedule.time ? getText('todoChipNotifyNone') : getText(st.notify ? 'todoChipNotifyOn' : 'todoChipNotifyOff'), set: !!schedule.time && st.notify, toggle: true },
                     { key: 'priority', icon: `<span class="todo-seg-dot todo-seg-dot-${st.priority}"></span>`, text: getText('todoChipPriority').replace('{p}', getText(TODO_PRIORITY_LABEL_KEYS[st.priority])), set: st.priority !== 'normal' },
                     { key: 'date', icon: TODO_ICONS.calendar, text: dateChip.text, set: dateChip.set }
                 ];
                 const chipsHtml = chips.map(c => {
                     const open = st.open === c.key;
-                    return `<button type="button" class="todo-chip${c.set ? ' is-set' : ''}${open ? ' is-open' : ''}" data-key="${c.key}" aria-expanded="${open}" onclick="toggleTodoEditorPanel('${ctx}', '${c.key}')"><span class="todo-chip-icon">${c.icon}</span><span class="todo-chip-text">${c.text}</span></button>`;
+                    const handler = c.toggle ? `toggleTodoEditorNotify('${ctx}')` : `toggleTodoEditorPanel('${ctx}', '${c.key}')`;
+                    const aria = c.toggle ? `aria-pressed="${c.set}"` : `aria-expanded="${open}"`;
+                    return `<button type="button" class="todo-chip${c.set ? ' is-set' : ''}${open ? ' is-open' : ''}" data-key="${c.key}" ${aria} onclick="${handler}"><span class="todo-chip-icon">${c.icon}</span><span class="todo-chip-text">${c.text}</span></button>`;
                 }).join('');
                 const panel = st.open ? TODO_EDITOR_PANELS[st.open] : null;
                 // 別のパネルを開いたときだけ中身をふわっと出す(同じパネル内の変更では動かさない)
@@ -29634,7 +29722,7 @@
                 }
                 st.time = isValidRepeatTime(time) ? time : null;
                 renderTodoEditor(ctx);
-                if (st.time && isNotifyEnabled('todo', 'browser')) requestNotifyPermission();
+                if (st.time && st.notify && isNotifyEnabled('todo', 'browser')) requestNotifyPermission();
             }
 
             // ドラムを動かしているあいだは描き直さず、値とチップの文字だけを合わせる
@@ -29644,8 +29732,11 @@
                 if (!st) return;
                 st.time = getTimeDrum(e.target);
                 const container = ctx === 'modal' ? null : document.getElementById(ctx === 'calendar' ? 'todoAddOptionsCalendar' : 'todoAddOptionsList');
-                const chipText = container ? container.querySelector('.todo-chip[data-key="notify"] .todo-chip-text') : null;
+                const chipText = container ? container.querySelector('.todo-chip[data-key="time"] .todo-chip-text') : null;
                 if (chipText) chipText.textContent = formatRepeatTime(st.time);
+                // 設定のダイアログ: 「○○ に通知する」の時刻も合わせる
+                const notifyLabel = ctx === 'modal' ? document.querySelector('#todoEditBody .todo-notify-toggle > span') : null;
+                if (notifyLabel) notifyLabel.textContent = getText('todoNotifyAtTime').replace('{t}', formatRepeatTime(st.time));
             });
 
             function clearTodoEditorDates(ctx) {
@@ -29679,7 +29770,7 @@
                 if (!body || !todoEditors.modal) return;
                 // 「毎週」で曜日が出るときなどに、ダイアログがなめらかに伸び縮みする
                 animateHeightChange(body, () => {
-                    body.innerHTML = ['repeat', 'notify', 'priority', 'date'].map(key => {
+                    body.innerHTML = ['repeat', 'time', 'notify', 'priority', 'date'].map(key => {
                         const panel = TODO_EDITOR_PANELS[key];
                         return `<div class="todo-period-modal-row"><label>${getText(panel.titleKey)}</label><div>${panel.build('modal')}</div></div>`;
                     }).join('');
@@ -29698,6 +29789,7 @@
                     repeat: todo.repeat || 'none',
                     priority: todo.priority || 'normal',
                     time: schedule.time,
+                    notify: todo.notify !== false,
                     weekdays: schedule.weekdays,
                     monthDay: schedule.monthDay,
                     open: null,
@@ -29746,6 +29838,8 @@
                     todo.repeat = st.repeat;
                     todo.priority = st.priority;
                     todo.repeatSchedule = getTodoEditorSchedule('modal');
+                    if (isValidRepeatTime(st.time) && !st.notify) todo.notify = false;
+                    else delete todo.notify;
                     if (st.repeat !== 'none' && !wasRepeat) {
                         todo.lastCompleted = todo.completed ? new Date().toISOString() : null;
                     }
@@ -29806,6 +29900,7 @@
                 if (repeat !== 'none') newTodo.lastCompleted = null;
                 const schedule = getTodoEditorScheduleForSave('list');
                 if (schedule) newTodo.repeatSchedule = schedule;
+                if (schedule && schedule.time && !editor.notify) newTodo.notify = false;
 
                 todos.push(newTodo);
                 saveData('todos', JSON.stringify(todos));
@@ -30775,10 +30870,11 @@
             function buildTodoCalendarDay(date) {
                 const data = todoCalendarData;
                 const dateStr = toLocalDateKey(date);
-                const dayTodos = data.todos.filter(todo => isTodoShownOnCalendarDate(todo, date));
+                const allDayTodos = data.todos.filter(todo => isTodoShownOnCalendarDate(todo, date));
+                // 1回きりのToDoは「予定」として名前の線で出す。○などの印は、それ以外(繰り返し)のToDoだけ(v1.27.0B: 線と印が両方つかないように)
+                const dayEvents = getDayPlanTodos(allDayTodos, date);
+                const dayTodos = allDayTodos.filter(todo => !isOneTimeTodo(todo));
                 const dayStatus = dayTodos.length ? getCalendarDayStatus(dayTodos, date) : null;
-                // 1回きりのToDoは「予定」として名前も出す(繰り返しのものは印だけ)
-                const dayEvents = getDayPlanTodos(dayTodos, date);
                 const cls = [];
                 if (date.toDateString() === data.today.toDateString()) cls.push('today');
                 // 勉強時間が長いほどセルの色を濃くする(0〜85%)
@@ -30788,7 +30884,7 @@
                 const holiday = getHolidayName(date);
                 const titleParts = [];
                 if (holiday) titleParts.push(holiday);
-                dayEvents.forEach(todo => { const t = getTodoNotifyTime(todo); titleParts.push((t ? formatRepeatTime(t) + ' ' : '') + todo.text); });
+                dayEvents.forEach(todo => { const t = getTodoTime(todo); titleParts.push((t ? formatRepeatTime(t) + ' ' : '') + todo.text); });
                 if (dayStatus) titleParts.push(`${getText(CALENDAR_STATUS_LABEL_KEYS[dayStatus])}${dayTodos.length > 1 ? ` (${dayTodos.length})` : ''}`);
                 if (studyMs > 0) titleParts.push(`${getText('studyTime')}: ${formatChartHours(studyMs / 3600000)}`);
                 const attrs = (intensity > 0 ? ` style="--cal-intensity: ${intensity}%;"` : '')
@@ -30800,7 +30896,7 @@
                     attrs,
                     html: `<div class="calendar-day-number">${date.getDate()}</div>`
                         + (holiday ? `<div class="calendar-day-holiday">${escapeHtml(holiday)}</div>` : '')
-                        + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(todo => `<span class="calendar-day-event${getCalendarTodoCheckState(todo, date).checked ? ' is-done' : ''}">${escapeHtml(todo.text == null ? '' : todo.text)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
+                        + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(todo => `<span class="calendar-day-event${getCalendarPlanStateClass(todo, date)}">${escapeHtml(todo.text == null ? '' : todo.text)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
                         + `<div class="calendar-todo-indicators">${dayStatus ? getCalendarIndicatorHtml(dayStatus) + count : ''}</div>`
                 };
             }
@@ -30888,8 +30984,8 @@
                 return todos
                     .filter(todo => isOneTimeTodo(todo) && todoAppearsOnDate(todo, date))
                     .sort((a, b) => {
-                        const ta = getTodoNotifyTime(a) || '';
-                        const tb = getTodoNotifyTime(b) || '';
+                        const ta = getTodoTime(a) || '';
+                        const tb = getTodoTime(b) || '';
                         if (ta !== tb) {
                             if (!ta) return -1;
                             if (!tb) return 1;
@@ -30899,8 +30995,14 @@
                     });
             }
 
+            // マスの予定の線: 終えたものはうすく、期限を過ぎて終えていないものは期限切れの色に
+            function getCalendarPlanStateClass(todo, date) {
+                if (getCalendarTodoCheckState(todo, date).checked) return ' is-done';
+                return getTodoDayStatus(todo, date, startOfLocalDay(new Date())) === 'overdue' ? ' is-missed' : '';
+            }
+
             function calendarPlanRowHtml(todo, opts = {}) {
-                const t = getTodoNotifyTime(todo);
+                const t = getTodoTime(todo);
                 const time = t ? `<span class="cal-event-time">${formatRepeatTime(t)}</span>` : '';
                 const when = opts.when ? `<span class="cal-event-when">${escapeHtml(opts.when)}</span>` : '';
                 const done = opts.done ? ' is-done' : '';
@@ -31292,7 +31394,7 @@
                     return isTodoShownOnCalendarDate(todo, date);
                 });
                 // 時刻を指定したToDoは時刻順に先頭へ(未指定のものは元の順のまま後ろに)
-                const getDayTodoTime = getTodoNotifyTime;
+                const getDayTodoTime = getTodoTime;
                 dayTodos.sort((a, b) => {
                     const ta = getDayTodoTime(a);
                     const tb = getDayTodoTime(b);
@@ -31358,6 +31460,7 @@
                 if (repeat !== 'none') newTodo.lastCompleted = null;
                 const schedule = getTodoEditorScheduleForSave('calendar');
                 if (schedule) newTodo.repeatSchedule = schedule;
+                if (schedule && schedule.time && !editor.notify) newTodo.notify = false;
 
                 todos.push(newTodo);
                 saveData('todos', JSON.stringify(todos));
@@ -44151,10 +44254,10 @@
                 return !!(popup && popup.classList.contains('mp-narrow'));
             }
 
-            // PCのカードの再生位置
+            // PCのカードとスマホのバーの再生位置
             function renderMiniPlayerProgress() {
                 const popup = document.getElementById('miniPlayerPopup');
-                if (!popup || !popup.classList.contains('mp-desk') || popup.classList.contains('mp-no-progress')) return;
+                if (!popup || !(popup.classList.contains('mp-desk') || popup.classList.contains('mp-pill')) || popup.classList.contains('mp-no-progress')) return;
                 const audio = document.getElementById('audioPlayer');
                 const cur = audio ? audio.currentTime || 0 : 0;
                 const dur = audio && isFinite(audio.duration) ? audio.duration : 0;
