@@ -45282,6 +45282,19 @@
                 else start();
             })();
 
+            // 左/右の角に置いたときの、ミニプレイヤーの左の端(calcMiniPlayerFixedX と同じ決め方)
+            function getMiniPlayerCornerLeft(isRight, pw) {
+                const vw = window.innerWidth;
+                const EDGE = 8;
+                const container = document.querySelector('.container');
+                if (vw > 760 && container) {
+                    const cr = container.getBoundingClientRect();
+                    if (isRight && vw - cr.right >= pw + 12) return cr.right + 12;
+                    if (!isRight && cr.left >= pw + 12) return cr.left - 12 - pw;
+                }
+                return isRight ? vw - EDGE - pw : EDGE;
+            }
+
             function calcMiniPlayerFixedX() {
                 if (isMiniPillMode()) return;
                 if (isMiniPlayerFreePlaceActive()) { applyMiniPlayerFreePosition(); return; }
@@ -45473,9 +45486,14 @@
                         saveData('mini_player_free_y', yPct.toFixed(2));
                         repositionYtPlayer();
                     } else {
-                        // ポインター離し位置を使って直感的なコーナー検知
-                        const isRight = e.clientX > window.innerWidth / 2;
-                        const isBottom = e.clientY > window.innerHeight / 2;
+                        // 離した場所に近いほうの角にする(v1.27.0F)。
+                        // 画面のまん中で分けると、中身を左や右に寄せているとき(メインの列の横に置く位置がまん中からずれる)に逆の側へ行ってしまうので、
+                        // 左に置いたとき・右に置いたときの実際の位置のあいだで分ける
+                        const cx = rect.left + rect.width / 2;
+                        const leftX = getMiniPlayerCornerLeft(false, rect.width) + rect.width / 2;
+                        const rightX = getMiniPlayerCornerLeft(true, rect.width) + rect.width / 2;
+                        const isRight = cx > (leftX + rightX) / 2;
+                        const isBottom = rect.top + rect.height / 2 > window.innerHeight / 2;
                         const corner = (isBottom ? 'bottom' : 'top') + '-' + (isRight ? 'right' : 'left');
                         saveData('mini_player_position', corner);
                         const posSelect = document.getElementById('miniPlayerPositionSelect');
