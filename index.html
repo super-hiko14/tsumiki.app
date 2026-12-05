@@ -459,6 +459,20 @@
             z-index: 1000;
         }
 
+        /* 下へスクロールしているあいだは、左上の時計と右上のボタンを隠して、記録などの文字に重ならないように。
+           上へ戻し始めたら、また出す */
+        .current-clock,
+        .top-buttons {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        body.topbar-tucked .current-clock,
+        body.topbar-tucked .top-buttons {
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
         /* 現在時刻の時計(左上のピル) */
 
         .current-clock {
@@ -1314,17 +1328,18 @@
             color: var(--primary-color-dark);
         }
 
+        /* 名前(「今週」など)は切らずに出し、狭いときは右の数字のほうを詰める */
         .stats-shortcut-label {
-            flex: 1;
-            min-width: 0;
+            flex: 1 0 auto;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .stats-shortcut-meta {
             font-size: 0.82rem;
             white-space: nowrap;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .stats-shortcut-chevron {
@@ -1592,7 +1607,6 @@
         .year-heatmap-summary .stat-value {
             font-size: 1.05rem;
             font-variant-numeric: tabular-nums;
-            opacity: 0.6;
         }
 
         .stat-label {
@@ -1606,8 +1620,10 @@
             font-weight: 400;
         }
 
-        .light .stat-value {
-            color: var(--primary-color);
+        /* 明るいテーマでは、アクセントの色を少し濃くして数字を読みやすく */
+        .light .stat-value,
+        .light .group-stat-time {
+            color: color-mix(in srgb, var(--primary-color) 55%, #2b3440);
         }
 
         .dark .stat-value {
@@ -3385,6 +3401,22 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        /* 曲がないあいだの再生ボタンなど: 薄くして押せないように */
+        .music-display-panel.is-empty .player-main-controls,
+        .music-display-panel.is-empty .playlist-controls {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* 新しい表示では、上のタブにプレイリストの名前と曲数が出ているので、下の見出しは出さない */
+        body:not(.music-classic) #musicPage .playlist-title-row {
+            display: none;
+        }
+
+        body:not(.music-classic) #musicPage .playlist-header-actions {
+            margin-left: auto;
         }
 
         /* プレイリストのタブ: 横に並べ、多いときは横スクロール */
@@ -17036,6 +17068,48 @@
             }
         }
 
+        /* 日ごとの見出し: 日付とその日の合計 */
+        .hday-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 22px 6px 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .history-list > .hday-head:first-child {
+            margin-top: 4px;
+        }
+
+        .hday-total {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            white-space: nowrap;
+        }
+
+        .history-item.hrec.hrec-compact {
+            padding: 14px 18px;
+            margin-bottom: 8px;
+        }
+
+        .hrec-compact .hrec-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            column-gap: 14px;
+            padding-right: 34px;
+        }
+
+        .history-item.hrec.hrec-compact .hrec-dur {
+            margin-top: 0;
+        }
+
+        .history-show-more {
+            display: block;
+            margin: 12px auto 20px;
+        }
+
         .hday-week {
             margin-left: 6px;
             font-size: 0.8rem;
@@ -22808,6 +22882,7 @@
                 todoSecDone: '完了',
                 historyPauseSummary: '休み {n}回・{t}',
                 historyDayTotal: '合計 {t}',
+                historyShowMore: 'もっと見る(あと{n}件)',
                 historySelectLabel: 'この記録を選ぶ',
                 dailyTimelineCount: '{n}回',
                 emShowInMenu: 'メニューに出す',
@@ -22907,6 +22982,7 @@
                 todoSecDone: 'Done',
                 historyPauseSummary: '{n} breaks · {t}',
                 historyDayTotal: 'Total {t}',
+                historyShowMore: 'Show more ({n} left)',
                 historySelectLabel: 'Select this record',
                 dailyTimelineCount: '{n} sessions',
                 emShowInMenu: 'Show in menu',
@@ -27441,6 +27517,9 @@
                 const playlistCount = document.getElementById('playlistCount');
                 updatePlaylistTitle();
                 updatePlaylistSelectionUI();
+                // 曲がないあいだは、再生などのボタンを薄くして押せないようにする
+                const musicPanel = document.querySelector('.music-display-panel');
+                if (musicPanel) musicPanel.classList.toggle('is-empty', musicFiles.length === 0);
                 if (musicFiles.length === 0) {
                     playlistDiv.innerHTML = `<div class="playlist-empty"><div class="playlist-empty-text">${getText('emptyPlaylist')}</div>`
                         + `<button type="button" class="secondary" aria-haspopup="menu" onclick="openMusicAddMenu(this)">${getText(isYoutubeVideoEnabled() ? 'addMusicButtonYt' : 'addMusicButton')}</button></div>`;
@@ -32077,9 +32156,15 @@
                     }
                     return;
                 }
-                // カードの並びは前と同じ(日付 → 時刻 → 学習時間 → 帯 → グループ)。
-                // 日付の順のときだけ、その日の最初のカードに「この日の合計」を小さく添える
+                // 日付の順のときは、日ごとに見出し(日付とその日の合計)を出し、記録は時刻と学習時間を1行に詰める。
+                // 時間の順のときは、前と同じく1件ずつ日付つきのカードにする
                 const byDay = currentSort === 'date-desc' || currentSort === 'date-asc';
+                // 記録が多いと一度に全部は出さず、「もっと見る」で続きを出す(選択中の記録は必ず出す)
+                const totalCount = history.length;
+                const shown = history.length > historyShowLimit
+                    ? history.filter((item, i) => i < historyShowLimit || selectedItems.has(allHistoryItems.indexOf(item)))
+                    : history;
+                const restCount = totalCount - shown.length;
                 const dayTotals = new Map();
                 const dayCounts = new Map();
                 history.forEach(item => {
@@ -32090,7 +32175,7 @@
                 const weekdayOf = date => date.toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'ja-JP', { weekday: 'short' });
                 let lastDay = null;
                 let html = '';
-                history.forEach(item => {
+                shown.forEach(item => {
                     const actualIndex = allHistoryItems.indexOf(item);
                     const start = new Date(item.start);
                     const end = new Date(item.end);
@@ -32104,8 +32189,23 @@
                     const pause = buildHistoryPauseHtml(item, start, end);
                     const badges = itemGroups.map(g => `<span class="group-badge">${escapeHtml(g)}</span>`).join('');
                     const tags = (badges || pause.chip) ? `<div class="hrec-tags">${badges}${pause.chip}</div>` : '';
-                    const dayTotal = (firstOfDay && dayCounts.get(dayKey) > 1)
-                        ? `<span class="hrec-day-total">${getText('historyDayTotal').replace('{t}', formatGroupDuration(dayTotals.get(dayKey) || 0))}</span>` : '';
+                    if (byDay) {
+                        if (firstOfDay) {
+                            html += `<div class="hday-head"><span class="hday-date">${dayKey}<span class="hday-week">${escapeHtml(weekdayOf(start))}</span></span>`
+                                + `<span class="hday-total">${getText('historyDayTotal').replace('{t}', formatGroupDuration(dayTotals.get(dayKey) || 0))}</span></div>`;
+                        }
+                        html += `<div class="history-item hrec hrec-compact ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})">`
+                            + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
+                            + `<div class="hrec-row"><div class="hrec-time history-item-time">${formatDateTime(start)}<span class="hrec-dash">–</span>${endText}</div>`
+                            + `<div class="hrec-dur history-item-duration">${buildRecordDurationHtml(item.duration)}</div></div>`
+                            + buildHistoryTimelineHtml(item, start, end)
+                            + tags
+                            + buildHistoryMemoHtml(item)
+                            + pause.detail
+                            + `</div>`;
+                        return;
+                    }
+                    const dayTotal = '';
                     html += `<div class="history-item hrec ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})">`
                         + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
                         + `<div class="history-item-date">${dayKey}<span class="hday-week">${escapeHtml(weekdayOf(start))}</span>${dayTotal}</div>`
@@ -32117,6 +32217,9 @@
                         + pause.detail
                         + `</div>`;
                 });
+                if (restCount > 0) {
+                    html += `<button type="button" class="secondary history-show-more" onclick="showMoreHistory()">${getText('historyShowMore').replace('{n}', restCount)}</button>`;
+                }
                 historyList.innerHTML = html;
                 updateActionButtons();
 
@@ -32130,6 +32233,13 @@
             }
 
             let currentSort = 'date-desc'; // デフォルトは新しい順
+            const HISTORY_PAGE_SIZE = 50;
+            let historyShowLimit = HISTORY_PAGE_SIZE;
+
+            function showMoreHistory() {
+                historyShowLimit += HISTORY_PAGE_SIZE;
+                loadHistory();
+            }
 
             function sortHistoryBySelect(sortType) {
                 currentSort = sortType;
@@ -32241,7 +32351,11 @@
                 const visibleIndices = history.map(item => allHistoryItems.indexOf(item));
                 const allSelected = visibleIndices.every(i => selectedItems.has(i));
                 if (allSelected) visibleIndices.forEach(i => selectedItems.delete(i));
-                else visibleIndices.forEach(i => selectedItems.add(i));
+                else {
+                    visibleIndices.forEach(i => selectedItems.add(i));
+                    // 「すべて選択」では、まだ出していない記録も選ぶので、全部を出して見えるようにする
+                    historyShowLimit = Math.max(historyShowLimit, visibleIndices.length);
+                }
                 loadHistory();
             }
 
@@ -34976,6 +35090,11 @@
                 });
                 // 入りきらないときも、いちばん新しい週(右端)が見えるようにしておく
                 scroller.scrollLeft = scroller.scrollWidth;
+                // 左端で切れてしまう月の名前は出さない(「7月」が「ｷ月」のように欠けて見えるため)
+                const edge = scroller.getBoundingClientRect().left;
+                grid.querySelectorAll('.year-heatmap-month').forEach(el => {
+                    if (el.textContent && el.getBoundingClientRect().left < edge) el.style.visibility = 'hidden';
+                });
             }
 
             // 画面の幅が変わったら、入る週の数を数え直す
@@ -45015,6 +45134,17 @@
             }
 
             window.addEventListener('scroll', updateMiniPlayerScroll, { passive: true });
+            // 下へスクロールしたら左上の時計･右上のボタンを隠し、上へ戻し始めたら出す
+            (() => {
+                let lastY = window.scrollY;
+                window.addEventListener('scroll', () => {
+                    const y = window.scrollY;
+                    if (y < 60) document.body.classList.remove('topbar-tucked');
+                    else if (y > lastY + 4) document.body.classList.add('topbar-tucked');
+                    else if (y < lastY - 4) document.body.classList.remove('topbar-tucked');
+                    if (Math.abs(y - lastY) > 4) lastY = y;
+                }, { passive: true });
+            })();
             window.addEventListener('scroll', repositionYtPlayer, { passive: true });
             window.addEventListener('resize', function () {
                 // スマホ ⇔ PC の幅をまたいだら、形を切り替える(位置もそこで置き直す)
