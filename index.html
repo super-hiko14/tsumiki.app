@@ -11526,6 +11526,45 @@
             height: 20px;
         }
 
+        /* スマホのバーの右はしの ×。すべらせて閉じるのに気づかなくても閉じられるように
+           YouTube・Spotify(再生中は隠せない)と最小モードでは出さない */
+        .mini-pill-close {
+            display: none;
+            color: inherit;
+        }
+
+        .mini-player-popup.mp-narrow .mini-pill-close {
+            display: flex;
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(127, 127, 127, 0.12);
+            opacity: 0.6;
+        }
+
+        .mini-player-popup.mp-narrow:is(.mp-yt, .mp-min) .mini-pill-close,
+        .mini-player-popup.mp-narrow.yt-active:not(.video-active) .mini-pill-close {
+            display: none;
+        }
+
+        /* 自分で入れた動画(スマホ): 下の列の右はしに × の分をあける */
+        .mp-video .mini-pill-close {
+            grid-area: close;
+        }
+
+        .mini-player-popup.mp-video.mp-narrow:not(.mp-yt):not(.mp-min) {
+            grid-template-columns: 40px minmax(0, 1fr) auto auto auto;
+            grid-template-areas:
+                "zone zone zone zone zone"
+                "art info ctrl size close";
+        }
+
+        .mini-player-popup.mp-video.mp-small.mp-narrow:not(.mp-yt):not(.mp-min) {
+            grid-template-columns: 56px minmax(0, 1fr) auto auto auto;
+            grid-template-areas: "zone info ctrl size close";
+        }
+
         /* 下に浮かべている間は、ページのいちばん下がバーに隠れないよう余白を足す */
         body.mp-pill-space .container::after {
             content: '';
@@ -18746,6 +18785,11 @@
             <button type="button" class="mini-player-btn mini-size-btn" id="miniVideoSizeBtn" onclick="toggleMiniVideoSmall()"
                 aria-label="動画を小さくする" title="動画を小さくする">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <!-- スマホのバーの右はしの ×(すべらせなくても閉じられるように)。YouTube のときは隠せないので出さない -->
+            <button type="button" class="mini-player-btn mini-pill-close" id="miniPlayerPillClose" onclick="closeMiniPlayer()"
+                aria-label="閉じる" title="閉じる" data-i18n-aria="closeButton" data-i18n-title="closeButton">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
             </button>
         </div>
         <h1 aria-label="ツミキapp">
@@ -33351,16 +33395,16 @@
             // ── 止まっているあいだの、時間帯に合わせた一言(はじめはオン) ──
             const SESSION_GREETINGS = {
                 ja: {
-                    morning: ['おはようございます。今日も一つずつ積んでいきましょう', '朝の頭はよく働きます。まずは5分だけ', '新しい一日です。ゆっくり始めましょう', 'おはようございます。今日は何から始めますか?', '朝の一歩が、一日をつくります'],
-                    day: ['こんにちは。今日も少しずつ積み上げましょう', 'ひと休みしたら、また始めましょう', '一つ終わらせると、気持ちが軽くなります', 'こんにちは。いいペースでいきましょう', '集中できる時間をつくりましょう'],
-                    evening: ['こんばんは。今日のしめくくりに、もうひとがんばり', 'こんばんは。今日はどんな一日でしたか?', '夜の静かな時間に、集中していきましょう', '少しずつでも、積んだぶんは残ります', 'こんばんは。無理せずいきましょう'],
-                    night: ['遅くまでおつかれさまです', '夜ふかしは、ほどほどに', '静かな夜です。少しだけ進めましょう', '区切りのいいところで休みましょう', '今日もおつかれさまでした']
+                    morning: ['おはようございます。今日も一つずつ', '朝は集中しやすい時間です', '新しい一日の始まりです', 'おはようございます。今日は何から始めますか?', '朝の一歩が、一日をつくります'],
+                    day: ['こんにちは。今日も少しずつ', '一つ終わらせると、次が楽になります', 'こんにちは。自分のペースで', '小さな積み重ねが力になります', 'こんにちは。いい時間になりますように'],
+                    evening: ['こんばんは。今日もおつかれさまです', '夜は静かで集中しやすい時間です', '少しずつでも、積んだ分は残ります', 'こんばんは。今日はどんな一日でしたか?', '今日の積み重ねが、明日につながります'],
+                    night: ['遅くまでおつかれさまです', '静かな夜です', '今日もおつかれさまでした', '今日の積み重ねは、ちゃんと残っています', '夜も更けてきました']
                 },
                 en: {
-                    morning: ['Good morning. One block at a time today', 'Your mind is fresh in the morning. Start with just 5 minutes', 'A new day. Start slowly', 'Good morning. What will you start with today?', 'A small step this morning shapes the whole day'],
-                    day: ['Hello. Let\'s build a little more today', 'Take a short break, then start again', 'Finishing one thing makes the next one lighter', 'Hello. Keep a steady pace', 'Make some time to focus'],
-                    evening: ['Good evening. One more push to wrap up the day', 'Good evening. How was your day?', 'Use the quiet evening to focus', 'Even small steps add up', 'Good evening. Don\'t push too hard'],
-                    night: ['Thanks for working so late', 'Don\'t stay up too late', 'A quiet night. Let\'s move forward a little', 'Rest when you reach a good stopping point', 'Great work today']
+                    morning: ['Good morning. One step at a time', 'Mornings are great for focus', 'A fresh start to the day', 'Good morning. What\'s first today?', 'A small step now shapes the day'],
+                    day: ['Good afternoon. A little at a time', 'Finishing one thing makes the next easier', 'Good afternoon. At your own pace', 'Small steps add up', 'Hope it\'s a good session'],
+                    evening: ['Good evening. Nice work today', 'Quiet evenings are good for focus', 'Even small progress stays with you', 'Good evening. How was your day?', 'Today\'s effort carries into tomorrow'],
+                    night: ['Working late tonight', 'A quiet night', 'Great work today', 'Today\'s progress counts', 'It\'s getting late']
                 }
             };
             let sessionGreetingCache = null; // { band, lang, text }: 同じ時間帯のあいだは同じ一言を出す
