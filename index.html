@@ -1357,6 +1357,18 @@
             opacity: 0.45;
         }
 
+        /* スマホの幅では、すきまを詰めて右の矢印を省き、「今週 11時間3分」が切れずに入るように */
+        @media (max-width: 480px) {
+            .stats-shortcut {
+                gap: 7px;
+                padding: 12px 12px 12px 14px;
+            }
+
+            .stats-shortcut-chevron {
+                display: none;
+            }
+        }
+
         /* グループ統計: 1枚のカードに名前･時間･比べる棒 */
         .group-stats-head {
             display: flex;
