@@ -12005,6 +12005,14 @@
             background-color: var(--panel-dark);
         }
 
+        /* 鉛筆ボタンが文字や「直す」に重ならないよう、左右に同じぶんの場所をあけておく(左右同じなので真ん中はずれない) */
+        @media (hover: hover) {
+            body:not(.session-running):not(.editor-mode) .session-info-wrap:not(.is-quiet):not(.editing) {
+                padding-left: 38px;
+                padding-right: 38px;
+            }
+        }
+
         body.session-running .session-info-edit-btn,
         body.editor-mode .session-info-edit-btn,
         .session-info-wrap.editing .session-info-edit-btn,
