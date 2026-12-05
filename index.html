@@ -11096,13 +11096,14 @@
             border-radius: 28px;
         }
 
+        /* 横の余白は小さめ: 390px のスマホでも動画の高さが YouTube の最小(200px)を切らないように */
         .mini-player-popup.mp-video.mp-narrow {
             max-width: 560px;
             margin: 0 auto;
             grid-template-areas:
                 "zone zone zone zone"
                 "art info ctrl size";
-            padding: 10px;
+            padding: 6px 6px 8px;
         }
 
         /* YouTube は 200×200 より小さくできないので、動画の高さが 200px を切らない幅にしておく */
@@ -11197,6 +11198,33 @@
 
         .mp-video.mp-small:not(.mp-yt) .mini-player-art {
             display: none;
+        }
+
+        /* 最小モード(v1.27.0B): 上のつまみと動画だけ。動画は YouTube の16:9のいちばん小さい大きさ(356×200) */
+        .mini-player-popup.mp-video.mp-min {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+                "head"
+                "zone";
+            row-gap: 4px;
+            padding: 2px 6px 6px;
+            border-radius: 22px;
+        }
+
+        #miniPlayerPopup.mp-video.mp-min {
+            width: calc(356px + 12px + 2px);
+        }
+
+        .mp-min :is(.mini-player-art, .mini-player-info, .mini-player-controls, .mini-size-btn, .mini-player-window-actions) {
+            display: none !important;
+        }
+
+        .mini-player-popup.mp-video.mp-min .mini-player-window-header {
+            min-height: 14px;
+        }
+
+        .mp-min #ytMiniZone {
+            border-radius: 16px;
         }
 
         #videoPlayerContainer.mp-cover video {
@@ -19848,6 +19876,13 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
+                    <div class="toggle-item">
+                        <span data-i18n="miniPlayerMinimal">ミニプレイヤーの最小モード</span>
+                        <div class="toggle-switch" id="toggleMiniPlayerMinimal" onclick="toggleMiniPlayerMinimal()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-note" data-i18n="miniPlayerMinimalNote">YouTubeや動画のときは、動画だけを小さく出します(上のつまみで動かせます)。音楽(mp3など)のときはミニプレイヤーを出しません。</div>
                 </div><!-- /#musicRelatedSettings -->
             </div>
 
@@ -20410,6 +20445,8 @@
                     editorModeStopMusicYt: 'タイマー終了時に再生中のものを一時停止',
                     editorModeResumeOnTapYt: 'タップで再生を自動再開',
                     miniPlayerFreePlace: 'ミニプレイヤーの自由設置',
+                    miniPlayerMinimal: 'ミニプレイヤーの最小モード',
+                    miniPlayerMinimalNote: 'YouTubeや動画のときは、動画だけを小さく出します(上のつまみで動かせます)。音楽(mp3など)のときはミニプレイヤーを出しません。',
                     previous: '前へ',
                     play: '再生',
                     pause: '一時停止',
@@ -21566,6 +21603,8 @@
                     editorModeStopMusicYt: 'Pause the currently playing item when the timer ends',
                     editorModeResumeOnTapYt: 'Auto resume playback on tap',
                     miniPlayerFreePlace: 'Free Placement Mode',
+                    miniPlayerMinimal: 'Minimal mini player',
+                    miniPlayerMinimalNote: 'For YouTube and videos, shows only a small video (drag the handle on top to move it). Hidden for music files such as mp3.',
                     previous: 'Previous',
                     play: 'Play',
                     pause: 'Pause',
@@ -35104,6 +35143,7 @@
                 'dev_mode_enabled',
                 'mini_player_enabled',
                 'mini_player_hide_skip',
+                'mini_player_minimal',
                 'mini_player_auto_hide',
                 'mini_player_position',
                 'menu_mode',
@@ -35157,6 +35197,7 @@
                 'dev_mode_enabled',
                 'mini_player_enabled',
                 'mini_player_hide_skip',
+                'mini_player_minimal',
                 'menu_wide_overflow',
                 'menu_fit'
             ];
@@ -39303,6 +39344,7 @@
                             { type: 'toggle', label: getText('miniPlayerEnabled'), id: 'toggleMiniPlayer', key: 'mini_player_enabled', onToggle: function () { toggleMiniPlayerSetting(); } },
                             { type: 'toggle', label: getText('miniPlayerHideSkip'), id: 'toggleMiniPlayerHideSkip', key: 'mini_player_hide_skip', onToggle: function () { toggleMiniPlayerHideSkip(); } },
                             { type: 'toggle', label: getText('miniPlayerFreePlace'), id: 'toggleMiniPlayerFreePlace', key: 'mini_player_free_place', onToggle: function () { toggleMiniPlayerFreePlace(); } },
+                            { type: 'toggle', label: getText('miniPlayerMinimal'), id: 'toggleMiniPlayerMinimal', key: 'mini_player_minimal', onToggle: function () { toggleMiniPlayerMinimal(); } },
                             {
                                 type: 'seg', cols: 2, label: getText('miniPlayerPositionLabel'), key: 'mini_player_position', options: [
                                     { v: 'top-left', t: getText('posTopLeft') }, { v: 'top-right', t: getText('posTopRight') }, { v: 'bottom-left', t: getText('posBottomLeft') }, { v: 'bottom-right', t: getText('posBottomRight') }
@@ -43743,7 +43785,7 @@
                 if (isOnMusicPage()) {
                     placeYtContainerOnZone(container, 'ytMusicZone', document.body.classList.contains('music-classic') ? 8 : 24, 100);
                 } else if (miniPopup && miniPopup.classList.contains('visible')) {
-                    placeYtContainerOnZone(container, 'ytMiniZone', (miniPopup.classList.contains('mp-small') && !miniPopup.classList.contains('mp-yt')) ? 28 : (miniPopup.classList.contains('mp-video') ? 18 : 6), 100001);
+                    placeYtContainerOnZone(container, 'ytMiniZone', (miniPopup.classList.contains('mp-small') && !miniPopup.classList.contains('mp-yt')) ? 28 : (miniPopup.classList.contains('mp-min') ? 16 : miniPopup.classList.contains('mp-video') ? 18 : 6), 100001);
                 } else {
                     hideYtContainer(container);
                 }
@@ -44042,6 +44084,21 @@
                 return getData('mini_player_enabled') !== 'false';
             }
 
+            // 最小モード(v1.27.0B): 動画のときは動画だけの小さなカード、音楽(mp3など)のときはミニプレイヤーを出さない
+            function isMiniPlayerMinimal() {
+                return getData('mini_player_minimal') === 'true';
+            }
+
+            function toggleMiniPlayerMinimal() {
+                const next = !isMiniPlayerMinimal();
+                saveData('mini_player_minimal', next ? 'true' : 'false');
+                setToggleActive('toggleMiniPlayerMinimal', next);
+                syncMiniPlayerUI();
+                applyMiniPlayerPosition();
+                updateMiniPlayerVisibility();
+                repositionYtPlayer();
+            }
+
             function isMiniPlayerFreePlace() {
                 return getData('mini_player_free_place') === 'true';
             }
@@ -44085,6 +44142,7 @@
                 popup.style.left = x + 'px';
                 popup.style.top = y + 'px';
                 miniPlayerFixed = true;
+                updateMiniPillSpace();
             }
 
             function getMiniPlayerAutoHide() {
@@ -44122,7 +44180,9 @@
                     ? (currentMusicIndex >= 0 && !!musicFiles[currentMusicIndex])
                     : (audio && audio.src && audio.getAttribute('src'));
 
-                if (!isMiniPlayerEnabled() || isOnMusicPage() || miniPlayerDismissed || !hasSrc) {
+                // 最小モードでは、動画(YouTube・自分で入れた動画)のときだけ出す
+                const minimalHides = isMiniPlayerMinimal() && !isYt && !isCurrentTrackVideo();
+                if (!isMiniPlayerEnabled() || isOnMusicPage() || miniPlayerDismissed || !hasSrc || minimalHides) {
                     popup.classList.remove('visible');
                     clearMiniAutoHideTimer();
                     repositionYtPlayer();
@@ -44204,14 +44264,18 @@
                     // 新しい形: 動画のないときだけ。スマホは浮かぶバー、PCは小さなカード
                     const wasNarrow = miniPopup.classList.contains('mp-narrow');
                     const wasMode = miniPopup.classList.contains('mp-video') ? 'v' : miniPopup.classList.contains('mp-pill') ? 'p' : miniPopup.classList.contains('mp-desk') ? 'd' : '';
-                    const narrow = window.innerWidth <= 760;
+                    // 最小モード(動画のときだけ): スマホでもPCと同じ浮かぶカードにして、動画とつまみだけを出す
+                    const minimal = showZone && isMiniPlayerMinimal();
+                    const narrow = window.innerWidth <= 760 && !minimal;
                     const pill = !showZone && narrow;
                     const desk = !showZone && !narrow;
                     miniPopup.classList.toggle('mp-narrow', narrow);
                     miniPopup.classList.toggle('mp-pill', pill);
                     miniPopup.classList.toggle('mp-desk', desk);
                     miniPopup.classList.toggle('mp-video', showZone);
-                    const small = showZone && !isYt && isMiniVideoSmall();
+                    const wasMin = miniPopup.classList.contains('mp-min');
+                    miniPopup.classList.toggle('mp-min', minimal);
+                    const small = showZone && !isYt && !minimal && isMiniVideoSmall();
                     const wasSmall = miniPopup.classList.contains('mp-small');
                     miniPopup.classList.toggle('mp-small', small);
                     miniPopup.classList.toggle('mp-yt', showZone && isYt);
@@ -44228,7 +44292,7 @@
                     // YouTube は再生位置がとれないので、バーを出さない
                     miniPopup.classList.toggle('mp-no-progress', isYt);
                     renderMiniPlayerProgress();
-                    if (wasNarrow !== narrow || wasMode !== mode || wasSmall !== small) {
+                    if (wasNarrow !== narrow || wasMode !== mode || wasSmall !== small || wasMin !== minimal) {
                         applyMiniPlayerPosition();
                         if (showZone) setTimeout(repositionYtPlayer, 30);
                     }
@@ -44270,7 +44334,12 @@
             // 下に浮かべたバーが出ている間だけ、ページの下に余白を足す
             function updateMiniPillSpace() {
                 const popup = document.getElementById('miniPlayerPopup');
-                const on = !!(popup && popup.classList.contains('mp-narrow') && popup.classList.contains('visible') && !popup.classList.contains('mp-at-top'));
+                let on = !!(popup && popup.classList.contains('mp-narrow') && popup.classList.contains('visible') && !popup.classList.contains('mp-at-top'));
+                // 最小モードのスマホで画面の下半分に置いたときも、ページの下がかくれないよう余白を足す
+                if (!on && popup && popup.classList.contains('mp-min') && popup.classList.contains('visible') && window.innerWidth <= 760) {
+                    const r = popup.getBoundingClientRect();
+                    on = r.top > window.innerHeight / 2;
+                }
                 document.body.classList.toggle('mp-pill-space', on);
                 if (on) document.body.style.setProperty('--mp-space', (popup.offsetHeight + 16) + 'px');
             }
@@ -44301,8 +44370,16 @@
                 if (isMiniPlayerBesideContainer(popup)) return 14;
                 const menu = document.getElementById('mainMenu');
                 if (!menu) return 14;
-                const mb = menu.getBoundingClientRect().bottom;
-                return mb > 10 ? mb + 4 : 14;
+                const mr = menu.getBoundingClientRect();
+                // 横にメニューのボタンと重ならないなら、上の端に置く(メニューの下に置くと、ページのまん中に浮いて文字に重なるため)
+                const btns = [...menu.querySelectorAll('button')].map(b => b.getBoundingClientRect()).filter(r => r.width > 2);
+                if (popup && btns.length) {
+                    const left = Math.min(...btns.map(r => r.left));
+                    const right = Math.max(...btns.map(r => r.right));
+                    const pr = popup.getBoundingClientRect();
+                    if (pr.width > 2 && (pr.right <= left - 8 || pr.left >= right + 8)) return 14;
+                }
+                return mr.bottom > 10 ? mr.bottom + 4 : 14;
             }
 
             // 下配置のY: ボトムメニュー時はメニューに重ならないようその上に載せる
@@ -44379,6 +44456,7 @@
                     popup.style.top = 'auto';
                     popup.style.bottom = getMiniPlayerBottomY() + 'px';
                 }
+                updateMiniPillSpace();
             }
 
             function updateMiniPlayerScroll() {
@@ -44502,6 +44580,23 @@
                 if (!popup || !handle) return;
 
                 let isDragging = false;
+                // 形(音楽 ⇔ 動画、小さく ⇔ 大きく)で大きさが変わったら置き直す。
+                // 置き直さないと、下に置いたものが画面の外にはみ出したり、上の端がずれたりする
+                if (window.ResizeObserver) {
+                    let lastW = 0, lastH = 0, frame = 0;
+                    new ResizeObserver(() => {
+                        const w = popup.offsetWidth, h = popup.offsetHeight;
+                        if (!w || !h || (w === lastW && h === lastH)) return;
+                        lastW = w; lastH = h;
+                        if (isDragging || frame) return;
+                        frame = requestAnimationFrame(() => {
+                            frame = 0;
+                            if (isDragging) return;
+                            applyMiniPlayerPosition();
+                            repositionYtPlayer();
+                        });
+                    }).observe(popup);
+                }
                 let startPX, startPY, startLeft, startTop;
 
                 handle.addEventListener('pointerdown', function (e) {
@@ -44679,6 +44774,7 @@
                     setToggleActive('toggleMiniPlayer', isMiniPlayerEnabled());
                     setToggleActive('toggleMiniPlayerHideSkip', isMiniPlayerHideSkip());
                     setToggleActive('toggleMiniPlayerFreePlace', isMiniPlayerFreePlace());
+                    setToggleActive('toggleMiniPlayerMinimal', isMiniPlayerMinimal());
                     updateMiniPlayerPositionSettingVisibility();
 
                     applyMiniPlayerAutoHideSetting();
