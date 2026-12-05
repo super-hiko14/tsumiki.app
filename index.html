@@ -14230,7 +14230,8 @@
         }
 
         body:not(.timer-classic) .timer-stage-foot .session-info-wrap.editing,
-        body:not(.timer-classic) .timer-stage-foot .session-info-wrap:has(.session-info br) {
+        body:not(.timer-classic) .timer-stage-foot .session-info-wrap:has(.session-info br),
+        body:not(.timer-classic) .timer-stage-foot .session-info-wrap:has(.session-done) {
             flex-basis: 100%;
         }
 
@@ -15119,6 +15120,34 @@
 
         br + .session-fix-btn {
             margin: 6px 0 0;
+        }
+
+        /* 終えた直後のまとめ: 学習時間を大きく、時刻は1行で小さく */
+        .session-done {
+            line-height: 1.5;
+        }
+
+        .session-done-dur {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .session-done-meta {
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .session-done-dash,
+        .session-done-sep {
+            margin: 0 6px;
+        }
+
+        .session-done-actions {
+            margin-top: 8px;
+        }
+
+        .session-done-actions .session-fix-btn {
+            margin: 4px 4px 0;
         }
 
         .manual-record-dialog .custom-confirm-ok:disabled {
@@ -32979,7 +33008,14 @@
                     applySessionInfoVisibility();
                     return;
                 }
-                info.innerHTML = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(s, e)}<br>${escapeHtml(getText('endTime'))}: ${formatSessionEdgeTime(e, s)}<br>${escapeHtml(getText('studyTime'))}: ${formatTime(record.duration)}${record.group ? '<br>' + escapeHtml(getText('group')) + ': ' + escapeHtml(record.group) : ''}<br>${timeFixButtonHtml('end')}${continueButtonHtml()}`;
+                // 学習時間を主役に(履歴のカードと同じ書き方)、その下に「14:44 – 14:45 · グループ」を小さく
+                const meta = `${formatSessionEdgeTime(s, e)}<span class="session-done-dash">–</span>${formatSessionEdgeTime(e, s)}`
+                    + (record.group ? `<span class="session-done-sep">·</span>${escapeHtml(record.group)}` : '');
+                info.innerHTML = `<div class="session-done">`
+                    + `<div class="session-done-dur"><span class="hrec-dur-label">${escapeHtml(getText('studyTime'))}</span>${buildRecordDurationHtml(record.duration)}</div>`
+                    + `<div class="session-done-meta">${meta}</div>`
+                    + `<div class="session-done-actions">${timeFixButtonHtml('end')}${continueButtonHtml()}</div>`
+                    + `</div>`;
             }
 
             // ── 終えた記録を、そのセッションのまま続ける ──
