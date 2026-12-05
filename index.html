@@ -11375,6 +11375,61 @@
             width: 24px;
         }
 
+        /* 最小モードのつまみの右に出す、もう一つのタブ(v1.27.0F)。動画にかぶせずに、音楽ページへ・閉じる(×)を置く。
+           YouTube のときは決まりにより隠せないので × は出さない */
+        .mini-min-tab {
+            display: none;
+        }
+
+        .mini-player-popup.mp-video.mp-min .mini-player-window-header {
+            align-self: end;
+        }
+
+        .mini-player-popup.mp-video.mp-min .mini-min-tab {
+            grid-area: head;
+            justify-self: end;
+            align-self: end;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 28px;
+            margin: 0 14px -1px 0;
+            padding: 0 4px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            background: var(--panel-light);
+            color: inherit;
+        }
+
+        .dark .mini-player-popup.mp-video.mp-min .mini-min-tab {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: var(--panel-dark);
+        }
+
+        .mini-min-tab-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 26px;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            opacity: 0.65;
+            cursor: pointer;
+        }
+
+        .mini-min-tab-btn:hover {
+            opacity: 1;
+        }
+
+        .mini-player-popup.mp-yt .mini-min-close {
+            display: none;
+        }
+
         .mp-min #ytMiniZone {
             border-radius: 14px;
         }
@@ -18756,6 +18811,17 @@
                     <button class="mini-player-window-btn mini-player-close" id="miniPlayerClose" onclick="closeMiniPlayer()"
                         aria-label="閉じる" title="閉じる">&times;</button>
                 </div>
+            </div>
+            <!-- 最小モード(v1.27.0F): つまみの右のタブ。音楽ページへ・閉じる(YouTube のときは閉じるを出さない) -->
+            <div class="mini-min-tab" id="miniMinTab">
+                <button type="button" class="mini-min-tab-btn" onclick="showPage('music')"
+                    aria-label="音楽ページに戻る" title="音楽ページに戻る" data-i18n-aria="miniPlayerOpenMusic" data-i18n-title="miniPlayerOpenMusic">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </button>
+                <button type="button" class="mini-min-tab-btn mini-min-close" onclick="closeMiniPlayer()"
+                    aria-label="閉じる" title="閉じる" data-i18n-aria="closeButton" data-i18n-title="closeButton">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                </button>
             </div>
             <!-- 新しい形(v1.27.0)で使う: 左の丸い絵(押すと音楽ページへ)と、曲名・再生位置 -->
             <button type="button" class="mini-player-art" id="miniPlayerArt" onclick="showPage('music')"
@@ -45216,6 +45282,19 @@
                 else start();
             })();
 
+            // 左/右の角に置いたときの、ミニプレイヤーの左の端(calcMiniPlayerFixedX と同じ決め方)
+            function getMiniPlayerCornerLeft(isRight, pw) {
+                const vw = window.innerWidth;
+                const EDGE = 8;
+                const container = document.querySelector('.container');
+                if (vw > 760 && container) {
+                    const cr = container.getBoundingClientRect();
+                    if (isRight && vw - cr.right >= pw + 12) return cr.right + 12;
+                    if (!isRight && cr.left >= pw + 12) return cr.left - 12 - pw;
+                }
+                return isRight ? vw - EDGE - pw : EDGE;
+            }
+
             function calcMiniPlayerFixedX() {
                 if (isMiniPillMode()) return;
                 if (isMiniPlayerFreePlaceActive()) { applyMiniPlayerFreePosition(); return; }
@@ -45407,9 +45486,14 @@
                         saveData('mini_player_free_y', yPct.toFixed(2));
                         repositionYtPlayer();
                     } else {
-                        // ポインター離し位置を使って直感的なコーナー検知
-                        const isRight = e.clientX > window.innerWidth / 2;
-                        const isBottom = e.clientY > window.innerHeight / 2;
+                        // 離した場所に近いほうの角にする(v1.27.0F)。
+                        // 画面のまん中で分けると、中身を左や右に寄せているとき(メインの列の横に置く位置がまん中からずれる)に逆の側へ行ってしまうので、
+                        // 左に置いたとき・右に置いたときの実際の位置のあいだで分ける
+                        const cx = rect.left + rect.width / 2;
+                        const leftX = getMiniPlayerCornerLeft(false, rect.width) + rect.width / 2;
+                        const rightX = getMiniPlayerCornerLeft(true, rect.width) + rect.width / 2;
+                        const isRight = cx > (leftX + rightX) / 2;
+                        const isBottom = rect.top + rect.height / 2 > window.innerHeight / 2;
                         const corner = (isBottom ? 'bottom' : 'top') + '-' + (isRight ? 'right' : 'left');
                         saveData('mini_player_position', corner);
                         const posSelect = document.getElementById('miniPlayerPositionSelect');
