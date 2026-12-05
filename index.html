@@ -31,9 +31,57 @@
     <meta name="apple-mobile-web-app-title" content="ツミキapp">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="description" content="タイマーで記録、グラフで可視化、音楽で集中、ToDoで管理。勉強のすべてがこの1ページに。テーマ7色のカスタマイズも。">
-    <link
-        href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@300;400&family=Hina+Mincho&family=JetBrains+Mono:wght@300;400&family=Jost:wght@300;400&family=Klee+One:wght@300;400&family=Lora:wght@400&family=Montserrat:wght@300;400&family=Noto+Sans+JP:wght@300;400&family=Quicksand:wght@300;400&family=Sawarabi+Gothic&family=Zen+Kaku+Gothic+Antique:wght@300;400;500;700&family=Zen+Maru+Gothic:wght@300;400&display=swap"
-        rel="stylesheet">
+    <!-- Google Fonts は、選んでいるフォントだけを読み込む(12種まとめてだと1.3MBあり、表示が遅くなるため)。
+         フォントを変えたときは applyFonts() から読み込み直す -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+        (function () {
+            var SPECS = {
+                'BIZ UDPGothic': 'BIZ+UDPGothic:wght@300;400',
+                'Hina Mincho': 'Hina+Mincho',
+                'JetBrains Mono': 'JetBrains+Mono:wght@300;400',
+                'Jost': 'Jost:wght@300;400',
+                'Klee One': 'Klee+One:wght@300;400',
+                'Lora': 'Lora:wght@400',
+                'Montserrat': 'Montserrat:wght@300;400',
+                'Noto Sans JP': 'Noto+Sans+JP:wght@300;400',
+                'Quicksand': 'Quicksand:wght@300;400',
+                'Sawarabi Gothic': 'Sawarabi+Gothic',
+                'Zen Kaku Gothic Antique': 'Zen+Kaku+Gothic+Antique:wght@300;400;500;700',
+                'Zen Maru Gothic': 'Zen+Maru+Gothic:wght@300;400'
+            };
+            function read(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+            // ja / en は保存されている値(なければ初期値)。Jost は下のクレジット表示でいつも使う
+            window.loadGoogleFonts = function (ja, en) {
+                if (ja === undefined) ja = read('font_ja') || 'Zen Kaku Gothic Antique';
+                if (en === undefined) { en = read('font_en'); if (en === null) en = 'Jost'; }
+                var fams = [];
+                [ja, en, 'Jost'].forEach(function (f) {
+                    if (SPECS[f] && fams.indexOf(SPECS[f]) < 0) fams.push(SPECS[f]);
+                });
+                var href = fams.length ? 'https://fonts.googleapis.com/css2?family=' + fams.join('&family=') + '&display=swap' : '';
+                var cur = document.getElementById('googleFontsLink');
+                if (cur && cur.getAttribute('href') === href) return;
+                if (!href) return;
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = href;
+                link.id = 'googleFontsLink';
+                // 新しいほうが読み込めてから古いほうを外す(切り替えのときに文字がちらつかないように)
+                if (cur) {
+                    cur.id = '';
+                    link.onload = link.onerror = function () { if (cur.parentNode) cur.parentNode.removeChild(cur); };
+                    cur.parentNode.insertBefore(link, cur.nextSibling);
+                } else {
+                    document.head.appendChild(link);
+                }
+            };
+            window.loadGoogleFonts();
+        })();
+    </script>
 
     <script type="application/ld+json">
     {
@@ -37582,6 +37630,7 @@
                 const fontEnRaw = getData('font_en');
                 const fontEn = fontEnRaw !== null ? fontEnRaw : 'Jost';
 
+                if (typeof window.loadGoogleFonts === 'function') window.loadGoogleFonts(fontJa, fontEn);
                 document.documentElement.style.setProperty('--font-ja', `'${fontJa}'`);
                 document.documentElement.style.setProperty('--font-en', fontEn ? `'${fontEn}'` : '');
                 // 日本語のときは、かっこ・スラッシュを漢字の高さにそろえたものを先に使う(そのフォント用があるときだけ)
