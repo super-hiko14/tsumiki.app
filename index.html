@@ -17016,6 +17016,16 @@
             font-size: 0.8rem;
         }
 
+        /* 終えるときに書いた一言メモ */
+        .hrec-memo {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            opacity: 0.75;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
         .hrec-tags {
             display: flex;
             flex-wrap: wrap;
@@ -19572,6 +19582,20 @@
                     </div>
                 </div>
                 <div class="toggle-item">
+                    <span data-i18n="sessionGreetingSetting">時間帯に合わせたメッセージを表示</span>
+                    <div class="toggle-switch" id="toggleSessionGreeting" onclick="toggleSessionGreetingSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" data-i18n="sessionGreetingNote">止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。</div>
+                <div class="toggle-item">
+                    <span data-i18n="sessionMemoSetting">終えるときに、やったことをメモする</span>
+                    <div class="toggle-switch" id="toggleSessionMemo" onclick="toggleSessionMemoSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" data-i18n="sessionMemoNote">オンにすると、終えたときに一言メモを書けます(書かずに閉じてもOK)。メモは履歴のカードに出ます。</div>
+                <div class="toggle-item">
                     <span data-i18n="groupInputShowSetting">グループ名入力欄を表示</span>
                     <div class="toggle-switch" id="toggleGroupInput" onclick="toggleGroupInputVisible()">
                         <div class="toggle-slider"></div>
@@ -20786,8 +20810,16 @@
                     musicClassicSetting: '音楽ページを前の表示にする',
                     musicClassicNote: '追加ボタンをいちばん上に置き、曲を1つずつ枠で囲む、前の並べ方に戻します。',
                     playlistAddShort: '追加',
-                    timeFixLink: '直す',
+                    timeFixLink: '始まりの時刻を直す',
                     timeFixEndLink: '終わりの時刻を直す',
+                    sessionContinueLink: 'このセッションを続ける',
+                    sessionMemoSetting: '終えるときに、やったことをメモする',
+                    sessionMemoNote: 'オンにすると、終えたときに一言メモを書けます(書かずに閉じてもOK)。メモは履歴のカードに出ます。',
+                    sessionMemoTitle: 'やったことをメモ',
+                    sessionMemoPlaceholder: '例: 英単語 50個、数学の問題集 p.20〜',
+                    sessionMemoSkip: 'メモしない',
+                    sessionGreetingSetting: '時間帯に合わせたメッセージを表示',
+                    sessionGreetingNote: '止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。',
                     longSessionNotice: '24時間以上計測が続いています。止め忘れていたら、終えたあとに「終わりの時刻を直す」で、実際にやめた時刻に直せます',
                     timeFixStartTitle: '始めた時刻を直す',
                     timeFixEndTitle: '終わった時刻を直す',
@@ -21918,8 +21950,16 @@
                     musicClassicSetting: 'Use the previous music page layout',
                     musicClassicNote: 'Puts the add button back at the top and shows each track in its own box, as before.',
                     playlistAddShort: 'Add',
-                    timeFixLink: 'Fix',
+                    timeFixLink: 'Fix the start time',
                     timeFixEndLink: 'Fix the end time',
+                    sessionContinueLink: 'Continue this session',
+                    sessionMemoSetting: 'Write a memo when ending a session',
+                    sessionMemoNote: 'When on, you can write a short note about what you did when a session ends (you can also skip it). The note appears on the history card.',
+                    sessionMemoTitle: 'What did you do?',
+                    sessionMemoPlaceholder: 'e.g. 50 vocabulary words, math workbook p.20-',
+                    sessionMemoSkip: 'Skip',
+                    sessionGreetingSetting: 'Show a message for the time of day',
+                    sessionGreetingNote: 'While the timer is stopped, shows a short message below it that fits the morning, afternoon or night.',
                     longSessionNotice: 'This session has been running for over 24 hours. If you forgot to stop it, end it and use "Fix the end time" to set when you actually stopped.',
                     timeFixStartTitle: 'Fix the start time',
                     timeFixEndTitle: 'Fix the end time',
@@ -22900,6 +22940,7 @@
                     if (pb) pb.textContent = getText('resumeButton');
                 }
                 if (startTime && typeof renderRunningSessionInfo === 'function') renderRunningSessionInfo();
+                else if (!startTime && !lastEndedRecord && typeof renderSessionIdleInfo === 'function') renderSessionIdleInfo();
 
                 // 動的に生成される要素も更新
                 if (getData('graph_enabled') === 'true') {
@@ -26177,8 +26218,9 @@
                 }
                 info.classList.remove('custom-text');
                 if (!isTimerClassic()) {
-                    info.textContent = '';
-                    setSessionInfoState('quiet');
+                    const greeting = isSessionGreetingEnabled() ? pickSessionGreeting() : '';
+                    info.textContent = greeting;
+                    setSessionInfoState(greeting ? '' : 'quiet');
                     return;
                 }
                 setSessionInfoState('');
@@ -26507,7 +26549,7 @@
             }
 
             // 計測中だけ保存しておく値を、localStorage と Cookie の両方から消す
-            const STORED_SESSION_STATE_KEYS = ['studyStartTime', 'studyRunningAnchor', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyFocusAnchor', 'studyBreakAccum'];
+            const STORED_SESSION_STATE_KEYS = ['studyStartTime', 'studyRunningAnchor', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyFocusAnchor', 'studyBreakAccum', 'studyContinuedMemo'];
             function clearStoredSessionState() {
                 STORED_SESSION_STATE_KEYS.forEach(key => {
                     try { localStorage.removeItem(key); } catch (e) { }
@@ -26750,6 +26792,9 @@
                 isPaused = false;
                 pauseHistory = [];
                 currentPauseStartIso = null;
+                continuedSessionMemo = '';
+                localStorage.removeItem('studyContinuedMemo');
+                setCookie('studyContinuedMemo', '', -1);
 
                 // フォーカスモード初期化
                 focusState = 'focus';
@@ -26867,6 +26912,8 @@
                                 end: pause.end
                             }))
                         });
+                        // 「このセッションを続ける」で続けた記録のメモは、そのまま引きつぐ
+                        if (continuedSessionMemo) history[0].memo = continuedSessionMemo;
                         saveData('studyHistory', JSON.stringify(history));
                         if (groupName) {
                             getItemGroups({ group: groupName }).forEach(g => rememberCustomGroup(g));
@@ -26878,6 +26925,7 @@
                         lastEndedRecord = { start: history[0].start, end: history[0].end };
                         renderEndedSessionInfo(history[0]);
                         showTsumikiDrop(true);
+                        askSessionMemo(history[0]);
                     }
                 }
                 // セッション終了時は一時保存データを削除
@@ -26897,6 +26945,9 @@
                 setCookie('studyPauseStart', '', -1);
                 setCookie('studyFocusAnchor', '', -1);
                 setCookie('studyBreakAccum', '', -1);
+                continuedSessionMemo = '';
+                localStorage.removeItem('studyContinuedMemo');
+                setCookie('studyContinuedMemo', '', -1);
                 document.getElementById('startBtn').classList.remove('hidden');
                 document.getElementById('pauseBtn').classList.add('hidden');
                 document.getElementById('endBtn').classList.add('hidden');
@@ -28040,6 +28091,7 @@
                     document.getElementById('textPromptCurrent').textContent = opts.original
                         ? getText('textPromptCurrent').replace('{name}', opts.original) : '';
                     document.getElementById('textPromptOk').textContent = opts.okLabel || getText('saveButton');
+                    document.getElementById('textPromptCancel').textContent = opts.cancelLabel || getText('cancelButton');
                     input.placeholder = opts.placeholder || '';
                     input.type = opts.inputType || 'text';
                     input.inputMode = opts.inputMode || '';
@@ -31713,6 +31765,7 @@
                     + `<div class="history-item-duration">${getText('studyTime')}: ${formatTime(item.duration)}</div>`
                     + buildHistoryTimelineClassicHtml(item, start, end)
                     + groupBadge
+                    + buildHistoryMemoHtml(item)
                     + `</div>`;
             }
 
@@ -31798,7 +31851,8 @@
                     const groupHit = groups.length > 0
                         ? groups.some(g => g.toLowerCase().includes(q))
                         : getUncategorizedLabel().toLowerCase().includes(q);
-                    return groupHit || dateStr.includes(q) || startTimeStr.includes(q) || endTimeStr.includes(q);
+                    const memoHit = typeof item.memo === 'string' && item.memo.toLowerCase().includes(q);
+                    return groupHit || memoHit || dateStr.includes(q) || startTimeStr.includes(q) || endTimeStr.includes(q);
                 }
                 if (criteria.months) {
                     const sm = start.getMonth() + 1, em = end.getMonth() + 1;
@@ -31978,6 +32032,7 @@
                         + `<div class="hrec-dur history-item-duration"><span class="hrec-dur-label">${getText('studyTime')}</span>${buildRecordDurationHtml(item.duration)}</div>`
                         + buildHistoryTimelineHtml(item, start, end)
                         + tags
+                        + buildHistoryMemoHtml(item)
                         + pause.detail
                         + `</div>`;
                 });
@@ -32743,6 +32798,7 @@
                         pauses: sorted.map(p => ({ start: new Date(p.at).toISOString(), end: new Date(p.at + p.len).toISOString() }))
                     };
                 }
+                if (orig && orig.memo) record.memo = orig.memo;
                 if (end.getTime() > Date.now() + 60000) return { error: getText('manualErrFuture'), start, end, record };
                 return { record, start, end, pauseMs };
             }
@@ -32919,12 +32975,192 @@
                 const s = new Date(record.start), e = new Date(record.end);
                 if (!isSessionInfoVisible()) {
                     // セッション情報を隠しているときは、「終わりの時刻を直す」だけ出す
-                    info.innerHTML = timeFixButtonHtml('end');
+                    info.innerHTML = timeFixButtonHtml('end') + continueButtonHtml();
                     applySessionInfoVisibility();
                     return;
                 }
-                info.innerHTML = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(s, e)}<br>${escapeHtml(getText('endTime'))}: ${formatSessionEdgeTime(e, s)}<br>${escapeHtml(getText('studyTime'))}: ${formatTime(record.duration)}${record.group ? '<br>' + escapeHtml(getText('group')) + ': ' + escapeHtml(record.group) : ''}<br>${timeFixButtonHtml('end')}`;
+                info.innerHTML = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(s, e)}<br>${escapeHtml(getText('endTime'))}: ${formatSessionEdgeTime(e, s)}<br>${escapeHtml(getText('studyTime'))}: ${formatTime(record.duration)}${record.group ? '<br>' + escapeHtml(getText('group')) + ': ' + escapeHtml(record.group) : ''}<br>${timeFixButtonHtml('end')}${continueButtonHtml()}`;
             }
+
+            // ── 終えた記録を、そのセッションのまま続ける ──
+            // 終わった時刻からいままでは一時停止としてあつかい、記録は1つのまま伸びていく
+            let continuedSessionMemo = ''; // 続けた記録にあったメモ(終えたときに引きつぐ)
+
+            function continueButtonHtml() {
+                return `<button type="button" class="session-fix-btn" onclick="event.stopPropagation(); continueLastSession()">${escapeHtml(getText('sessionContinueLink'))}</button>`;
+            }
+
+            function continueLastSession() {
+                if (startTime) return;
+                const history = safeJsonParse(getData('studyHistory') || '[]', []);
+                const i = Array.isArray(history) ? findLastEndedRecord(history) : -1;
+                if (i < 0) return;
+                const rec = history[i];
+                const startMs = Date.parse(rec.start), endMs = Date.parse(rec.end);
+                if (Number.isNaN(startMs) || Number.isNaN(endMs)) return;
+                const now = Date.now();
+
+                history.splice(i, 1);
+                saveData('studyHistory', JSON.stringify(history));
+
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                startTime = now;
+                pausedTime = Math.max(0, Number(rec.duration) || 0); // ここまでに計った時間から数えはじめる
+                isPaused = false;
+                pauseHistory = Array.isArray(rec.pauses) ? rec.pauses.filter(p => p && p.start && p.end) : [];
+                if (now > endMs) pauseHistory.push({ start: new Date(endMs).toISOString(), end: new Date(now).toISOString() });
+                currentPauseStartIso = null;
+                continuedSessionMemo = typeof rec.memo === 'string' ? rec.memo : '';
+                // フォーカスモードのサイクルは、続けたところから数え直す
+                focusState = 'focus';
+                focusAnchorMs = pausedTime;
+                focusBreakAccumMs = 0;
+
+                saveData('studyStartTime', new Date(startMs).toISOString());
+                saveData('studyRunningAnchor', String(startTime));
+                saveData('studyPaused', 'false');
+                saveData('studyPausedAccum', String(pausedTime));
+                saveData('studyFocusAnchor', String(focusAnchorMs));
+                saveData('studyBreakAccum', '0');
+                if (continuedSessionMemo) saveData('studyContinuedMemo', continuedSessionMemo);
+                persistStudyPauseHistory();
+
+                // グループも、その記録のものに戻す
+                const groups = getItemGroups(rec);
+                if (isGroupInputModeSelect()) {
+                    selectedTimerGroups = new Set(groups);
+                    updateTimerGroupSelectUI();
+                } else {
+                    const groupInput = document.getElementById('groupInput');
+                    if (groupInput) groupInput.value = rec.group || '';
+                }
+
+                document.getElementById('startBtn').classList.add('hidden');
+                document.getElementById('pauseBtn').classList.remove('hidden');
+                document.getElementById('endBtn').classList.remove('hidden');
+                document.getElementById('pauseBtn').textContent = getText('pauseButton');
+                document.body.classList.add('session-running');
+                closeSessionInfoEditor();
+                document.getElementById('sessionInfo').classList.remove('custom-text');
+                lastEndedRecord = null;
+                renderRunningSessionInfo();
+                hideTsumikiDrop();
+                setSessionInfoState('running');
+                timerInterval = setInterval(updateTimer, 100);
+                updateSettingsButtonState();
+
+                // 自動停止が予約済みなら、続けたところから数え直す
+                if (timerAutoStopMode) {
+                    timerAutoStopBaseMs = pausedTime;
+                    timerAutoStopCyclePhase = 0;
+                    saveTimerAutoStopState();
+                    updateTimerAutoStopDisplays();
+                }
+
+                loadHistory();
+                loadStats();
+                updateTimer();
+            }
+
+            // ── 終えるときの一言メモ(設定でオンにしたときだけ。はじめはオフ) ──
+            function isSessionMemoEnabled() {
+                return getData('session_memo_enabled') === 'true';
+            }
+
+            function toggleSessionMemoSetting() {
+                saveData('session_memo_enabled', isSessionMemoEnabled() ? 'false' : 'true');
+                syncSessionGreetingToggles();
+            }
+
+            async function askSessionMemo(record) {
+                if (!isSessionMemoEnabled() || !record) return;
+                const key = { start: record.start, end: record.end };
+                const memo = await openTextPrompt({
+                    title: getText('sessionMemoTitle'),
+                    placeholder: getText('sessionMemoPlaceholder'),
+                    value: record.memo || '',
+                    cancelLabel: getText('sessionMemoSkip'),
+                    maxLength: 200
+                });
+                if (!memo) return;
+                const history = safeJsonParse(getData('studyHistory') || '[]', []);
+                if (!Array.isArray(history)) return;
+                // 終わりの時刻を直していても見つけられるよう、始まりの時刻で探す
+                const i = history.findIndex(it => it && it.start === key.start);
+                if (i < 0) return;
+                history[i].memo = memo;
+                saveData('studyHistory', JSON.stringify(history));
+                if (lastEndedRecord && lastEndedRecord.start === key.start) lastEndedRecord.end = history[i].end;
+                loadHistory();
+            }
+
+            function buildHistoryMemoHtml(item) {
+                if (!item || typeof item.memo !== 'string' || !item.memo.trim()) return '';
+                return `<div class="hrec-memo">${escapeHtml(item.memo)}</div>`;
+            }
+
+            // ── 止まっているあいだの、時間帯に合わせた一言(はじめはオン) ──
+            const SESSION_GREETINGS = {
+                ja: {
+                    morning: ['おはようございます。今日も一つずつ積んでいきましょう', '朝の頭はよく働きます。まずは5分だけ', '新しい一日です。ゆっくり始めましょう', 'おはようございます。今日は何から始めますか?', '朝の一歩が、一日をつくります'],
+                    day: ['こんにちは。今日も少しずつ積み上げましょう', 'ひと休みしたら、また始めましょう', '一つ終わらせると、気持ちが軽くなります', 'こんにちは。いいペースでいきましょう', '集中できる時間をつくりましょう'],
+                    evening: ['こんばんは。今日のしめくくりに、もうひとがんばり', 'こんばんは。今日はどんな一日でしたか?', '夜の静かな時間に、集中していきましょう', '少しずつでも、積んだぶんは残ります', 'こんばんは。無理せずいきましょう'],
+                    night: ['遅くまでおつかれさまです', '夜ふかしは、ほどほどに', '静かな夜です。少しだけ進めましょう', '区切りのいいところで休みましょう', '今日もおつかれさまでした']
+                },
+                en: {
+                    morning: ['Good morning. One block at a time today', 'Your mind is fresh in the morning. Start with just 5 minutes', 'A new day. Start slowly', 'Good morning. What will you start with today?', 'A small step this morning shapes the whole day'],
+                    day: ['Hello. Let\'s build a little more today', 'Take a short break, then start again', 'Finishing one thing makes the next one lighter', 'Hello. Keep a steady pace', 'Make some time to focus'],
+                    evening: ['Good evening. One more push to wrap up the day', 'Good evening. How was your day?', 'Use the quiet evening to focus', 'Even small steps add up', 'Good evening. Don\'t push too hard'],
+                    night: ['Thanks for working so late', 'Don\'t stay up too late', 'A quiet night. Let\'s move forward a little', 'Rest when you reach a good stopping point', 'Great work today']
+                }
+            };
+            let sessionGreetingCache = null; // { band, lang, text }: 同じ時間帯のあいだは同じ一言を出す
+
+            function isSessionGreetingEnabled() {
+                return getData('session_greeting_enabled') !== 'false';
+            }
+
+            function toggleSessionGreetingSetting() {
+                saveData('session_greeting_enabled', isSessionGreetingEnabled() ? 'false' : 'true');
+                syncSessionGreetingToggles();
+                if (!startTime && !lastEndedRecord) renderSessionIdleInfo();
+            }
+
+            function syncSessionGreetingToggles() {
+                const g = document.getElementById('toggleSessionGreeting');
+                if (g) g.classList.toggle('active', isSessionGreetingEnabled());
+                const m = document.getElementById('toggleSessionMemo');
+                if (m) m.classList.toggle('active', isSessionMemoEnabled());
+            }
+
+            function getSessionGreetingBand(date = new Date()) {
+                const h = date.getHours();
+                if (h >= 5 && h < 10) return 'morning';
+                if (h >= 10 && h < 17) return 'day';
+                if (h >= 17 && h < 22) return 'evening';
+                return 'night';
+            }
+
+            function pickSessionGreeting() {
+                const band = getSessionGreetingBand();
+                const lang = currentLanguage === 'en' ? 'en' : 'ja';
+                if (sessionGreetingCache && sessionGreetingCache.band === band && sessionGreetingCache.lang === lang) return sessionGreetingCache.text;
+                const list = SESSION_GREETINGS[lang][band];
+                const text = list[Math.floor(Math.random() * list.length)];
+                sessionGreetingCache = { band, lang, text };
+                return text;
+            }
+
+            // 止まったまま時間帯が変わったら、一言も変える(終えた直後の情報が出ているあいだは変えない)
+            setInterval(function () {
+                if (startTime || lastEndedRecord || !isSessionGreetingEnabled() || isTimerClassic()) return;
+                if (getData('session_info_custom_text')) return;
+                if (sessionGreetingCache && sessionGreetingCache.band === getSessionGreetingBand()) return;
+                renderSessionIdleInfo();
+            }, 60000);
 
             function findLastEndedRecord(history) {
                 if (!lastEndedRecord) return -1;
@@ -34759,7 +34995,7 @@
             const UNDO_SKIP_KEYS = new Set([
                 'music_resume_pending', 'music_resume_index', 'music_resume_time', 'music_resume_saved_at', 'music_resume_is_yt',
                 'studyStartTime', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyRunningAnchor',
-                'studyFocusAnchor', 'studyBreakAccum', 'auto_stop_timer_state', 'auto_stop_music_state',
+                'studyFocusAnchor', 'studyBreakAccum', 'studyContinuedMemo', 'auto_stop_timer_state', 'auto_stop_music_state',
                 'todo_notified', 'settings_tab', 'qr_transfer_pending', 'notify_push', 'push_sync_state',
                 'bg_has_image', 'bg_thumb', 'bg_colors', 'bg_theme_color', 'bg_pos_x', 'bg_pos_y'
             ]);
@@ -35263,7 +35499,7 @@
                 // 計測中の途中経過と自動停止の予約は、その端末の今のセッションだけのもの
                 'studyRunningAnchor',
                 'studyFocusAnchor',
-                'studyBreakAccum',
+                'studyBreakAccum', 'studyContinuedMemo',
                 'auto_stop_timer_state',
                 'auto_stop_music_state',
                 'music_resume_pending',
@@ -35310,7 +35546,7 @@
                 // 古いバックアップに入っていても、計測中の途中経過や自動停止の予約は持ち込まない
                 'studyRunningAnchor',
                 'studyFocusAnchor',
-                'studyBreakAccum',
+                'studyBreakAccum', 'studyContinuedMemo',
                 'auto_stop_timer_state',
                 'auto_stop_music_state',
                 'music_resume_saved_at',
@@ -38463,6 +38699,7 @@
                 renderSessionIdleInfo();
                 applySessionInfoVisibility();
                 syncSessionInfoToggle();
+                syncSessionGreetingToggles();
                 syncListClassicToggle();
                 applyGroupInputVisibility();
                 syncGroupInputToggle();
@@ -38527,6 +38764,7 @@
                     // 変数復元
                     // startTime は「最後に計測を開始/再開した時刻」。一時停止→再開があった場合は
                     // セッション開始時刻(studyStartTime)と異なるため、保存済みの実行アンカーを優先する
+                    continuedSessionMemo = getData('studyContinuedMemo') || '';
                     const runningAnchor = parseInt(getData('studyRunningAnchor') || '0', 10) || 0;
                     startTime = (runningAnchor >= startTime_ms && runningAnchor <= now) ? runningAnchor : startTime_ms;
                     pausedTime = pausedAccum;
