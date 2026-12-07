@@ -17988,13 +17988,16 @@
             --panel-dark: var(--bg-dark);
             --panel-dark-2: var(--bg-dark);
             --line-color: var(--primary-color);
+            /* 文字の色: 明るいテーマ色のままだと白っぽく見えて読みにくいので、少し濃くする */
+            --line-text: color-mix(in srgb, var(--primary-color) 60%, #323232);
         }
 
         body.shape-line.dark {
             --line-color: var(--primary-color-dark);
+            --line-text: color-mix(in srgb, var(--primary-color) 75%, #ffffff);
         }
 
-        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea) {
+        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])):not(.settings-search input), textarea, .settings-search, .storage-persist-btn) {
             border-color: transparent;
             border-radius: 0;
             background-image: linear-gradient(var(--line-color), var(--line-color));
@@ -18003,8 +18006,8 @@
             background-repeat: no-repeat;
         }
 
-        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea) {
-            background-color: transparent;
+        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea, .settings-search, .storage-persist-btn, .chart-range) {
+            background-color: transparent !important;
         }
 
         body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea),
@@ -18013,13 +18016,67 @@
         }
 
         /* 選んでいるタブ・切り替えは、塗りの代わりにテーマ色の文字と下線 */
-        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip).active {
+        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip, .chart-range-btn).active,
+        body.shape-line button:is(.active, .selected, [aria-pressed="true"], [aria-selected="true"]):not(.focus-segment-btn) {
             background-color: transparent !important;
-            color: var(--line-color) !important;
+            color: var(--line-text) !important;
             background-image: linear-gradient(var(--line-color), var(--line-color));
             background-position: left bottom;
             background-size: 100% 2px;
             background-repeat: no-repeat;
+        }
+
+        body.shape-line .menu button.active .menu-icon svg {
+            color: var(--line-text) !important;
+        }
+
+        /* 丸い角は残さない(スイッチはボタンではないのでそのまま) */
+        body.shape-line :is(button, [role="button"], .chart-range) {
+            border-radius: 0 !important;
+            border-color: transparent !important;
+        }
+
+        /* ホバー・フォーカスで出る塗りや囲いも出さない。フォーカスは下線で分かるようにする */
+        body.shape-line :is(button, [role="button"]):hover {
+            background-color: transparent !important;
+        }
+
+        body.shape-line :focus-visible {
+            outline: none !important;
+        }
+
+        body.shape-line :is(button, [role="button"]):focus-visible {
+            text-decoration: underline 2px var(--line-color);
+            text-underline-offset: 5px;
+        }
+
+        body.shape-line :is(input, textarea, select):focus,
+        body.shape-line .settings-search:focus-within {
+            border-color: transparent !important;
+        }
+
+        /* 設定の1行ずつにも、うすいテーマ色の線を引く */
+        body.shape-line .toggle-item {
+            border-radius: 0;
+            background-image: linear-gradient(color-mix(in srgb, var(--line-color) 55%, transparent), color-mix(in srgb, var(--line-color) 55%, transparent));
+            background-position: left bottom;
+            background-size: 100% 1px;
+            background-repeat: no-repeat;
+        }
+
+        /* 使い方の案内や、上に出る小さな画面も角を丸めない。区切りは下の線で */
+        body.shape-line :is(.tutorial-box, .tutorial-welcome-content, .custom-confirm-dialog, .about-dialog, .calendar-day-dialog, .priority-color-dialog, .date-picker-dropdown, .safety-banner-content, #studyGraphContainer) {
+            border-radius: 0 !important;
+        }
+
+        body.shape-line .tutorial-box {
+            border-bottom: 2px solid var(--line-color);
+        }
+
+        body.shape-line .tutorial-highlight {
+            border-radius: 0 !important;
+            animation: none;
+            box-shadow: 0 3px 0 0 var(--line-color);
         }
 
         body.shape-line .focus-segment-highlight {
@@ -18032,11 +18089,11 @@
 
         body.shape-line .focus-mode-segment:not(.active) .focus-segment-btn[data-mode="normal"],
         body.shape-line .focus-mode-segment.active .focus-segment-btn[data-mode="focus"] {
-            color: var(--line-color);
+            color: var(--line-text);
         }
 
-        body.shape-line button.primary {
-            color: var(--line-color);
+        body.shape-line :is(button.primary, .storage-persist-btn) {
+            color: var(--line-text);
             font-weight: 600;
         }
 
