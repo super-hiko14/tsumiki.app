@@ -61,7 +61,8 @@ const PRECACHE = [
     'todo.webp',
     'toukei.webp',
     'tuuti.webp',
-    'tuuti.wav'
+    'tuuti.wav',
+    'Smartphone-UI_Sound02-08(Dry).mp3'
 ];
 
 self.addEventListener('install', (event) => {

@@ -6934,6 +6934,117 @@
             background: var(--primary-color-dark);
         }
 
+        /* マスの中の一言メモ: 予定とまぎれないよう、うすい色の丸い帯にする(スマホでは細いふちの帯だけ) */
+        .calendar-day-memo-mini {
+            display: block;
+            min-width: 0;
+            margin-top: 2px;
+            padding: 0 5px;
+            border-radius: 999px;
+            font-size: 0.62rem;
+            line-height: 1.45;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+            pointer-events: none;
+            background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+            color: var(--primary-color);
+        }
+
+        .dark .calendar-day-memo-mini {
+            background: color-mix(in srgb, var(--primary-color-dark) 22%, transparent);
+            color: var(--primary-color-dark);
+        }
+
+        .calendar-legend-memo {
+            width: 14px;
+            height: 6px;
+            border-radius: 3px;
+            box-sizing: border-box;
+            border: 1.5px solid var(--primary-color);
+            background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+        }
+
+        .dark .calendar-legend-memo {
+            border-color: var(--primary-color-dark);
+            background: color-mix(in srgb, var(--primary-color-dark) 22%, transparent);
+        }
+
+        @media (max-width: 480px) {
+            .calendar-day-memo-mini {
+                width: 70%;
+                height: 4px;
+                margin: 1px auto 0;
+                padding: 0;
+                font-size: 0;
+                border-radius: 2px;
+                box-sizing: border-box;
+                background: transparent;
+                border: 1px solid var(--primary-color);
+            }
+
+            .dark .calendar-day-memo-mini {
+                background: transparent;
+                border-color: var(--primary-color-dark);
+            }
+        }
+
+        /* 日付の詳しい画面の一言メモ */
+        .calendar-day-memo {
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .calendar-day-memo-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            transform: translateY(-50%);
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .calendar-day-memo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 15px 11px 38px;
+            border: 2px solid transparent;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .light .calendar-day-memo input {
+            background-color: var(--panel-light);
+            color: #323232;
+        }
+
+        .dark .calendar-day-memo input {
+            background-color: var(--panel-dark);
+            color: #e8e8e8;
+        }
+
+        .light .calendar-day-memo input::placeholder {
+            color: #8a8a8a;
+        }
+
+        .dark .calendar-day-memo input::placeholder {
+            color: #a8a8a8;
+        }
+
+        .calendar-day-memo input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .dark .calendar-day-memo input:focus {
+            border-color: var(--primary-color-dark);
+        }
+
         /* 日付の詳しい画面: 「予定」「ToDo」の見出しと予定の行 */
         .calendar-day-section-title {
             margin: 14px 0 8px;
@@ -18574,6 +18685,14 @@
                     data-i18n="closeButton">閉じる</button>
             </div>
             <div class="calendar-day-study-time" id="calendarDayStudyTime"></div>
+            <!-- その日の一言メモ(打つとそのまま残る。カレンダーのマスにも小さく出る) -->
+            <h4 class="calendar-day-section-title" data-i18n="calendarMemoTitle">メモ</h4>
+            <div class="calendar-day-memo">
+                <svg class="calendar-day-memo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <input type="text" id="calendarDayMemo" maxlength="100" autocomplete="off" enterkeyhint="done"
+                    placeholder="この日のひとことメモ" data-i18n="calendarMemoPlaceholder" aria-label="メモ"
+                    data-i18n-aria="calendarMemoTitle">
+            </div>
             <h4 class="calendar-day-section-title" data-i18n="calendarTodosTitle">ToDo</h4>
             <div class="calendar-day-todos" id="calendarDayTodos">
                 <!-- ToDoリストがここに表示される -->
@@ -20310,6 +20429,15 @@
                                     onchange="onNotifyCheckChange(this)" aria-label="通知音"
                                     data-i18n-aria="notifyChannelSound"></label>
                         </div>
+                        <div class="notify-matrix-row">
+                            <span data-i18n="notifyEventGoal">1日の目標に届いたとき</span>
+                            <label><input type="checkbox" data-notify-key="notify_goal_browser"
+                                    onchange="onNotifyCheckChange(this)" aria-label="ブラウザ通知"
+                                    data-i18n-aria="notifyChannelBrowser"></label>
+                            <label><input type="checkbox" data-notify-key="notify_goal_sound"
+                                    onchange="onNotifyCheckChange(this)" aria-label="通知音"
+                                    data-i18n-aria="notifyChannelSound"></label>
+                        </div>
                     </div>
                     <div class="toggle-item">
                         <span data-i18n="notifyTodoLead">ToDoを通知するタイミング</span>
@@ -20633,7 +20761,8 @@
             let ytPlayerIsPlaying = false;
             let ytPlayerPendingSeekTime = 0;
             const NO_COOKIE_FALLBACK_KEYS = new Set([
-                'music_playlists_v2'
+                'music_playlists_v2',
+                'calendar_memos'
             ]);
             const TODO_PRIORITY_COLOR_DEFAULTS = {
                 high: '#E74C3C',
@@ -21505,6 +21634,9 @@
                     calendarLegendMissed: '期限切れの未完了あり',
                     calendarLegendStudy: '濃いほど長く勉強した日',
                     calendarLegendEvent: '予定',
+                    calendarLegendMemo: 'メモ',
+                    calendarMemoTitle: 'メモ',
+                    calendarMemoPlaceholder: 'この日のひとことメモ',
                     calendarTodosTitle: 'ToDo',
                     calendarAgendaToday: '今日の予定',
                     calendarAgendaUpcoming: 'これからの予定',
@@ -21542,6 +21674,8 @@
                     notifyEventTodo: 'ToDoの時刻',
                     notifyEventAutoStop: 'タイマーの自動停止',
                     notifyEventFocus: '集中/休憩の切り替え',
+                    notifyEventGoal: '1日の目標に届いたとき',
+                    goalReachedNotify: '今日の目標 {g} に届きました',
                     notifyTodoLead: 'ToDoを通知するタイミング',
                     notifyLeadOnTime: '時刻ちょうど',
                     notifyLead5: '5分前',
@@ -22591,6 +22725,9 @@
                     calendarLegendMissed: 'Overdue',
                     calendarLegendStudy: 'Darker = more study time',
                     calendarLegendEvent: 'Event',
+                    calendarLegendMemo: 'Memo',
+                    calendarMemoTitle: 'Memo',
+                    calendarMemoPlaceholder: 'A short note for this day',
                     calendarTodosTitle: 'ToDo',
                     calendarAgendaToday: 'Today',
                     calendarAgendaUpcoming: 'Upcoming',
@@ -22628,6 +22765,8 @@
                     notifyEventTodo: 'ToDo time',
                     notifyEventAutoStop: 'Timer auto-stop',
                     notifyEventFocus: 'Focus/break switch',
+                    notifyEventGoal: 'Daily goal reached',
+                    goalReachedNotify: "You reached today's goal ({g})",
                     notifyTodoLead: 'Notify ToDos',
                     notifyLeadOnTime: 'On time',
                     notifyLead5: '5 min before',
@@ -25345,6 +25484,8 @@
             const GOAL_STEP_MIN = 15;
             const GOAL_RANGE = { min: 15, max: 720 };
             let goalLiveMs = 0;          // 計測中のセッションの学習時間
+            let goalReachWatch = { day: '', reached: null }; // 目標に届いたときの音を1日1回にする
+            let goalLastLiveAt = 0;
             let goalLastUpdateAt = 0;
             let goalTodayCache = { day: 0, raw: null, ms: 0 };
 
@@ -25373,6 +25514,7 @@
             }
 
             function onGoalChanged() {
+                goalReachWatch.reached = null; // 目標を変えたときは、そのときの状態から見なおす
                 applyGoalSettingUI();
                 updateGoalLine(true);
                 renderBgSettingsUI();
@@ -25436,6 +25578,7 @@
                     return;
                 }
                 const reached = done >= goalMs;
+                checkGoalReached(reached, goalMs);
                 el.hidden = false;
                 el.classList.remove('no-goal');
                 el.classList.toggle('reached', reached);
@@ -25448,6 +25591,22 @@
                 }
             }
             setInterval(() => updateGoalLine(), 30000); // 日付が変わったときなど
+
+            // 計測しているあいだに今日の目標に届いたら、音と通知で知らせる(1日1回)
+            // 開いたときにもう届いていた日や、目標を変えた直後は鳴らさない
+            function checkGoalReached(reached, goalMs) {
+                const day = toLocalDateKey(new Date());
+                if (goalReachWatch.day !== day) goalReachWatch = { day, reached: null };
+                if (goalLiveMs > 0) goalLastLiveAt = Date.now();
+                const was = goalReachWatch.reached;
+                goalReachWatch.reached = reached;
+                // 届いたすぐあとに止めたときも鳴らせるように、止めてから少しのあいだは計測中とみなす
+                const studying = goalLiveMs > 0 || Date.now() - goalLastLiveAt < 15000;
+                if (!reached || was !== false || !studying) return;
+                emitAppNotification('goal', getText('studyTimeManagement'),
+                    getText('goalReachedNotify').replace('{g}', formatChartHours(goalMs / 3600000)),
+                    'tsumiki-goal', playGoalSound);
+            }
 
             // ── 1日の目標の進み具合を、タイマーの台のふちに描く(上のまん中から時計回り) ──
             // ratio が null のときは消す。前の表示(timer-classic)では、これまでどおり小さな線だけ
@@ -26804,6 +26963,16 @@
             function getCurrentWallElapsed() {
                 if (!startTime) return 0;
                 return Math.max(0, isPaused ? pausedTime : (Date.now() - startTime + pausedTime));
+            }
+
+            // 1日の目標に届いたときの音(ピロン♪)
+            async function playGoalSound() {
+                try {
+                    const audio = new Audio('Smartphone-UI_Sound02-08(Dry).mp3');
+                    await audio.play();
+                } catch (e) {
+                    console.log('Goal sound not found or blocked', e);
+                }
             }
 
             let lastFocusSoundAt = 0;
@@ -29432,6 +29601,7 @@
                 ).join('')
                     // マスの濃さ = その日に勉強した時間
                     + `<span class="calendar-legend-item"><span class="calendar-legend-event" aria-hidden="true"></span>${getText('calendarLegendEvent')}</span>`
+                    + `<span class="calendar-legend-item"><span class="calendar-legend-memo" aria-hidden="true"></span>${getText('calendarLegendMemo')}</span>`
                     + `<span class="calendar-legend-item"><span class="calendar-legend-study" aria-hidden="true"></span>${getText('calendarLegendStudy')}</span>`;
             }
 
@@ -31334,8 +31504,10 @@
                 const studyHours = studyMs / (1000 * 60 * 60);
                 const intensity = studyMs > 0 ? Math.min(20 + studyHours * 15, 85) : 0;
                 const holiday = getHolidayName(date);
+                const memo = (data.memos && typeof data.memos[dateStr] === 'string') ? data.memos[dateStr] : '';
                 const titleParts = [];
                 if (holiday) titleParts.push(holiday);
+                if (memo) titleParts.push(`${getText('calendarMemoTitle')}: ${memo}`);
                 dayEvents.forEach(todo => { const t = getTodoTime(todo); titleParts.push((t ? formatRepeatTime(t) + ' ' : '') + todo.text); });
                 if (dayStatus) titleParts.push(`${getText(CALENDAR_STATUS_LABEL_KEYS[dayStatus])}${dayTodos.length > 1 ? ` (${dayTodos.length})` : ''}`);
                 if (studyMs > 0) titleParts.push(`${getText('studyTime')}: ${formatChartHours(studyMs / 3600000)}`);
@@ -31349,6 +31521,7 @@
                     html: `<div class="calendar-day-number">${date.getDate()}</div>`
                         + (holiday ? `<div class="calendar-day-holiday">${escapeHtml(holiday)}</div>` : '')
                         + (dayEvents.length ? `<div class="calendar-day-events-mini">${dayEvents.slice(0, 2).map(todo => `<span class="calendar-day-event${getCalendarPlanStateClass(todo, date)}">${escapeHtml(todo.text == null ? '' : todo.text)}</span>`).join('')}${dayEvents.length > 2 ? `<span class="calendar-day-event-more">+${dayEvents.length - 2}</span>` : ''}</div>` : '')
+                        + (memo ? `<div class="calendar-day-memo-mini">${escapeHtml(memo)}</div>` : '')
                         + `<div class="calendar-todo-indicators">${dayStatus ? getCalendarIndicatorHtml(dayStatus) + count : ''}</div>`
                 };
             }
@@ -31360,7 +31533,7 @@
 
                 const todos = readTodos();
                 // 日別の勉強時間合計(セルの濃淡表示に使用)
-                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date() };
+                todoCalendarData = { todos, studyMsByDate: getStudyMsByDate(), today: new Date(), memos: readCalendarMemos() };
 
                 if (!todoCalendarScroller || !todoCalendarScroller.isAttached()) {
                     monthYearDiv.textContent = formatCalendarMonthLabel(year, month);
@@ -31389,6 +31562,62 @@
             // 日付のある1回きりのToDo(繰り返しでないもの)が「予定」の役目をする: マスに名前が出て、カレンダーのページの「今日 / これから」にも出る。
             // v1.27.0 で入れた予定(calendar_events)は、同じ日･時刻のToDoへ移してから消す
             const CAL_EVENTS_KEY = 'calendar_events';
+
+            // ── カレンダーの一言メモ(v1.27.0G) ──
+            // 日付ごとに1つ。{ 'YYYY-MM-DD': 'テキスト' } で持つ。日付の画面で打つと、少し待ってから(閉じたときはすぐ)残す
+            const CAL_MEMOS_KEY = 'calendar_memos';
+            const CAL_MEMO_MAX = 100;
+            let calendarMemoSaveTimer = null;
+
+            function readCalendarMemos() {
+                try {
+                    const memos = JSON.parse(getData(CAL_MEMOS_KEY) || '{}');
+                    return memos && typeof memos === 'object' && !Array.isArray(memos) ? memos : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function getCalendarMemo(dateStr) {
+                const memo = readCalendarMemos()[dateStr];
+                return typeof memo === 'string' ? memo : '';
+            }
+
+            function setCalendarMemo(dateStr, text) {
+                const memos = readCalendarMemos();
+                const next = String(text == null ? '' : text).trim().slice(0, CAL_MEMO_MAX);
+                if ((typeof memos[dateStr] === 'string' ? memos[dateStr] : '') === next) return false;
+                if (next) memos[dateStr] = next; else delete memos[dateStr];
+                saveData(CAL_MEMOS_KEY, JSON.stringify(memos));
+                return true;
+            }
+
+            // 日付の画面のメモ欄を、その日のメモとして残す(変わっていればカレンダーも描きなおす)
+            function flushCalendarMemo() {
+                clearTimeout(calendarMemoSaveTimer);
+                calendarMemoSaveTimer = null;
+                const input = document.getElementById('calendarDayMemo');
+                if (!input || !input.dataset.date) return;
+                if (setCalendarMemo(input.dataset.date, input.value) && isTodoCalendarShown()) {
+                    renderCalendar(calendarYear, calendarMonth);
+                }
+            }
+
+            (function () {
+                const input = document.getElementById('calendarDayMemo');
+                if (!input) return;
+                input.addEventListener('input', () => {
+                    clearTimeout(calendarMemoSaveTimer);
+                    calendarMemoSaveTimer = setTimeout(flushCalendarMemo, 500);
+                });
+                input.addEventListener('change', flushCalendarMemo);
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.isComposing) {
+                        e.preventDefault();
+                        input.blur();
+                    }
+                });
+            })();
 
             function migrateCalendarEventsToTodos() {
                 const raw = getData(CAL_EVENTS_KEY);
@@ -31682,6 +31911,7 @@
             let currentCalendarDate = null;
 
             function openCalendarDayDialog(date) {
+                flushCalendarMemo(); // 前の日のメモを打ちかけのまま移ったときも残す
                 currentCalendarDate = date;
                 const dialog = document.getElementById('calendarDayDialog');
                 const titleDiv = document.getElementById('calendarDayDialogTitle');
@@ -31712,6 +31942,13 @@
                         studyTimeDiv.textContent = '';
                         studyTimeDiv.classList.remove('show');
                     }
+                }
+
+                // その日の一言メモ
+                const memoInput = document.getElementById('calendarDayMemo');
+                if (memoInput) {
+                    memoInput.dataset.date = toLocalDateKey(date);
+                    memoInput.value = getCalendarMemo(memoInput.dataset.date);
                 }
 
                 // その日のToDo(予定)を表示
@@ -31802,6 +32039,7 @@
             });
 
             function closeCalendarDayDialog() {
+                flushCalendarMemo();
                 const dialog = document.getElementById('calendarDayDialog');
                 if (dialog.classList.contains('show')) unlockBodyScroll();
                 dialog.classList.remove('show');
@@ -35803,6 +36041,8 @@
                 'notify_autostop_sound',
                 'notify_focus_browser',
                 'notify_focus_sound',
+                'notify_goal_browser',
+                'notify_goal_sound',
                 'notify_todo_lead',
                 'tutorial_completed',
                 'dev_mode_enabled',
@@ -35839,6 +36079,8 @@
                 'notify_autostop_sound',
                 'notify_focus_browser',
                 'notify_focus_sound',
+                'notify_goal_browser',
+                'notify_goal_sound',
                 'feature_title_time',
                 'feature_clock',
                 'feature_theme_toggle_btn',
@@ -45731,7 +45973,8 @@
                 notify_todo_browser: true,
                 notify_todo_sound: true,
                 notify_autostop_sound: true,
-                notify_focus_sound: true
+                notify_focus_sound: true,
+                notify_goal_sound: true
             };
             const NOTIFY_TODO_LEAD_OPTIONS = [0, 5, 10, 15, 30, 60];
             // ページを開くのが遅れても、この時間内なら通知する
@@ -45776,8 +46019,8 @@
                 }
             }
 
-            function emitAppNotification(event, title, body, tag) {
-                if (isNotifyEnabled(event, 'sound')) playFocusSound();
+            function emitAppNotification(event, title, body, tag, playSound) {
+                if (isNotifyEnabled(event, 'sound')) (playSound || playFocusSound)();
                 if (isNotifyEnabled(event, 'browser')) showBrowserNotification(title, body, tag);
             }
 
