@@ -17975,6 +17975,81 @@
             }
         }
 
+        /* ── 形「線」: ボタン・入力欄・カードなどの塗りと囲いを消し、テーマ色の線(下線)だけを残す ──
+           CSS だけで切り替える(JS で要素を見張らない)。面の色を背景と同じ色にするので、
+           上に重なるメニューやダイアログは、これまでどおり後ろが透けない */
+        body.shape-line,
+        body.shape-line[data-theme] {
+            --panel-light: var(--bg-light);
+            --panel-light-2: var(--bg-light);
+            --panel-light-hover: var(--bg-light);
+            --panel-light-focus: var(--bg-light);
+            --panel-light-border: transparent;
+            --panel-dark: var(--bg-dark);
+            --panel-dark-2: var(--bg-dark);
+            --line-color: var(--primary-color);
+        }
+
+        body.shape-line.dark {
+            --line-color: var(--primary-color-dark);
+        }
+
+        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea) {
+            border-color: transparent;
+            border-radius: 0;
+            background-image: linear-gradient(var(--line-color), var(--line-color));
+            background-position: left bottom;
+            background-size: 100% 2px;
+            background-repeat: no-repeat;
+        }
+
+        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea) {
+            background-color: transparent;
+        }
+
+        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea),
+        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip) {
+            border-radius: 0 !important;
+        }
+
+        /* 選んでいるタブ・切り替えは、塗りの代わりにテーマ色の文字と下線 */
+        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip).active {
+            background-color: transparent !important;
+            color: var(--line-color) !important;
+            background-image: linear-gradient(var(--line-color), var(--line-color));
+            background-position: left bottom;
+            background-size: 100% 2px;
+            background-repeat: no-repeat;
+        }
+
+        body.shape-line .focus-segment-highlight {
+            top: auto;
+            bottom: 0;
+            height: 2px;
+            border-radius: 0;
+            background-color: var(--line-color);
+        }
+
+        body.shape-line .focus-mode-segment:not(.active) .focus-segment-btn[data-mode="normal"],
+        body.shape-line .focus-mode-segment.active .focus-segment-btn[data-mode="focus"] {
+            color: var(--line-color);
+        }
+
+        body.shape-line button.primary {
+            color: var(--line-color);
+            font-weight: 600;
+        }
+
+        body.shape-line :is(button.primary, button.secondary):hover {
+            background-size: 100% 3px;
+        }
+
+        body.shape-line .custom-select:focus-within select,
+        body.shape-line :is(input, textarea):focus {
+            border-color: transparent;
+            background-size: 100% 3px;
+        }
+
         /* ═══ 大きい面の角丸 ═══
            ダイアログや大きなパネルは、24px だと面の大きさに対して角が小さく見えるので 32px に(音楽プレイヤーの台と同じ)。
            ボタン･行･小さなカードは 24px のまま */
@@ -18144,6 +18219,7 @@
             if (_icon === 'svg') { document.body.classList.add('icons-svg'); }
             else if (_icon === 'dot') { document.body.classList.add('icons-dot'); }
             if (localStorage.getItem('timer_layout_classic') === 'true') { document.body.classList.add('timer-classic'); }
+            if (localStorage.getItem('shape_style') === 'line') { document.body.classList.add('shape-line'); }
             if (_normalizedTheme === 'light' || _normalizedTheme === 'dark') {
                 localStorage.setItem('mode', _normalizedTheme);
             } else if (_validThemes.includes(_normalizedTheme)) {
@@ -19803,6 +19879,17 @@
                         <div class="select-arrow">▾</div>
                     </div>
                 </div>
+                <div style="margin-bottom: 15px;">
+                    <label for="shapeStyleSelect" style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                        data-i18n="shapeStyleSetting">形</label>
+                    <div class="custom-select" style="width: 100%;">
+                        <select id="shapeStyleSelect" onchange="setShapeStyle(this.value)">
+                            <option value="round" data-i18n="shapeStyleRound">まるい(これまでどおり)</option>
+                            <option value="line" data-i18n="shapeStyleLine">線(囲いをなくし、テーマ色の線だけ)</option>
+                        </select>
+                        <div class="select-arrow">▾</div>
+                    </div>
+                </div>
                 <div class="toggle-item">
                     <span data-i18n="titleTimeDisplay">タイトルの時間表示</span>
                     <div class="toggle-switch" id="toggleTitleTime" onclick="toggleTitleTime()">
@@ -21269,6 +21356,9 @@
                     groupColorChange: '色を変える',
                     iconStyleSetting: 'アイコン',
                     iconStyleDot: 'すべてドット絵',
+                    shapeStyleSetting: '形',
+                    shapeStyleRound: 'まるい(これまでどおり)',
+                    shapeStyleLine: '線(囲いをなくし、テーマ色の線だけ)',
                     iconStyleMixed: 'これまでどおり(ドット絵と線)',
                     iconStyleSvg: 'すべて線',
                     burstToday: '今日',
@@ -22412,6 +22502,9 @@
                     groupColorChange: 'Change color',
                     iconStyleSetting: 'Icons',
                     iconStyleDot: 'All pixel art',
+                    shapeStyleSetting: 'Shape',
+                    shapeStyleRound: 'Round (default)',
+                    shapeStyleLine: 'Line (no boxes, accent underline only)',
                     iconStyleMixed: 'Classic (pixel art + line)',
                     iconStyleSvg: 'All line',
                     burstToday: 'Today',
@@ -34243,6 +34336,28 @@
                 applyIconStyle();
             }
 
+            // 形: 'round' まるい(標準)/ 'line' 線(塗りと囲いをなくし、テーマ色の下線だけ)
+            // v1.27.0H で「ドット」をなくした。前に 'dot' にしていた人は、まるいにもどる
+            const SHAPE_STYLES = ['round', 'line'];
+
+            function getShapeStyle() {
+                const v = getData('shape_style');
+                return SHAPE_STYLES.includes(v) ? v : 'round';
+            }
+
+            function applyShapeStyle() {
+                const style = getShapeStyle();
+                document.body.classList.toggle('shape-line', style === 'line');
+                const select = document.getElementById('shapeStyleSelect');
+                if (select) select.value = style;
+            }
+
+            function setShapeStyle(style) {
+                if (!SHAPE_STYLES.includes(style)) return;
+                saveData('shape_style', style);
+                applyShapeStyle();
+            }
+
             function isGroupColorEnabled() {
                 return getData('tsumiki_group_colors') !== 'false';
             }
@@ -35537,6 +35652,7 @@
                 'group_colors',
                 'group_color_none',
                 'icon_style',
+                'shape_style',
                 'notify_master',
                 'notify_todo_browser',
                 'notify_todo_sound',
@@ -38979,6 +39095,7 @@
                 updateTodoLine();
                 applyTodoFeatureSettings();
                 applyIconStyle(); // デフォルトはこれまでどおり
+                applyShapeStyle(); // デフォルトはまるい
                 if (isGroupColorEnabled()) { // デフォルトON
                     const toggle = document.getElementById('toggleGroupColors');
                     if (toggle) toggle.classList.add('active');
