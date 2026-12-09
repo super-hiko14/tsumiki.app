@@ -9657,68 +9657,52 @@
             background-color: var(--rc-accent);
         }
 
-        /* 月ごと: 1か月が1本の積み木の柱 */
+        /* 月ごと: 12か月それぞれの小さな積み木の山(canvas)。下に月と時間 */
         .rc-months {
             display: grid;
-            grid-template-columns: repeat(12, minmax(0, 1fr));
-            gap: 6px;
-            width: min(100%, 460px);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px 8px;
+            width: min(100%, 380px);
             margin-top: 26px;
         }
 
         .rc-month {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            align-items: center;
             min-width: 0;
         }
 
-        .rc-month-stack {
-            display: flex;
-            flex-direction: column-reverse;
-            gap: 2px;
-            height: 158px;
+        .rc-month .rc-month-art {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 6px;
         }
 
-        .rc-month-stack i {
-            display: block;
-            height: 14px;
-            flex-shrink: 0;
-            border-radius: 4px;
-            background: linear-gradient(var(--rc-shine) 0 3px, transparent 3px), color-mix(in srgb, var(--rc-accent) 42%, transparent);
-            opacity: 0;
+        .rc-month b {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--rc-text);
         }
 
-        .rc-month.is-best .rc-month-stack i {
-            background: linear-gradient(var(--rc-shine) 0 3px, transparent 3px), var(--rc-accent);
-        }
-
-        .is-in .rc-month-stack i {
-            animation: recapDrop 0.3s cubic-bezier(.2, .8, .2, 1) forwards;
-            animation-delay: calc(var(--d, 0) * 1ms);
-        }
-
-        @keyframes recapDrop {
-            from {
-                opacity: 0;
-                transform: translateY(-16px);
-            }
-
-            to {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        .rc-month span {
-            font-size: 0.7rem;
-            text-align: center;
+        .rc-month small {
+            font-size: 0.72rem;
             color: var(--rc-muted);
         }
 
-        .rc-month.is-best span {
-            font-weight: 500;
+        .rc-month.is-best b {
+            color: var(--rc-accent);
+        }
+
+        .rc-month.is-best small {
             color: var(--rc-text);
+        }
+
+        @media (min-width: 900px) {
+            .rc-months {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                width: min(100%, 560px);
+            }
         }
 
         /* カード */
@@ -10236,7 +10220,6 @@
 
             .recap-overlay.show,
             .is-in .rc-rise,
-            .is-in .rc-month-stack i,
             .is-in .rc-clock line,
             .rc-hero.is-in .rc-hint svg,
             .recap-pill {
@@ -10244,7 +10227,6 @@
             }
 
             .rc-rise,
-            .rc-month-stack i,
             .rc-clock line {
                 opacity: 1;
                 transform: none;
@@ -22873,7 +22855,6 @@
                     recapGoalDays: 'いまの目標({g})に届いた日 <b>{n}</b>',
                     recapMonthsKicker: '月ごとに見ると',
                     recapBestMonth: 'いちばん積んだのは <b>{m}</b>({t})',
-                    recapMonthsUnit: '積み木1個 = {t}',
                     recapPeaksKicker: 'この1年のいちばん',
                     recapBestDay: 'いちばん積んだ日',
                     recapLongest: 'いちばん長く続けた1回',
@@ -24029,7 +24010,6 @@
                     recapGoalDays: 'Days you hit your current goal ({g}): <b>{n}</b>',
                     recapMonthsKicker: 'Month by month',
                     recapBestMonth: 'Your biggest month: <b>{m}</b> ({t})',
-                    recapMonthsUnit: 'Each block = {t}',
                     recapPeaksKicker: 'Your bests this year',
                     recapBestDay: 'Biggest day',
                     recapLongest: 'Longest session',
@@ -43575,7 +43555,10 @@
             // 12月1日〜1月15日のあいだだけ、その年(1月は前の年)の記録を、ストーリーのように1枚ずつ見せる。
             // 記録は読むだけで書きかえない。残すのは「見た・閉じた」(recap_<年>_seen)だけ。
             // 試すとき(tsumiki.app 以外): ?recap で期間外でも開ける、?recap=sample で見本の記録(保存しない)
-            const RECAP_HASHTAG = '#ツミキふりかえり';
+            // ハッシュタグ: #ツミキapp2026 のように年ごと
+            function recapHashtag(year) {
+                return '#ツミキapp' + (year || (recapState ? recapState.year : recapDefaultYear()));
+            }
             const RECAP_LAST_JAN_DAY = 15;
             // 表紙の年の数字(3×5 のドット)
             const RECAP_DIGITS = {
@@ -44093,7 +44076,7 @@
                         + (daysNote ? `<p ${R(560, 'rc-note')}>${daysNote}</p>` : '')
                 });
 
-                list.push({ key: 'months', html: recapMonthsHtml(r) });
+                list.push({ key: 'months', html: recapMonthsHtml(r), draw: (el, mode) => recapDrawMonths(el, r, mode) });
 
                 list.push({
                     key: 'peaks',
@@ -44201,22 +44184,106 @@
                 return html + '</div>';
             }
 
-            // 月ごと: 1か月が1本の積み木の柱。いちばん多い月が10個くらいになるように、1個の時間を決める
-            function recapMonthsHtml(r) {
+            // 月ごと: 12か月それぞれの、その月に積んだ分だけの小さな積み木の山(積み木ページと同じ積み方と色)
+            // 土台の広さはどの月も同じにして、山の大きさで多い・少ないが見えるように
+            function recapMonthPiles(r) {
+                const total = r.months.reduce((a, b) => a + b, 0);
+                const renderCount = Math.min(r.blocks, TSUMIKI_MAX_RENDER);
+                // その月までに積んだ積み木の数(時間の割合で年の積み木を分ける)
+                let acc = 0;
+                const edges = [0];
+                r.months.forEach(ms => { acc += ms; edges.push(total > 0 ? Math.round(r.blocks * acc / total) : 0); });
+                const real = r.months.map((_, m) => edges[m + 1] - edges[m]);
+                const most = Math.max(1, ...real);
+                const scale = Math.min(1, 220 / most); // 1か月が多すぎるときは、形を保ったまま数を減らして描く
+                const counts = real.map(n => n > 0 ? Math.max(1, Math.round(n * scale)) : 0);
+                return { counts, real, edges, renderCount, layout: computeTsumikiLayout(Math.max(1, ...counts)) };
+            }
+
+            function recapMonthHours(ms) {
                 const en = currentLanguage === 'en';
-                const maxHours = Math.max(...r.months) / 3600000;
-                const unit = [0.5, 1, 2, 3, 5, 10, 20, 30, 50, 100, 200, 500].find(s => maxHours / s <= 10) || Math.ceil(maxHours / 10);
-                const cols = r.months.map((ms, m) => {
-                    const n = ms > 0 ? Math.max(1, Math.round(ms / 3600000 / unit)) : 0;
-                    let cubes = '';
-                    for (let i = 0; i < n; i++) cubes += `<i style="--d:${120 + m * 45 + i * 40}"></i>`;
-                    return `<div class="rc-month${m === r.bestMonth ? ' is-best' : ''}"><div class="rc-month-stack">${cubes}</div>`
-                        + `<span>${en ? 'JFMAMJJASOND'[m] : m + 1}</span></div>`;
-                }).join('');
+                if (ms <= 0) return '0';
+                const hours = ms / 3600000;
+                if (hours >= 1) return `${Math.round(hours)}${en ? 'h' : '時間'}`;
+                return `${Math.max(1, Math.round(ms / 60000))}${en ? 'm' : '分'}`;
+            }
+
+            function recapMonthsHtml(r) {
+                const cells = r.months.map((ms, m) => `<div class="rc-month${m === r.bestMonth ? ' is-best' : ''}">`
+                    + `<canvas class="recap-art rc-month-art"></canvas>`
+                    + `<b>${recapMonthShort(m)}</b><small>${recapMonthHours(ms)}</small></div>`).join('');
                 return `<p ${recapRise(0, 'rc-kicker')}>${getText('recapMonthsKicker')}</p>`
-                    + `<div class="rc-months" aria-hidden="true">${cols}</div>`
-                    + `<p ${recapRise(700, 'rc-note')}>${recapT('recapBestMonth', { m: recapMonthName(r.bestMonth), t: formatChartHours(r.months[r.bestMonth] / 3600000) })}`
-                    + `<br><small>${recapT('recapMonthsUnit', { t: formatChartHours(unit) })}</small></p>`;
+                    + `<div class="rc-months" aria-hidden="true">${cells}</div>`
+                    + `<p ${recapRise(900, 'rc-note')}>${recapT('recapBestMonth', { m: recapMonthName(r.bestMonth), t: formatChartHours(r.months[r.bestMonth] / 3600000) })}</p>`;
+            }
+
+            // mode: 'hold'(大きさだけ)・'animate'(1月から順に積んでいく)・'static'
+            function recapDrawMonths(el, r, mode) {
+                const canvases = [...el.querySelectorAll('.rc-month-art')];
+                if (canvases.length !== 12) return;
+                if (el._recapRaf) { cancelAnimationFrame(el._recapRaf); el._recapRaf = 0; }
+                const mp = el._recapMonths || (el._recapMonths = recapMonthPiles(r));
+                const { W, blocks, maxH: levels } = mp.layout;
+                const u = 6, h = 6, pad = 4;
+                const iw = 2 * W * u + pad * 2;
+                const ih = (W - 1) * u + levels * h + h + u + pad * 2;
+                const cellW = canvases[0].parentElement.clientWidth || 72;
+                const k = tsumikiPixelScale(iw, ih, cellW, 160, 3);
+                canvases.forEach(c => {
+                    c.width = iw;
+                    c.height = ih;
+                    c.style.width = (iw * k) + 'px';
+                });
+                if (mode === 'hold') return;
+
+                const base = tsumikiThemeHsl();
+                const colors = recapState && recapState.pile && recapState.pile.colors;
+                const gl = document.body.classList.contains('dark') ? base.l * 0.45 : Math.min(94, base.l + 26);
+                const ground = `hsla(${base.h}, ${base.s * 0.5}%, ${gl}%, 0.35)`;
+                const ox = Math.round(iw / 2), oy = pad + levels * h + u / 2;
+                const c0 = (W - 1) / 2;
+                const corner = (dx, dz) => [ox + (dx - dz) * u, oy + (dx + dz + 2 * c0) * (u / 2)];
+                const plate = [corner(-W / 2, -W / 2), corner(W / 2, -W / 2), corner(W / 2, W / 2), corner(-W / 2, W / 2)];
+                const animate = mode === 'animate' && !prefersReducedMotion();
+                // 1つの月の山が積み上がるまでの時間と、次の月が始まるまでの間
+                const fill = 700, gapMs = 110, dropDur = 220, dropH = 3 * h;
+                const ctxs = canvases.map(c => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return x; });
+                // 年の山と同じ色(グループの色)を、その月の分から取り出す
+                const colorOf = (m, i) => {
+                    if (!colors || !mp.real[m]) return null;
+                    const g = mp.edges[m] + Math.floor(i * mp.real[m] / mp.counts[m]);
+                    return colors[Math.min(colors.length - 1, Math.floor(g * mp.renderCount / Math.max(1, mp.edges[12])))] || null;
+                };
+                const t0 = performance.now() + 120;
+                const frame = (now) => {
+                    let pending = false;
+                    ctxs.forEach((ctx, m) => {
+                        const n = mp.counts[m];
+                        const start = m * gapMs, stagger = n > 1 ? fill / n : 0;
+                        ctx.clearRect(0, 0, iw, ih);
+                        ctx.fillStyle = ground;
+                        ctx.beginPath();
+                        plate.forEach(([x, y], i) => { if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+                        ctx.closePath();
+                        ctx.fill();
+                        for (const b of blocks) {
+                            if (b.order >= n) continue;
+                            let off = 0;
+                            if (animate) {
+                                const q = Math.min(1, Math.max(0, (now - t0 - start - b.order * stagger) / dropDur));
+                                if (q <= 0) { pending = true; continue; }
+                                if (q < 1) pending = true;
+                                off = Math.round((1 - q) * (1 - q) * dropH);
+                            }
+                            const X = b.x - c0, Z = b.z - c0;
+                            const color = colorOf(m, b.order);
+                            recapPaintCube(ctx, ox + (X - Z) * u, oy + (X + Z + 2 * c0) * (u / 2) - b.y * h - off, color || base, b.tint, u, h, !!color);
+                        }
+                    });
+                    el._recapRaf = pending ? requestAnimationFrame(frame) : 0;
+                };
+                if (animate) el._recapRaf = requestAnimationFrame(frame);
+                else frame(performance.now());
             }
 
             // 時間帯: 0時を上にした時計に、1時間ごとの線(長さが勉強した量)。いちばん多い3時間は濃く
@@ -44276,7 +44343,7 @@
                         + `<button type="button" class="rc-btn" onclick="shareRecapToMisskey()">Misskey</button>`
                         + (canShareImageFile() ? `<button type="button" class="rc-btn" onclick="shareRecapNative()">${getText('tsumikiShareMore')}</button>` : '')
                         + `</div><div class="rc-share-foot">`
-                        + `<button type="button" class="rc-text-btn is-tag" onclick="copyRecapHashtag(this)">${RECAP_HASHTAG}</button>`
+                        + `<button type="button" class="rc-text-btn is-tag" onclick="copyRecapHashtag(this)">${recapHashtag(y)}</button>`
                         + `<button type="button" class="rc-text-btn" onclick="recapScrollToTop()">${getText('recapAgain')}</button>`
                         + `</div></div></div></footer>`;
                 }
@@ -44621,7 +44688,7 @@
                     text(label, x + 44, y + 46, 26, { align: 'left', color: pal.muted, maxW: tw - 88 });
                     text(String(value), x + 44, y + 94, 40, { align: 'left', weight: 500, color: pal.text, maxW: tw - 88 });
                 });
-                text(`tsumiki.app  ${RECAP_HASHTAG}`, W / 2, H - 46, 28, { color: pal.muted });
+                text(`tsumiki.app  ${recapHashtag(r.year)}`, W / 2, H - 46, 28, { color: pal.muted });
                 return canvas;
             }
 
@@ -44639,8 +44706,8 @@
 
             function recapPostText() {
                 const r = recapState && recapState.data;
-                if (!r) return RECAP_HASHTAG;
-                return `${recapT('recapPostText', { y: r.year, t: formatChartHours(r.totalMs / 3600000), n: r.blocks.toLocaleString() })} ${RECAP_HASHTAG}`;
+                if (!r) return recapHashtag();
+                return `${recapT('recapPostText', { y: r.year, t: formatChartHours(r.totalMs / 3600000), n: r.blocks.toLocaleString() })} ${recapHashtag(r.year)}`;
             }
 
             function saveRecapImage() {
@@ -44671,11 +44738,12 @@
             }
 
             function copyRecapHashtag(btn) {
-                copyTextToClipboard(RECAP_HASHTAG).then(ok => {
+                const tag = recapHashtag();
+                copyTextToClipboard(tag).then(ok => {
                     if (!ok || !btn) return;
                     btn.textContent = getText('tsumikiShareCopied');
                     clearTimeout(copyRecapHashtag._timer);
-                    copyRecapHashtag._timer = setTimeout(() => { btn.textContent = RECAP_HASHTAG; }, 1500);
+                    copyRecapHashtag._timer = setTimeout(() => { btn.textContent = tag; }, 1500);
                 });
             }
 

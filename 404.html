@@ -39,10 +39,24 @@
     font-family: 'Jost', 'Zen Kaku Gothic Antique', system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
   .blocks {
     display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    touch-action: none; /* 積み木をドラッグしている間に、画面が動かないように */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .hint {
+    font-size: 0.8rem;
+    opacity: 0.5;
+    text-align: center;
   }
   .home-btn {
     display: inline-flex;
@@ -71,7 +85,10 @@
 </head>
 <body>
 <h1 class="sr-only" id="title">ページが見つかりません(404)</h1>
-<canvas class="blocks" id="blocks" role="img" aria-label="404"></canvas>
+<div class="stage">
+  <canvas class="blocks" id="blocks" role="img" aria-label="404"></canvas>
+  <p class="hint" id="hint" aria-hidden="true">タップで積み木を足して、ドラッグで動かせます</p>
+</div>
 <a class="home-btn" id="homeBtn" href="/">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
   <span id="homeLabel">トップへ戻る</span>
@@ -106,36 +123,21 @@
     document.title = '404 - Tsumiki app';
     document.getElementById('title').textContent = 'Page not found (404)';
     document.getElementById('homeLabel').textContent = 'Back to top';
+    document.getElementById('hint').textContent = 'Tap to add a block, drag to move one';
   }
 
   // ── 積み木の「404」 ──
-  // 1マス = 積み木1個。アプリの積み木と同じ形(上面が明るく、左の面、右の面の順に暗い)
-  var GLYPHS = {
-    '4': ['#..#', '#..#', '#..#', '####', '...#', '...#', '...#'],
-    '0': ['.##.', '#..#', '#..#', '#..#', '#..#', '#..#', '.##.']
+  // 1年のふりかえりの表紙(2026 の数字)と同じ形: 3×5 の数字を、斜め上から見た積み木で、台の上に積む
+  // さわって遊べる: タップ(クリック)でその場所に1個積む・積み木をドラッグして別の場所へ動かす
+  var DIGITS = {
+    '4': ['X.X', 'X.X', 'XXX', '..X', '..X'],
+    '0': ['XXX', 'X.X', 'X.X', 'X.X', 'XXX']
   };
   var TEXT = '404';
-  var ROWS = 7, GW = 4, GAP = 1;
-  var u = 6, h = 6;                 // 上面の半分の幅 / 1段の高さ(アプリと同じ)
-  var cols = TEXT.length * GW + (TEXT.length - 1) * GAP;
-  var PAD_X = 4, HEAD = 26, PAD_B = 4;
-  var iw = (cols + 2) * 2 * u + PAD_X * 2;     // 左右に床を1枚ずつ足す
-  var ih = HEAD + (ROWS - 1) * h + u + h + PAD_B;
-  var ox = PAD_X + 3 * u;                       // いちばん左の列の中心
-  var groundY = HEAD + (ROWS - 1) * h + u / 2 + h; // 床の上面の中心の高さ
+  var U = 6, HH = 6, PAD = 2;   // 上面の半分の幅 / 1段の高さ(アプリと同じ) / 余白
+  var TOP = 7;                  // 積める高さ(0〜7段目)
+  var MAX_CUBES = 160;          // 増やしすぎて重くならないように
 
-  // 積む順番: 下の段から、左から右へ
-  var cubes = [];
-  for (var level = 0; level < ROWS; level++) {
-    var row = ROWS - 1 - level;
-    for (var d = 0; d < TEXT.length; d++) {
-      var g = GLYPHS[TEXT[d]];
-      for (var x = 0; x < GW; x++) {
-        if (g[row][x] !== '#') continue;
-        cubes.push({ col: d * (GW + GAP) + x, level: level });
-      }
-    }
-  }
   // 毎回同じ並びになる乱数で、1個ずつ少しだけ色をゆらす
   var seed = 404;
   function rand() {
@@ -144,7 +146,38 @@
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
-  cubes.forEach(function (c) { c.tint = rand(); });
+
+  var cubes = [];
+  TEXT.split('').forEach(function (ch, i) {
+    DIGITS[ch].forEach(function (row, ry) {
+      for (var col = 0; col < row.length; col++) {
+        if (row[col] === 'X') cubes.push({ x: i * 4 + col, y: 4 - ry, z: 0, tint: rand() });
+      }
+    });
+  });
+  // 落ちる順: 下の段から、左から
+  cubes.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+
+  function proj(x, z, y) { return { sx: (x - z) * U, sy: (x + z) * (U / 2) - y * HH }; }
+
+  // 台: 数字の左右と手前・奥に1マスずつ広い板。積み木を置けるのはこの上だけ
+  var P = { x0: -1, x1: TEXT.length * 4 - 1, z0: -1, z1: 1 };
+  var plate = [[P.x0 - 0.5, P.z0 - 0.5], [P.x1 + 0.5, P.z0 - 0.5], [P.x1 + 0.5, P.z1 + 0.5], [P.x0 - 0.5, P.z1 + 0.5]]
+    .map(function (q) { var p = proj(q[0], q[1], 0); return { sx: p.sx, sy: p.sy + HH }; });
+
+  // キャンバスの大きさ: 台のどのマスにいちばん上まで積んでも入るように
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  function grow(x, y) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  for (var gx = P.x0; gx <= P.x1; gx++) {
+    for (var gz = P.z0; gz <= P.z1; gz++) {
+      var gp = proj(gx, gz, TOP);
+      grow(gp.sx - U, gp.sy - U / 2);
+    }
+  }
+  plate.forEach(function (p) { grow(p.sx, p.sy); });
+  var iw = Math.ceil(maxX - minX) + PAD * 2;
+  var ih = Math.ceil(maxY - minY) + PAD * 2;
+  var ox = Math.round(PAD - minX), oy = Math.round(PAD - minY);
 
   function hexToHsl(hex) {
     var n = parseInt(hex.slice(1), 16);
@@ -169,8 +202,9 @@
   // 拡大は端末の画素の整数倍にして、ドットをくっきり見せる
   function fit() {
     var dpr = window.devicePixelRatio || 1;
-    var maxW = Math.min(window.innerWidth - 32, 600);
-    var k = Math.max(1, Math.floor(maxW * dpr / iw));
+    var maxW = Math.min(window.innerWidth - 32, 560);
+    var maxH = window.innerHeight * 0.5;
+    var k = Math.max(1, Math.floor(Math.min(maxW / iw, maxH / ih) * dpr));
     canvas.style.width = (iw * k / dpr) + 'px';
     canvas.style.height = (ih * k / dpr) + 'px';
   }
@@ -186,68 +220,161 @@
     ctx.fill();
   }
 
-  function drawGround() {
+  function drawPlate() {
     var gl = dark ? base.l * 0.45 : Math.min(94, base.l + 26);
-    var color = 'hsla(' + base.h + ', ' + (gray ? 0 : base.s * 0.5) + '%, ' + gl + '%, 0.35)';
-    for (var c = -1; c <= cols; c++) {
-      var cx = ox + c * 2 * u;
-      poly([[cx, groundY - u / 2], [cx + u, groundY], [cx, groundY + u / 2], [cx - u, groundY]], color);
-    }
+    poly(plate.map(function (p) { return [ox + p.sx, oy + p.sy]; }),
+      'hsla(' + base.h + ', ' + (gray ? 0 : base.s * 0.5) + '%, ' + gl + '%, 0.35)');
   }
 
-  function drawCube(cx, cy, tint) {
+  function drawCube(cx, cy, tint, alpha) {
     var hue = base.h + (tint - 0.5) * 16;
     var sat = gray ? 0 : Math.min(85, Math.max(20, base.s * 0.9 + (tint - 0.5) * 8));
     var lig = Math.min(78, Math.max(26, base.l + (tint - 0.5) * 10));
     var hs = 'hsl(' + hue + ', ' + sat + '%, ';
-    poly([[cx, cy - u / 2], [cx + u, cy], [cx, cy + u / 2], [cx - u, cy]], hs + Math.min(92, lig + 13) + '%)');
-    poly([[cx - u, cy], [cx, cy + u / 2], [cx, cy + u / 2 + h], [cx - u, cy + h]], hs + lig + '%)');
-    poly([[cx + u, cy], [cx, cy + u / 2], [cx, cy + u / 2 + h], [cx + u, cy + h]], hs + Math.max(14, lig - 15) + '%)');
+    ctx.globalAlpha = alpha;
+    poly([[cx, cy - U / 2], [cx + U, cy], [cx, cy + U / 2], [cx - U, cy]], hs + Math.min(92, lig + 13) + '%)');
+    poly([[cx - U, cy], [cx, cy + U / 2], [cx, cy + U / 2 + HH], [cx - U, cy + HH]], hs + lig + '%)');
+    poly([[cx + U, cy], [cx, cy + U / 2], [cx, cy + U / 2 + HH], [cx + U, cy + HH]], hs + Math.max(14, lig - 15) + '%)');
     ctx.fillStyle = hs + Math.min(96, lig + 24) + '%)';
     ctx.fillRect(Math.round(cx) - 2, Math.round(cy) - 1, 2, 1);
+    ctx.globalAlpha = 1;
   }
 
-  function cubePos(c) {
-    return { x: ox + c.col * 2 * u, y: groundY - h - c.level * h };
+  // ── 動き ──
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var DROP = 300, DROP_H = 5 * HH, LIFT = 3;
+  var drag = null;   // { cube, from: {x, y, z}, sx, sy, moved }
+  var raf = 0;
+
+  function now() { return performance.now(); }
+
+  // 落ちている途中の、上へずれている量
+  function dropOffset(c, t) {
+    if (reduce || c.at === undefined) return 0;
+    var q = (t - c.at) / DROP;
+    if (q >= 1) return 0;
+    if (q <= 0) return -1; // まだ出ていない
+    return Math.round((1 - q) * (1 - q) * DROP_H);
   }
 
-  var STEP = 55, FALL = 360;
-  function frame(t) {
+  function render() {
+    raf = 0;
+    var t = now();
     ctx.clearRect(0, 0, iw, ih);
-    drawGround();
+    drawPlate();
     var busy = false;
-    // 下の段から描くと、上の積み木が下の積み木の上面に正しく重なる
-    for (var i = 0; i < cubes.length; i++) {
-      var c = cubes[i], p = cubePos(c);
-      var local = t - i * STEP;
-      if (local < 0) { busy = true; continue; }
-      var y = p.y;
-      if (local < FALL) {
-        busy = true;
-        var q = local / FALL;
-        var startY = -u - h; // キャンバスの上の外から
-        y = startY + (p.y - startY) * q * q; // だんだん速く落ちる
-      } else if (local < FALL + 90) {
-        busy = true;
-        y = p.y - Math.round(Math.sin((local - FALL) / 90 * Math.PI) * 1.5); // 着地で少しはねる
-      }
-      drawCube(p.x, Math.round(y), c.tint);
+    // 奥から手前へ、下から上へ描くと、上の積み木が下の積み木の上面に正しく重なる
+    var order = cubes.slice().sort(function (a, b) { return (a.x + a.z) - (b.x + b.z) || a.y - b.y; });
+    for (var i = 0; i < order.length; i++) {
+      var c = order[i], p = proj(c.x, c.z, c.y);
+      var off = dropOffset(c, t);
+      if (off < 0) { busy = true; continue; }
+      if (off > 0) busy = true;
+      var lifted = drag && drag.moved && drag.cube === c;
+      drawCube(ox + p.sx, oy + p.sy - off - (lifted ? LIFT : 0), c.tint, lifted ? 0.85 : 1);
     }
-    return busy;
+    if (busy) raf = requestAnimationFrame(render);
+  }
+  function requestRender() { if (!raf) raf = requestAnimationFrame(render); }
+
+  // 最初に、下の段から1個ずつ落としていく(ページが出てから少し待って)
+  var start = now() + 250;
+  cubes.forEach(function (c, i) { c.at = start + i * 45; });
+  if (reduce) cubes.forEach(function (c) { c.at = undefined; });
+  render();
+
+  // ── さわる ──
+  function toCanvas(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * iw / r.width, y: (e.clientY - r.top) * ih / r.height };
   }
 
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) {
-    frame(1e9);
-  } else {
-    var t0 = null;
-    var tick = function (now) {
-      if (t0 === null) t0 = now + 250; // ページが出てから少し待って積みはじめる
-      if (frame(Math.max(0, now - t0))) requestAnimationFrame(tick);
-    };
-    frame(0);
-    requestAnimationFrame(tick);
+  // 指の下にある、いちばん手前の積み木
+  function cubeAt(pt, skip) {
+    var order = cubes.slice().sort(function (a, b) { return (b.x + b.z) - (a.x + a.z) || b.y - a.y; });
+    for (var i = 0; i < order.length; i++) {
+      var c = order[i];
+      if (c === skip) continue;
+      var p = proj(c.x, c.z, c.y), cx = ox + p.sx, cy = oy + p.sy;
+      var dx = Math.abs(pt.x - cx);
+      if (dx > U) continue;
+      if (pt.y >= cy - U / 2 + dx / 2 && pt.y <= cy + U / 2 + HH - dx / 2) return c;
+    }
+    return null;
   }
+
+  // 指の下の、台のマス(台の外なら null)
+  function cellAt(pt) {
+    var a = (pt.x - ox) / U, b = (pt.y - oy - HH) / (U / 2);
+    var x = Math.round((a + b) / 2), z = Math.round((b - a) / 2);
+    if (x < P.x0 || x > P.x1 || z < P.z0 || z > P.z1) return null;
+    return { x: x, z: z };
+  }
+
+  // そのマスのいちばん上の、次に積める段(いっぱいなら -1)
+  function topOf(x, z, skip) {
+    var y = 0;
+    cubes.forEach(function (c) { if (c !== skip && c.x === x && c.z === z) y = Math.max(y, c.y + 1); });
+    return y > TOP ? -1 : y;
+  }
+
+  // 指の下の、置き先のマス: 積み木の上ならその列、台の上ならそのマス
+  function targetAt(pt, skip) {
+    var c = cubeAt(pt, skip);
+    var cell = c ? { x: c.x, z: c.z } : cellAt(pt);
+    if (!cell) return null;
+    var y = topOf(cell.x, cell.z, skip);
+    return y < 0 ? null : { x: cell.x, y: y, z: cell.z };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var pt = toCanvas(e);
+    drag = { cube: cubeAt(pt, null), sx: e.clientX, sy: e.clientY, moved: false };
+    if (drag.cube) drag.from = { x: drag.cube.x, y: drag.cube.y, z: drag.cube.z };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 古いブラウザ */ }
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    var pt = toCanvas(e);
+    if (!drag) {
+      canvas.style.cursor = cubeAt(pt, null) ? 'grab' : (cellAt(pt) ? 'pointer' : '');
+      return;
+    }
+    if (!drag.cube) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    drag.moved = true;
+    canvas.style.cursor = 'grabbing';
+    // 置けない所(台の外・いっぱいの列)では、もとの場所に戻して見せる
+    var to = targetAt(pt, drag.cube) || drag.from;
+    drag.cube.x = to.x;
+    drag.cube.y = to.y;
+    drag.cube.z = to.z;
+    requestRender();
+  });
+
+  function finish(e, cancelled) {
+    if (!drag) return;
+    var d = drag;
+    drag = null;
+    canvas.style.cursor = '';
+    if (cancelled) {
+      if (d.cube && d.moved) { d.cube.x = d.from.x; d.cube.y = d.from.y; d.cube.z = d.from.z; }
+      requestRender();
+      return;
+    }
+    if (d.cube && d.moved) {
+      d.cube.at = now() - DROP * 0.55; // 少し持ち上げた所から、すとんと置く
+    } else if (cubes.length < MAX_CUBES) {
+      // タップ: その場所のいちばん上に1個積む
+      var to = targetAt(toCanvas(e), null);
+      if (to) cubes.push({ x: to.x, y: to.y, z: to.z, tint: Math.random(), at: now() });
+    }
+    requestRender();
+  }
+  canvas.addEventListener('pointerup', function (e) { finish(e, false); });
+  canvas.addEventListener('pointercancel', function (e) { finish(e, true); });
 })();
 </script>
 </body>
