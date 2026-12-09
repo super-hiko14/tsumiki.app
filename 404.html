@@ -2,6 +2,14 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<!-- Google アナリティクス(GA4)。広告の機能は使わない -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1EWBC63CZB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-1EWBC63CZB', { allow_google_signals: false, allow_ad_personalization_signals: false, page_title: '404' });
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>404 - ツミキapp</title>
@@ -243,7 +251,8 @@
   // ── 動き ──
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var DROP = 300, DROP_H = 5 * HH, LIFT = 3;
-  var drag = null;   // { cube, from: {x, y, z}, sx, sy, moved }
+  var drag = null;   // { cube, from: {x, y, z}, sx, sy, moved, gx, gy(つかんだ所と積み木の中心のずれ), px, py(今の指の位置) }
+  var SLIDE = 140;   // 指をはなしたとき、指の位置から置き場所まですべっていく時間
   var raf = 0;
 
   function now() { return performance.now(); }
@@ -257,12 +266,24 @@
     return Math.round((1 - q) * (1 - q) * DROP_H);
   }
 
+  // 指をはなしたあと、指の位置から置き場所へすべるときの、まだ残っているずれ
+  function slideOffset(c, t) {
+    if (!c.slide) return null;
+    var q = (t - c.slide.at) / SLIDE;
+    if (reduce || q >= 1) { c.slide = null; return null; }
+    var k = 1 - q;
+    k = k * k;
+    return { x: c.slide.dx * k, y: c.slide.dy * k };
+  }
+
   function render() {
     raf = 0;
     var t = now();
     ctx.clearRect(0, 0, iw, ih);
     drawPlate();
     var busy = false;
+    var carried = drag && drag.moved ? drag.cube : null;
+    var sliding = [];
     // 奥から手前へ、下から上へ描くと、上の積み木が下の積み木の上面に正しく重なる
     var order = cubes.slice().sort(function (a, b) { return (a.x + a.z) - (b.x + b.z) || a.y - b.y; });
     for (var i = 0; i < order.length; i++) {
@@ -270,9 +291,18 @@
       var off = dropOffset(c, t);
       if (off < 0) { busy = true; continue; }
       if (off > 0) busy = true;
-      var lifted = drag && drag.moved && drag.cube === c;
-      drawCube(ox + p.sx, oy + p.sy - off - (lifted ? LIFT : 0), c.tint, lifted ? 0.85 : 1);
+      if (c === carried) {
+        // 運んでいる間: 置き場所にうすい影だけ描き、積み木そのものは最後に指の位置へ
+        drawCube(ox + p.sx, oy + p.sy, c.tint, 0.3);
+        continue;
+      }
+      var sl = slideOffset(c, t);
+      if (sl) { busy = true; sliding.push({ c: c, x: ox + p.sx + sl.x, y: oy + p.sy + sl.y }); continue; }
+      drawCube(ox + p.sx, oy + p.sy - off, c.tint, 1);
     }
+    // 運んでいる積み木・すべっている積み木は、ほかの積み木より手前に描く
+    sliding.forEach(function (s) { drawCube(Math.round(s.x), Math.round(s.y), s.c.tint, 1); });
+    if (carried) drawCube(Math.round(drag.px - drag.gx), Math.round(drag.py - drag.gy - LIFT), carried.tint, 0.92);
     if (busy) raf = requestAnimationFrame(render);
   }
   function requestRender() { if (!raf) raf = requestAnimationFrame(render); }
@@ -327,11 +357,33 @@
     return y < 0 ? null : { x: cell.x, y: y, z: cell.z };
   }
 
+  // 運んでいる積み木の今の位置(上面の中心)に、いちばん近い置き場所。
+  // どの列も「いちばん上に置いたらどこに見えるか」で比べるので、高い列の上へ飛んでいったりしない
+  function nearestTarget(cx, cy, skip) {
+    var best = null, bestD = Infinity;
+    for (var x = P.x0; x <= P.x1; x++) {
+      for (var z = P.z0; z <= P.z1; z++) {
+        var y = topOf(x, z, skip);
+        if (y < 0) continue;
+        var p = proj(x, z, y);
+        var d = Math.hypot(ox + p.sx - cx, oy + p.sy - cy);
+        if (d < bestD) { bestD = d; best = { x: x, y: y, z: z }; }
+      }
+    }
+    return bestD <= 3 * U ? best : null; // 台から大きく離れたら、もとの場所に戻す
+  }
+
   canvas.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0) return;
     var pt = toCanvas(e);
-    drag = { cube: cubeAt(pt, null), sx: e.clientX, sy: e.clientY, moved: false };
-    if (drag.cube) drag.from = { x: drag.cube.x, y: drag.cube.y, z: drag.cube.z };
+    drag = { cube: cubeAt(pt, null), sx: e.clientX, sy: e.clientY, moved: false, px: pt.x, py: pt.y };
+    if (drag.cube) {
+      var c0 = proj(drag.cube.x, drag.cube.z, drag.cube.y);
+      drag.from = { x: drag.cube.x, y: drag.cube.y, z: drag.cube.z };
+      drag.gx = pt.x - (ox + c0.sx); // つかんだ所のまま運べるように、ずれを覚えておく
+      drag.gy = pt.y - (oy + c0.sy);
+      drag.cube.slide = null;
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 古いブラウザ */ }
     e.preventDefault();
   });
@@ -345,9 +397,11 @@
     if (!drag.cube) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
     drag.moved = true;
+    drag.px = pt.x;
+    drag.py = pt.y;
     canvas.style.cursor = 'grabbing';
     // 置けない所(台の外・いっぱいの列)では、もとの場所に戻して見せる
-    var to = targetAt(pt, drag.cube) || drag.from;
+    var to = nearestTarget(pt.x - drag.gx, pt.y - drag.gy, drag.cube) || drag.from;
     drag.cube.x = to.x;
     drag.cube.y = to.y;
     drag.cube.z = to.z;
@@ -365,7 +419,9 @@
       return;
     }
     if (d.cube && d.moved) {
-      d.cube.at = now() - DROP * 0.55; // 少し持ち上げた所から、すとんと置く
+      // 指の位置から置き場所へ、すっとすべらせて置く
+      var tp = proj(d.cube.x, d.cube.z, d.cube.y);
+      d.cube.slide = { dx: (d.px - d.gx) - (ox + tp.sx), dy: (d.py - d.gy - LIFT) - (oy + tp.sy), at: now() };
     } else if (cubes.length < MAX_CUBES) {
       // タップ: その場所のいちばん上に1個積む
       var to = targetAt(toCanvas(e), null);

@@ -2,16 +2,32 @@
 <html lang="ja">
 
 <head>
-    <!-- Google tag (gtag.js) -->
+    <meta charset="UTF-8">
+    <!-- Google アナリティクス(GA4)。使われ方の数だけを見る。記録の中身は送らない
+         ・広告の機能(Googleシグナル・広告のパーソナライズ)は使わない
+         ・URL の # のうしろ(QRでデータを移すときの中身)や、utm 以外の ? のうしろは送らない
+         ・最初の page_view はアプリ側(showPage)で送る。タブごとに /timer /stats … として数える -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-1EWBC63CZB"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
-
-        gtag('config', 'G-1EWBC63CZB');
+        (function () {
+            var keep = new URLSearchParams();
+            new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_/.test(k)) keep.set(k, v); });
+            var q = keep.toString();
+            window.TSUMIKI_GA_QUERY = q ? '?' + q : ''; // 最初の page_view にだけ付けて、どこから来たかを残す
+            window.TSUMIKI_GA_BASE = location.origin + location.pathname.replace(/\/index\.html$/, '/');
+            var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+            gtag('config', 'G-1EWBC63CZB', {
+                send_page_view: false,
+                page_location: window.TSUMIKI_GA_BASE + (q ? '?' + q : ''),
+                allow_google_signals: false,
+                allow_ad_personalization_signals: false
+            });
+            gtag('set', 'user_properties', { display_mode: standalone ? 'standalone' : 'browser' });
+        })();
     </script>
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="title">ツミキapp - 自分好みにカスタマイズできる勉強時間管理ツール</title>
     <link rel="icon" href="favicon-v2.ico?v=2" type="image/x-icon">
@@ -22595,7 +22611,7 @@
                     aboutTodoSample2: '英単語 50個',
                     aboutTodoSample3: 'ノートの見直し',
                     qaContent: `<div class="qa-list">
-                            <details class="qa-item"><summary>ツミキappの記録などはどこに保存されますか?</summary><p>すべてのデータはブラウザのローカルストレージに保存されます。サーバーには一切送信されません。</p></details>
+                            <details class="qa-item"><summary>ツミキappの記録などはどこに保存されますか?</summary><p>勉強の記録や設定などのデータは、すべてブラウザのローカルストレージに保存され、外部には送られません。ただし、より良くするために Google アナリティクスで、開いたページや使った機能の回数など使われ方だけを匿名で集計しています(記録の中身は送りません)。</p></details>
                             <details class="qa-item"><summary>他のデバイスへデータを移行したい、バックアップを取りたい。</summary><p>エクスポートで、データを JSON ファイルとして保存できます。別のデバイスでそのファイルをインポートすると移せます。インポートした項目は、そのデバイスに今あるものと置きかわります(足し合わせではありません)。まちがえたときは、5分以内なら元に戻せます。</p></details>
                             <details class="qa-item"><summary>音楽プレイヤーで再生できるファイル形式は?</summary><p>mp3, wav, flac, m4a, aac, ogg, webm などの一般的な音楽ファイルに対応しています。</p></details>
                             <details class="qa-item"><summary>タイマーを一時停止したままサイトを閉じてしまった場合は?</summary><p>大丈夫です。サイトを閉じてもタイマーは作動し続けます。</p></details>
@@ -24250,7 +24266,7 @@
                     aboutTodoSample2: '50 vocabulary words',
                     aboutTodoSample3: 'Review notes',
                     qaContent: `<div class="qa-list">
-                            <details class="qa-item"><summary>Where is data saved?</summary><p>All data is saved in your browser's local storage. Nothing is sent to any server.</p></details>
+                            <details class="qa-item"><summary>Where is data saved?</summary><p>Your study records, settings and other data are all saved in your browser's local storage and are never sent anywhere. To improve the app, we use Google Analytics to count how it is used, such as which pages are opened and which features are used, anonymously. Your records themselves are never sent.</p></details>
                             <details class="qa-item"><summary>I want to migrate or back up my data.</summary><p>Export saves your data as a JSON file. Import that file on another device to move it there. Imported items replace what is on that device now (they are not merged). If you make a mistake, you can undo it within 5 minutes.</p></details>
                             <details class="qa-item"><summary>What music file formats are supported?</summary><p>Supports mp3, wav, flac, m4a, aac, ogg, webm, and more.</p></details>
                             <details class="qa-item"><summary>What if I close the site while the timer is paused?</summary><p>No worries. The timer continues running even if the site is closed.</p></details>
@@ -27342,6 +27358,27 @@
                 rebuildMenu();
             }
 
+            // ── Google アナリティクス: 名前と数だけを送る(科目名・メモ・ToDo などの中身は送らない) ──
+            function trackEvent(name, params) {
+                try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) { /* 計測が止められていても、アプリはそのまま動く */ }
+            }
+            let lastTrackedPage = null;
+            function trackPageView(pageName) {
+                if (!pageName || pageName === lastTrackedPage) return;
+                lastTrackedPage = pageName;
+                const base = (window.TSUMIKI_GA_BASE || (location.origin + '/')).replace(/\/$/, '');
+                trackEvent('page_view', { page_title: pageName, page_location: `${base}/${pageName}${trackPageView.first ? '' : (window.TSUMIKI_GA_QUERY || '')}`, language: currentLanguage });
+                trackPageView.first = true;
+            }
+            // 開いたときの最初のページ(タイマーなど)も1回数える。読み込みが終わってから、そのとき出ているページで
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const ids = { timerPage: 'timer', statsPage: 'stats', listPage: 'list', musicPage: 'music', todoPage: 'todo', calendarPage: 'calendar', settingsPage: 'settings' };
+                    const active = document.querySelector('.page.active');
+                    trackPageView((active && ids[active.id]) || 'timer');
+                }, 0);
+            });
+
             function showPage(pageName) {
                 closeTimerBurst(true);
                 if (pageName !== 'timer') hideTsumikiDrop(true);
@@ -27353,6 +27390,7 @@
                     document.querySelectorAll('.container .page').forEach(page => page.classList.remove('active'));
                     document.querySelectorAll('.menu button').forEach(btn => btn.classList.remove('active'));
                     document.getElementById('settingsPage').classList.add('active');
+                    trackPageView('settings');
                     return;
                 }
 
@@ -27361,6 +27399,7 @@
                 const pages = { 'timer': 'timerPage', 'stats': 'statsPage', 'list': 'listPage', 'music': 'musicPage', 'todo': 'todoPage', 'calendar': 'calendarPage', 'settings': 'settingsPage' };
                 if (pages[pageName]) {
                     document.getElementById(pages[pageName]).classList.add('active');
+                    trackPageView(pageName);
                     const menuButtons = Array.from(document.querySelectorAll('.menu button'));
                     const activeBtn = menuButtons.find(btn => {
                         if (btn.dataset.page === pageName) return true;
@@ -28411,6 +28450,7 @@
                 pausedTime = 0;
                 isPaused = false;
                 pauseHistory = [];
+                trackEvent('study_start');
                 currentPauseStartIso = null;
                 continuedSessionMemo = '';
                 localStorage.removeItem('studyContinuedMemo');
@@ -28535,6 +28575,7 @@
                         // 「このセッションを続ける」で続けた記録のメモは、そのまま引きつぐ
                         if (continuedSessionMemo) history[0].memo = continuedSessionMemo;
                         saveData('studyHistory', JSON.stringify(history));
+                        trackEvent('study_end', { minutes: Math.round(actualStudyTime / 60000) });
                         if (groupName) {
                             getItemGroups({ group: groupName }).forEach(g => rememberCustomGroup(g));
                         }
@@ -44535,6 +44576,7 @@
                 const year = opts.year || recapActiveYear() || (dev ? recapDefaultYear() : null);
                 if (!overlay || !content || !year) return;
                 const wasOpen = overlay.classList.contains('show');
+                if (!sample) trackEvent('recap_open', { year });
                 recapTeardown();
                 const data = computeYearRecap(year, sample ? recapSampleSources(year) : recapReadSources());
                 recapState = {
@@ -44713,14 +44755,17 @@
             function saveRecapImage() {
                 const s = recapEnsureShareImage();
                 if (s) downloadBlob(s.blob, s.filename);
+                trackEvent('recap_share', { method: 'image' });
             }
 
             function shareRecapToX() {
+                trackEvent('recap_share', { method: 'x' });
                 window.open('https://x.com/intent/post?text=' + encodeURIComponent(recapPostText())
                     + '&url=' + encodeURIComponent(TSUMIKI_SHARE_URL), '_blank', 'noopener');
             }
 
             function shareRecapToMisskey() {
+                trackEvent('recap_share', { method: 'misskey' });
                 window.open('https://misskey-hub.net/share/?text=' + encodeURIComponent(`${recapPostText()} ${TSUMIKI_SHARE_URL}`)
                     + '&visibility=public&localOnly=0', '_blank', 'noopener');
             }
@@ -44729,6 +44774,7 @@
             async function shareRecapNative() {
                 const s = recapEnsureShareImage();
                 if (!s) return;
+                trackEvent('recap_share', { method: 'native' });
                 if (!canShareImageFile()) { downloadBlob(s.blob, s.filename); return; }
                 try {
                     await navigator.share({ files: [new File([s.blob], s.filename, { type: 'image/png' })], text: `${recapPostText()} ${TSUMIKI_SHARE_URL}` });
