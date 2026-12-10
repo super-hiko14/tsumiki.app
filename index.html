@@ -17021,6 +17021,150 @@
             display: flex;
         }
 
+        /* 要素ピッカー(v1.27.1A)。線と面の色だけ、影はつけない */
+        .css-pick-box {
+            position: fixed;
+            z-index: 2147483646;
+            pointer-events: none;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+            box-sizing: border-box;
+        }
+
+        body.dark .css-pick-box {
+            border-color: var(--primary-color-dark);
+            background: color-mix(in srgb, var(--primary-color-dark) 18%, transparent);
+        }
+
+        .css-pick-box[hidden],
+        .css-pick-bar[hidden] {
+            display: none;
+        }
+
+        .css-pick-label {
+            position: absolute;
+            left: -2px;
+            top: 100%;
+            margin-top: 4px;
+            max-width: min(80vw, 420px);
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: var(--primary-color);
+            color: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.72rem;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .css-pick-box.label-right .css-pick-label {
+            left: auto;
+            right: -2px;
+        }
+
+        .css-pick-box.label-above .css-pick-label {
+            top: auto;
+            bottom: 100%;
+            margin: 0 0 4px;
+        }
+
+        body.dark .css-pick-label {
+            background: var(--primary-color-dark);
+        }
+
+        .css-pick-bar {
+            position: fixed;
+            z-index: 2147483647;
+            left: 50%;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            width: min(calc(100vw - 24px), 460px);
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border-radius: 24px;
+            border: 1px solid var(--panel-light-border);
+            background: var(--panel-light);
+            color: inherit;
+            --ctl-bg: var(--bg-light);
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        body.dark .css-pick-bar {
+            border-color: var(--panel-dark-2);
+            background: var(--panel-dark);
+            color: inherit;
+            --ctl-bg: var(--bg-dark);
+        }
+
+        .css-pick-hint {
+            line-height: 1.45;
+            word-break: break-all;
+        }
+
+        .css-pick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .css-pick-actions button {
+            flex: 1 1 0;
+            padding: 8px 10px;
+            font-size: 0.88rem;
+            border-radius: 999px;
+            background: var(--ctl-bg) !important;
+            color: inherit;
+        }
+
+        body.css-picking,
+        body.css-picking * {
+            cursor: crosshair !important;
+        }
+
+        body.css-picking .css-pick-bar,
+        body.css-picking .css-pick-bar * {
+            cursor: default !important;
+        }
+
+        /* カスタムCSSの入力欄(v1.27.1A)。影はつけない */
+        textarea.custom-css-input {
+            display: block;
+            width: 100%;
+            min-height: 160px;
+            padding: 12px 14px;
+            border: 2px solid transparent;
+            border-radius: 18px;
+            background: var(--ctl-bg);
+            color: inherit;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            outline: none;
+            resize: vertical;
+            box-sizing: border-box;
+            tab-size: 2;
+        }
+
+        textarea.custom-css-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        body.dark textarea.custom-css-input:focus {
+            border-color: var(--primary-color-dark);
+        }
+
+        textarea.custom-css-input:disabled {
+            opacity: 0.5;
+        }
+
+        #customCssStatus:empty {
+            display: none;
+        }
+
         .bg-image-actions {
             display: flex;
             gap: 8px;
@@ -19321,6 +19465,22 @@
         }
 
     </style>
+    <script>
+        // カスタムCSS(v1.27.1A)。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
+        // ?nocss を付けて開いたときは使わない(くずれて戻せなくなったときの逃げ道)
+        (function () {
+            try {
+                if (/[?&]nocss(=|&|$)/.test(location.search)) { window.__tsumikiNoCss = true; return; }
+                if (localStorage.getItem('custom_css_enabled') !== 'true') return;
+                var css = localStorage.getItem('custom_css') || '';
+                if (!css.trim()) return;
+                var el = document.createElement('style');
+                el.id = 'customCssStyle';
+                el.textContent = css;
+                document.head.appendChild(el);
+            } catch (e) { }
+        })();
+    </script>
 
 </head>
 
@@ -19345,6 +19505,15 @@
             }
         } catch (e) { }
     </script>
+    <!-- カスタムCSSの要素ピッカー(v1.27.1A)。選んでいるあいだだけ出す -->
+    <div class="css-pick-box" id="cssPickBox" hidden aria-hidden="true"><span class="css-pick-label" id="cssPickLabel"></span></div>
+    <div class="css-pick-bar" id="cssPickBar" hidden role="toolbar" aria-label="要素を選ぶ" data-i18n-aria="cssPickStart">
+        <div class="css-pick-hint" id="cssPickHint"></div>
+        <div class="css-pick-actions">
+            <button type="button" class="secondary" id="cssPickModeBtn" onclick="toggleCssPickMode()"></button>
+            <button type="button" class="secondary" onclick="stopCssPicker()" data-i18n="cancelButton">キャンセル</button>
+        </div>
+    </div>
     <!-- カスタム背景(設定でONにしたときだけ表示。画像 + ページの色のうすい膜) -->
     <div id="customBg" aria-hidden="true">
         <div class="cbg-stage" id="customBgStage">
@@ -21025,6 +21194,27 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
+            </div>
+            <!-- カスタムCSS(v1.27.1A): 自分で書いたCSSを、アプリのいちばん後ろに足す -->
+            <div class="settings-section" id="customCssSection">
+                <h2 data-i18n="customCssTitle">カスタムCSS</h2>
+                <div class="toggle-item">
+                    <span data-i18n="customCssToggle">カスタムCSSを使う</span>
+                    <div class="toggle-switch" id="toggleCustomCss" onclick="toggleCustomCss()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="menu-setting-card">
+                    <textarea id="customCssInput" class="custom-css-input" rows="8" spellcheck="false" autocapitalize="off"
+                        autocomplete="off" placeholder="/* 例 */&#10;body { letter-spacing: 0.02em; }" data-i18n-placeholder="customCssPlaceholder"
+                        aria-label="カスタムCSS" data-i18n-aria="customCssTitle" oninput="onCustomCssInput(this.value)"></textarea>
+                    <div class="menu-setting-note" id="customCssStatus" role="status" aria-live="polite"></div>
+                    <div class="bg-image-actions">
+                        <button type="button" class="secondary" onclick="startCssPicker()" data-i18n="cssPickStart">画面から選ぶ</button>
+                        <button type="button" class="secondary" onclick="resetCustomCss()" data-i18n="customCssReset">リセット</button>
+                    </div>
+                </div>
+                <div class="setting-note" data-i18n="customCssNote">書いたCSSは入力したそばから反映され、この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開くと、カスタムCSSなしで開けます。</div>
             </div>
 
             </div>
@@ -22873,6 +23063,20 @@
                     bgSettingTitle: '背景',
                     bgSettingToggle: '背景に画像を使う',
                     bgSettingNote: '好きな画像を背景にできます。画像はこの端末の中だけに保存され、バックアップには入りません。',
+                    customCssTitle: 'カスタムCSS',
+                    cssPickStart: '画面から選ぶ',
+                    cssPickHint: '変えたいところを押してください。',
+                    cssPickBrowseHint: 'ふつうに操作できます。変えたいページを開いたら「選ぶ」を押してください。',
+                    cssPickBrowse: '操作する',
+                    cssPickSelect: '選ぶ',
+                    customCssToggle: 'カスタムCSSを使う',
+                    customCssPlaceholder: '/* 例 */\nbody { letter-spacing: 0.02em; }',
+                    customCssReset: 'リセット',
+                    customCssResetConfirm: '書いたCSSを消して、元の見た目に戻しますか?',
+                    customCssNote: '書いたCSSは入力したそばから反映され、この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開くと、カスタムCSSなしで開けます。',
+                    customCssOff: 'いまはOFFです。ONにすると反映されます。',
+                    customCssNoCss: '?nocss で開いているので、いまは反映していません。',
+                    customCssSaveFailed: '保存できませんでした(長すぎるかもしれません)。',
                     bgChooseImage: '画像を選ぶ',
                     bgChangeImage: '画像を変える',
                     bgRemoveImage: '画像を消す',
@@ -24028,6 +24232,20 @@
                     bgSettingTitle: 'Background',
                     bgSettingToggle: 'Use an image as the background',
                     bgSettingNote: 'Put a picture you like behind the app. The image stays on this device and is not included in backups.',
+                    customCssTitle: 'Custom CSS',
+                    cssPickStart: 'Pick from screen',
+                    cssPickHint: 'Tap the part you want to change.',
+                    cssPickBrowseHint: 'You can use the app normally. Open the page you want, then press “Pick”.',
+                    cssPickBrowse: 'Use app',
+                    cssPickSelect: 'Pick',
+                    customCssToggle: 'Use custom CSS',
+                    customCssPlaceholder: '/* example */\nbody { letter-spacing: 0.02em; }',
+                    customCssReset: 'Reset',
+                    customCssResetConfirm: 'Delete your CSS and go back to the original look?',
+                    customCssNote: 'Your CSS applies as you type and is saved on this device. If the screen breaks and you cannot undo it, open the app with ?nocss at the end of the address to start without custom CSS.',
+                    customCssOff: 'Custom CSS is off. Turn it on to apply it.',
+                    customCssNoCss: 'Opened with ?nocss, so it is not applied right now.',
+                    customCssSaveFailed: 'Could not save (it may be too long).',
                     bgChooseImage: 'Choose an image',
                     bgChangeImage: 'Change image',
                     bgRemoveImage: 'Remove image',
@@ -24644,6 +24862,7 @@
                 saveData('app_language', lang);
                 applyTranslations();
                 applyFonts();
+                if (typeof updateCustomCssStatus === 'function') updateCustomCssStatus();
                 // 一時停止中は、ボタンの文字を「再開」のままにする(data-i18n の「一時停止」に戻さない)
                 if (typeof isPaused !== 'undefined' && isPaused) {
                     const pb = document.getElementById('pauseBtn');
@@ -40882,6 +41101,260 @@
             document.getElementById('calendarDayDialog')?.addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) closeCalendarDayDialog();
             });
+            // ===== カスタムCSS(v1.27.1A) =====
+            // custom_css に中身、custom_css_enabled に ON/OFF。<head> の最後で起動時にも読み込む
+            let customCssSaveTimer = null;
+
+            function applyCustomCss() {
+                const enabled = getData('custom_css_enabled') === 'true';
+                const css = getData('custom_css') || '';
+                let el = document.getElementById('customCssStyle');
+                if (!enabled || window.__tsumikiNoCss || !css.trim()) {
+                    if (el) el.remove();
+                } else {
+                    if (!el) {
+                        el = document.createElement('style');
+                        el.id = 'customCssStyle';
+                    }
+                    el.textContent = css;
+                    // いつも <head> のいちばん後ろに(あとから足されたスタイルにも負けないように)
+                    if (el !== document.head.lastElementChild) document.head.appendChild(el);
+                }
+                updateCustomCssStatus();
+            }
+
+            function updateCustomCssStatus(message) {
+                const status = document.getElementById('customCssStatus');
+                if (!status) return;
+                if (message) { status.textContent = message; return; }
+                const enabled = getData('custom_css_enabled') === 'true';
+                if (window.__tsumikiNoCss && enabled) status.textContent = getText('customCssNoCss');
+                else if (!enabled && (getData('custom_css') || '').trim()) status.textContent = getText('customCssOff');
+                else status.textContent = '';
+            }
+
+            function initCustomCssSetting() {
+                const toggle = document.getElementById('toggleCustomCss');
+                const input = document.getElementById('customCssInput');
+                if (toggle) toggle.classList.toggle('active', getData('custom_css_enabled') === 'true');
+                if (input && document.activeElement !== input) input.value = getData('custom_css') || '';
+                updateCustomCssStatus();
+            }
+
+            function toggleCustomCss() {
+                const next = getData('custom_css_enabled') === 'true' ? 'false' : 'true';
+                saveData('custom_css_enabled', next);
+                document.getElementById('toggleCustomCss')?.classList.toggle('active', next === 'true');
+                applyCustomCss();
+            }
+
+            function onCustomCssInput(value) {
+                clearTimeout(customCssSaveTimer);
+                customCssSaveTimer = setTimeout(() => {
+                    let ok = true;
+                    try {
+                        localStorage.setItem('custom_css', value);
+                    } catch (e) {
+                        ok = false;
+                    }
+                    applyCustomCss();
+                    if (!ok) updateCustomCssStatus(getText('customCssSaveFailed'));
+                }, 250);
+            }
+
+            async function resetCustomCss() {
+                const input = document.getElementById('customCssInput');
+                const current = input ? input.value : (getData('custom_css') || '');
+                if (current.trim() && !(await customConfirm(getText('customCssResetConfirm')))) return;
+                clearTimeout(customCssSaveTimer);
+                try { localStorage.removeItem('custom_css'); } catch (e) { }
+                if (input) input.value = '';
+                applyCustomCss();
+            }
+
+            // ----- 要素ピッカー: DevTools のように、画面のところを押すとセレクタが入る -----
+            // 「選ぶ」のあいだは押してもアプリは動かない。「操作する」に切り替えるとページを移れる
+            let cssPicking = false;      // ピッカーを開いているか
+            let cssPickSelecting = true; // 選ぶモードか(false なら操作するモード)
+            let cssPickHover = null;
+            const CSS_PICK_SKIP_CLASSES = /^(active|selected|show|shown|open|hidden|is-|has-|focus|hover|visible|disabled|css-pick)/;
+
+            function cssPickIsOurs(el) {
+                return !!(el && el.closest && el.closest('#cssPickBar, #cssPickBox'));
+            }
+
+            function cssPickPart(el) {
+                if (el.id && /^[A-Za-z][\w-]*$/.test(el.id)) return '#' + el.id;
+                let part = el.tagName.toLowerCase();
+                const classes = Array.from(el.classList).filter(c => !CSS_PICK_SKIP_CLASSES.test(c)).slice(0, 2);
+                classes.forEach(c => { part += '.' + CSS.escape(c); });
+                return part;
+            }
+
+            // 短いものから試して、その要素だけに当たるところまで親をさかのぼる(最大5段)。
+            // それでも同じものがいくつもあるときは、下の段から「何番目か」を付けて1つに絞る
+            function cssPickSelector(el) {
+                if (el === document.body) return 'body';
+                if (el === document.documentElement) return 'html';
+                const parts = [];
+                const els = [];
+                const count = (list) => { try { return document.querySelectorAll(list.join(' > ')).length; } catch (e) { return 0; } };
+                let cur = el;
+                for (let depth = 0; cur && cur !== document.body && cur !== document.documentElement && depth < 5; depth++) {
+                    const part = cssPickPart(cur);
+                    parts.unshift(part);
+                    els.unshift(cur);
+                    if (count(parts) === 1) return parts.join(' > ');
+                    if (part.startsWith('#')) break;
+                    cur = cur.parentElement;
+                }
+                for (let i = els.length - 1; i >= 0; i--) {
+                    const node = els[i];
+                    const parent = node.parentElement;
+                    if (!parent || parts[i].startsWith('#')) continue;
+                    const same = Array.from(parent.children).filter(c => c.tagName === node.tagName);
+                    if (same.length < 2) continue;
+                    const tried = parts.slice();
+                    tried[i] += `:nth-of-type(${same.indexOf(node) + 1})`;
+                    if (count(tried) === 1) return tried.join(' > ');
+                }
+                return parts.join(' > ');
+            }
+
+            function cssPickShowBox(el) {
+                const box = document.getElementById('cssPickBox');
+                const label = document.getElementById('cssPickLabel');
+                if (!box) return;
+                if (!el || !cssPickSelecting) { box.hidden = true; cssPickHover = null; return; }
+                cssPickHover = el;
+                const r = el.getBoundingClientRect();
+                box.style.left = r.left + 'px';
+                box.style.top = r.top + 'px';
+                box.style.width = Math.max(2, r.width) + 'px';
+                box.style.height = Math.max(2, r.height) + 'px';
+                box.classList.toggle('label-above', r.bottom + 28 > window.innerHeight);
+                box.classList.toggle('label-right', r.left + r.width / 2 > window.innerWidth / 2);
+                label.textContent = cssPickSelector(el);
+                box.hidden = false;
+            }
+
+            function cssPickRenderBar() {
+                const hint = document.getElementById('cssPickHint');
+                const btn = document.getElementById('cssPickModeBtn');
+                if (hint) hint.textContent = getText(cssPickSelecting ? 'cssPickHint' : 'cssPickBrowseHint');
+                if (btn) btn.textContent = getText(cssPickSelecting ? 'cssPickBrowse' : 'cssPickSelect');
+                document.body.classList.toggle('css-picking', cssPicking && cssPickSelecting);
+                if (!cssPickSelecting) cssPickShowBox(null);
+            }
+
+            function cssPickOnMove(e) {
+                if (!cssPicking || !cssPickSelecting) return;
+                const el = document.elementFromPoint(e.clientX, e.clientY);
+                if (!el || cssPickIsOurs(el)) { cssPickShowBox(null); return; }
+                if (el !== cssPickHover) cssPickShowBox(el);
+            }
+
+            // 選ぶモードのあいだは、押す操作をアプリに渡さない
+            function cssPickBlock(e) {
+                if (!cssPicking || !cssPickSelecting || cssPickIsOurs(e.target)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                if (e.type === 'pointerdown') cssPickOnMove(e);
+                if (e.type === 'click') {
+                    const el = document.elementFromPoint(e.clientX, e.clientY) || e.target;
+                    if (el && !cssPickIsOurs(el)) finishCssPicker(cssPickSelector(el));
+                }
+            }
+
+            function cssPickOnKey(e) {
+                if (cssPicking && e.key === 'Escape') { e.preventDefault(); stopCssPicker(); }
+            }
+
+            function cssPickOnScroll() {
+                if (cssPicking && cssPickHover) cssPickShowBox(cssPickHover);
+            }
+
+            const CSS_PICK_BLOCK_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchend'];
+
+            function startCssPicker() {
+                if (cssPicking) return;
+                cssPicking = true;
+                cssPickSelecting = true;
+                document.getElementById('cssPickBar').hidden = false;
+                cssPickRenderBar();
+                CSS_PICK_BLOCK_EVENTS.forEach(t => document.addEventListener(t, cssPickBlock, true));
+                document.addEventListener('pointermove', cssPickOnMove, true);
+                document.addEventListener('keydown', cssPickOnKey, true);
+                window.addEventListener('scroll', cssPickOnScroll, true);
+                // 設定の外も選べるように、タイマーの画面から始める
+                showPage('timer');
+            }
+
+            function stopCssPicker() {
+                if (!cssPicking) return;
+                cssPicking = false;
+                CSS_PICK_BLOCK_EVENTS.forEach(t => document.removeEventListener(t, cssPickBlock, true));
+                document.removeEventListener('pointermove', cssPickOnMove, true);
+                document.removeEventListener('keydown', cssPickOnKey, true);
+                window.removeEventListener('scroll', cssPickOnScroll, true);
+                document.getElementById('cssPickBar').hidden = true;
+                cssPickShowBox(null);
+                document.body.classList.remove('css-picking');
+                showPage('settings');
+                switchSettingsTab('appearance');
+                setTimeout(() => document.getElementById('customCssSection')?.scrollIntoView({ block: 'center' }), 50);
+            }
+
+            function toggleCssPickMode() {
+                cssPickSelecting = !cssPickSelecting;
+                cssPickRenderBar();
+            }
+
+            // 選んだセレクタで空のルールを足して、{ } の中にカーソルを置く。OFF なら ON にする
+            function finishCssPicker(selector) {
+                stopCssPicker();
+                const input = document.getElementById('customCssInput');
+                if (!input || !selector) return;
+                const before = input.value.replace(/\s+$/, '');
+                const head = (before ? before + '\n\n' : '') + selector + ' {\n  ';
+                input.value = head + '\n}\n';
+                try { localStorage.setItem('custom_css', input.value); } catch (e) { }
+                if (getData('custom_css_enabled') !== 'true') {
+                    saveData('custom_css_enabled', 'true');
+                    document.getElementById('toggleCustomCss')?.classList.add('active');
+                }
+                applyCustomCss();
+                setTimeout(() => {
+                    input.focus({ preventScroll: true });
+                    input.selectionStart = input.selectionEnd = head.length;
+                    input.scrollTop = input.scrollHeight;
+                }, 80);
+            }
+
+            // 入力欄で Tab を押したら、次の欄へ移らずに空白2つを入れる(Shift+Tab はふつうに戻る)
+            document.getElementById('customCssInput')?.addEventListener('keydown', (e) => {
+                if (e.key !== 'Tab' || e.shiftKey || e.isComposing) return;
+                e.preventDefault();
+                const el = e.currentTarget;
+                if (!document.execCommand || !document.execCommand('insertText', false, '  ')) {
+                    const start = el.selectionStart, end = el.selectionEnd;
+                    el.value = el.value.slice(0, start) + '  ' + el.value.slice(end);
+                    el.selectionStart = el.selectionEnd = start + 2;
+                    onCustomCssInput(el.value);
+                }
+            });
+
+            // 別のタブで変えたときも合わせる
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'custom_css' || e.key === 'custom_css_enabled' || e.key === null) {
+                    initCustomCssSetting();
+                    applyCustomCss();
+                }
+            });
+
+            initCustomCssSetting();
+
             function toggleLoadingAnim() {
                 const toggle = document.getElementById('toggleLoadingAnim');
                 const isActive = toggle.classList.contains('active');
