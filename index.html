@@ -607,6 +607,56 @@
             background-color: var(--panel-dark);
         }
 
+        /* PC: 記録にマウスを乗せると、選ぶ丸の左に「編集」ボタンが出る */
+        .hrec-edit-btn {
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .hrec-edit-btn {
+                position: absolute;
+                top: 12px;
+                right: 46px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                padding: 0;
+                border: none;
+                border-radius: 50%;
+                background: transparent;
+                color: inherit;
+                cursor: pointer;
+                opacity: 0;
+                transition: opacity 0.15s ease, background-color 0.15s ease;
+            }
+
+            .hrec-edit-btn svg {
+                width: 15px;
+                height: 15px;
+                opacity: 0.6;
+            }
+
+            .history-item:hover .hrec-edit-btn,
+            .hrec-edit-btn:focus-visible {
+                opacity: 1;
+            }
+
+            .light .hrec-edit-btn:hover {
+                background-color: rgba(0, 0, 0, 0.06);
+            }
+
+            .dark .hrec-edit-btn:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+            }
+
+            /* 選んでいるあいだは、まとめての操作に集中できるように出さない */
+            #historyList.selecting .hrec-edit-btn {
+                display: none;
+            }
+        }
+
         .history-item-date {
             font-size: 1.1rem;
             font-weight: 400;
@@ -1132,7 +1182,41 @@
 
         /* バーに隠れないよう、選択中はリストの下に余白をとる */
         #historyList.selecting {
-            padding-bottom: 120px;
+            padding-bottom: 90px;
+        }
+
+        #moveGroupRow {
+            display: none !important;
+        }
+
+        /* PC(マウス): 選んでいるあいだは、中身の列の上のはしに細い1行のバーを出す。
+           押す場所が近く、下に大きく浮かぶ板より目ざわりにならない。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
+        @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
+            .list-selection-bar,
+            body.has-col-x .list-selection-bar {
+                left: var(--col-x, 50%);
+                top: 14px;
+                bottom: auto;
+                width: min(520px, calc(100% - 24px));
+                padding: 5px 6px 5px 8px;
+                border-radius: 999px;
+                transform: translate(-50%, -12px);
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+            }
+
+            .list-selection-bar.active {
+                transform: translate(-50%, 0);
+            }
+
+            .list-selection-bar .list-action-btn,
+            .list-selection-bar .list-selection-close,
+            .list-selection-bar .trash-btn {
+                height: 34px;
+            }
+
+            #historyList.selecting {
+                padding-bottom: 0;
+            }
         }
 
         /* 下に浮かぶので、移動先の一覧は上向きに開く */
@@ -5935,6 +6019,38 @@
 
         .dark .chart-range-btn.active {
             background: var(--panel-dark-2);
+        }
+
+        /* 選んでいる期間の下の色を1枚の板にして、押したほうへすべらせる(フォーカスモードの切り替えと同じ動き) */
+        .chart-range {
+            position: relative;
+        }
+
+        .chart-range-pill {
+            position: absolute;
+            top: 3px;
+            left: 0;
+            height: calc(100% - 6px);
+            border-radius: 999px;
+            pointer-events: none;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .light .chart-range-pill {
+            background: var(--bg-light);
+        }
+
+        .dark .chart-range-pill {
+            background: var(--panel-dark-2);
+        }
+
+        .chart-range.has-pill .chart-range-btn {
+            position: relative;
+            z-index: 1;
+        }
+
+        .chart-range.has-pill .chart-range-btn.active {
+            background: transparent;
         }
 
         /* ‹ 2026年10月 › */
@@ -12195,6 +12311,61 @@
             background: var(--primary-color-dark);
         }
 
+        /* 絵の右下の「開く」の印(押すと音楽ページへ)。曲名も押せる */
+        .mini-player-art {
+            position: relative;
+        }
+
+        .mp-open {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+
+        .light .mp-open {
+            background: var(--bg-light);
+            color: var(--primary-color);
+            box-shadow: 0 0 0 1.5px var(--panel-light);
+        }
+
+        .dark .mp-open {
+            background: var(--bg-dark);
+            color: var(--primary-color-dark);
+            box-shadow: 0 0 0 1.5px var(--panel-dark);
+        }
+
+        .mp-open svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        .mini-player-title {
+            cursor: pointer;
+        }
+
+        @media (hover: hover) {
+            .mini-player-art:hover .mp-open {
+                transform: scale(1.18);
+            }
+
+            .mini-player-title:hover {
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+        }
+
+        /* 動画を出しているあいだは、絵の代わりに動画が出るので印もいらない */
+        .mp-video .mp-open {
+            display: none;
+        }
+
         .mp-bars {
             display: flex;
             align-items: center;
@@ -14377,6 +14548,20 @@
             background: var(--primary-color-dark);
         }
 
+        /* 中身を左右に寄せているとき(広い画面)は、下に出るバー・お知らせ・確認の小窓も中身の列の上に出す。
+           --col-x は中身の列のまん中(JS の updateColumnCenter が入れる)。寄せていなければ画面のまん中と同じ */
+        @media (min-width: 1000px) {
+            body.has-col-x .list-selection-bar,
+            body.has-col-x .undo-bar {
+                left: var(--col-x);
+            }
+
+            body.has-col-x .custom-confirm-overlay > .custom-confirm-dialog {
+                position: relative;
+                left: calc(var(--col-x) - 50vw);
+            }
+        }
+
         /* ── 元に戻す: 削除やインポートのあと、下に出る小さなバー ── */
         .undo-bar {
             position: fixed;
@@ -14820,6 +15005,17 @@
             padding-top: 0;
             padding-bottom: 0;
             box-sizing: border-box;
+        }
+
+        /* せまい画面でも「追加」ボタンが見切れないように: 入力欄のほうを縮める(入力欄は文字数ぶんの幅より小さくなれないのを解く) */
+        .todo-input > input,
+        .group-add-row > input {
+            min-width: 0;
+        }
+
+        .todo-input > button,
+        .group-add-row > button {
+            flex-shrink: 0;
         }
 
         /* 中に入力欄を入れて作っている検索ボックスやボタン型の選択欄 */
@@ -15408,7 +15604,7 @@
             position: relative;
             margin: 0 0 16px;
             padding: 46px 20px 22px;
-            border-radius: 32px;
+            border-radius: 48px;
             background-color: var(--panel-light);
             transition: background-color 0.25s ease;
         }
@@ -15602,7 +15798,7 @@
         @media (max-width: 480px) {
             body:not(.timer-classic) .timer-stage {
                 padding: 44px 14px 20px;
-                border-radius: 28px;
+                border-radius: 48px;
             }
 
             body:not(.timer-classic) #timerPage #fullscreenTimerBtn {
@@ -16216,11 +16412,47 @@
 
         .manual-record-groups {
             display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* 選んだもの→ほか の順に並ぶチップ。多いときは3段ほどでスクロール */
+        .manual-group-chips {
+            display: flex;
             flex-wrap: wrap;
             gap: 6px;
-            max-height: 96px;
+            max-height: 132px;
             overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .manual-group-search-input {
             width: 100%;
+            height: 38px;
+            padding: 0 14px;
+            border: 2px solid transparent;
+            border-radius: 999px;
+            box-sizing: border-box;
+            font: inherit;
+            font-size: 0.9rem;
+            color: inherit;
+            background: rgba(128, 128, 128, 0.1);
+            outline: none;
+        }
+
+        .light .manual-group-search-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .dark .manual-group-search-input:focus {
+            border-color: var(--primary-color-dark);
+        }
+
+        .manual-group-none {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            padding: 6px 2px;
         }
 
         .manual-record-groups:empty {
@@ -18936,138 +19168,6 @@
             }
         }
 
-        /* ── 形「線」: ボタン・入力欄・カードなどの塗りと囲いを消し、テーマ色の線(下線)だけを残す ──
-           CSS だけで切り替える(JS で要素を見張らない)。面の色を背景と同じ色にするので、
-           上に重なるメニューやダイアログは、これまでどおり後ろが透けない */
-        body.shape-line,
-        body.shape-line[data-theme] {
-            --panel-light: var(--bg-light);
-            --panel-light-2: var(--bg-light);
-            --panel-light-hover: var(--bg-light);
-            --panel-light-focus: var(--bg-light);
-            --panel-light-border: transparent;
-            --panel-dark: var(--bg-dark);
-            --panel-dark-2: var(--bg-dark);
-            --line-color: var(--primary-color);
-            /* 文字の色: 明るいテーマ色のままだと白っぽく見えて読みにくいので、少し濃くする */
-            --line-text: color-mix(in srgb, var(--primary-color) 60%, #323232);
-        }
-
-        body.shape-line.dark {
-            --line-color: var(--primary-color-dark);
-            --line-text: color-mix(in srgb, var(--primary-color) 75%, #ffffff);
-        }
-
-        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])):not(.settings-search input), textarea, .settings-search, .storage-persist-btn) {
-            border-color: transparent;
-            border-radius: 0;
-            background-image: linear-gradient(var(--line-color), var(--line-color));
-            background-position: left bottom;
-            background-size: 100% 2px;
-            background-repeat: no-repeat;
-        }
-
-        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea, .settings-search, .storage-persist-btn, .chart-range) {
-            background-color: transparent !important;
-        }
-
-        body.shape-line :is(button.primary, button.secondary, .custom-select select, input:is([type="text"], [type="number"], [type="search"], [type="date"], [type="time"], [type="url"], :not([type])), textarea),
-        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip) {
-            border-radius: 0 !important;
-        }
-
-        /* 選んでいるタブ・切り替えは、塗りの代わりにテーマ色の文字と下線 */
-        body.shape-line :is(.menu button, .settings-tab, .pl-tab, .todo-filter-btn, .todo-view-btn, .todo-seg-btn, .repeat-weekday-chip, .chart-range-btn).active,
-        body.shape-line button:is(.active, .selected, [aria-pressed="true"], [aria-selected="true"]):not(.focus-segment-btn) {
-            background-color: transparent !important;
-            color: var(--line-text) !important;
-            background-image: linear-gradient(var(--line-color), var(--line-color));
-            background-position: left bottom;
-            background-size: 100% 2px;
-            background-repeat: no-repeat;
-        }
-
-        body.shape-line .menu button.active .menu-icon svg {
-            color: var(--line-text) !important;
-        }
-
-        /* 丸い角は残さない(スイッチはボタンではないのでそのまま) */
-        body.shape-line :is(button, [role="button"], .chart-range) {
-            border-radius: 0 !important;
-            border-color: transparent !important;
-        }
-
-        /* ホバー・フォーカスで出る塗りや囲いも出さない。フォーカスは下線で分かるようにする */
-        body.shape-line :is(button, [role="button"]):hover {
-            background-color: transparent !important;
-        }
-
-        body.shape-line :focus-visible {
-            outline: none !important;
-        }
-
-        body.shape-line :is(button, [role="button"]):focus-visible {
-            text-decoration: underline 2px var(--line-color);
-            text-underline-offset: 5px;
-        }
-
-        body.shape-line :is(input, textarea, select):focus,
-        body.shape-line .settings-search:focus-within {
-            border-color: transparent !important;
-        }
-
-        /* 設定の1行ずつにも、うすいテーマ色の線を引く */
-        body.shape-line .toggle-item {
-            border-radius: 0;
-            background-image: linear-gradient(color-mix(in srgb, var(--line-color) 55%, transparent), color-mix(in srgb, var(--line-color) 55%, transparent));
-            background-position: left bottom;
-            background-size: 100% 1px;
-            background-repeat: no-repeat;
-        }
-
-        /* 使い方の案内や、上に出る小さな画面も角を丸めない。区切りは下の線で */
-        body.shape-line :is(.tutorial-box, .tutorial-welcome-content, .custom-confirm-dialog, .about-dialog, .calendar-day-dialog, .priority-color-dialog, .date-picker-dropdown, .safety-banner-content, #studyGraphContainer) {
-            border-radius: 0 !important;
-        }
-
-        body.shape-line .tutorial-box {
-            border-bottom: 2px solid var(--line-color);
-        }
-
-        body.shape-line .tutorial-highlight {
-            border-radius: 0 !important;
-            animation: none;
-            box-shadow: 0 3px 0 0 var(--line-color);
-        }
-
-        body.shape-line .focus-segment-highlight {
-            top: auto;
-            bottom: 0;
-            height: 2px;
-            border-radius: 0;
-            background-color: var(--line-color);
-        }
-
-        body.shape-line .focus-mode-segment:not(.active) .focus-segment-btn[data-mode="normal"],
-        body.shape-line .focus-mode-segment.active .focus-segment-btn[data-mode="focus"] {
-            color: var(--line-text);
-        }
-
-        body.shape-line :is(button.primary, .storage-persist-btn) {
-            color: var(--line-text);
-            font-weight: 600;
-        }
-
-        body.shape-line :is(button.primary, button.secondary):hover {
-            background-size: 100% 3px;
-        }
-
-        body.shape-line .custom-select:focus-within select,
-        body.shape-line :is(input, textarea):focus {
-            border-color: transparent;
-            background-size: 100% 3px;
-        }
-
         /* ═══ 大きい面の角丸 ═══
            ダイアログや大きなパネルは、24px だと面の大きさに対して角が小さく見えるので 32px に(音楽プレイヤーの台と同じ)。
            ボタン･行･小さなカードは 24px のまま */
@@ -19237,7 +19337,6 @@
             if (_icon === 'svg') { document.body.classList.add('icons-svg'); }
             else if (_icon === 'dot') { document.body.classList.add('icons-dot'); }
             if (localStorage.getItem('timer_layout_classic') === 'true') { document.body.classList.add('timer-classic'); }
-            if (localStorage.getItem('shape_style') === 'line') { document.body.classList.add('shape-line'); }
             if (_normalizedTheme === 'light' || _normalizedTheme === 'dark') {
                 localStorage.setItem('mode', _normalizedTheme);
             } else if (_validThemes.includes(_normalizedTheme)) {
@@ -19991,9 +20090,11 @@
             <button type="button" class="mini-player-art" id="miniPlayerArt" onclick="showPage('music')"
                 aria-label="音楽ページに戻る" title="音楽ページに戻る" data-i18n-aria="miniPlayerOpenMusic" data-i18n-title="miniPlayerOpenMusic">
                 <span class="mp-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                <!-- 押すと音楽ページへ行けることが分かるように、右下に「開く」の小さな印 -->
+                <span class="mp-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8"/><path d="M9 8h7v7"/></svg></span>
             </button>
             <div class="mini-player-info">
-                <div class="mini-player-title" id="miniPlayerTitle">---</div>
+                <div class="mini-player-title" id="miniPlayerTitle" onclick="showPage('music')" title="音楽ページに戻る" data-i18n-title="miniPlayerOpenMusic">---</div>
                 <div class="mini-player-progress-row" id="miniPlayerProgressRow">
                     <div class="mini-player-progress"><span id="miniPlayerProgressFill"></span></div>
                     <span class="mini-player-time" id="miniPlayerTime"></span>
@@ -20306,7 +20407,8 @@
                         aria-label="選択を削除" data-i18n-aria="deleteSelected" title="選択を削除" data-i18n-title="deleteSelected"></button>
                 </div>
 
-                <div class="list-toolbar-row move-row" id="moveGroupRow">
+                <!-- 移動先(まとめてグループを変える)は、記録の編集の中でグループを選べるのでやめた。中身は残して出さない -->
+                <div class="list-toolbar-row move-row" id="moveGroupRow" hidden>
                     <div class="move-group-dropdown-wrap" style="flex: 1; min-width: 30px;">
                         <div class="move-group-select-btn" id="moveGroupSelectBtn" tabindex="0" role="button"
                             aria-haspopup="true" onclick="toggleMoveGroupDropdown(event)">
@@ -20895,17 +20997,6 @@
                             <option value="mixed" data-i18n="iconStyleMixed">これまでどおり(ドット絵と線)</option>
                             <option value="dot" data-i18n="iconStyleDot">すべてドット絵</option>
                             <option value="svg" data-i18n="iconStyleSvg">すべて線</option>
-                        </select>
-                        <div class="select-arrow">▾</div>
-                    </div>
-                </div>
-                <div style="margin-bottom: 15px;">
-                    <label for="shapeStyleSelect" style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
-                        data-i18n="shapeStyleSetting">形</label>
-                    <div class="custom-select" style="width: 100%;">
-                        <select id="shapeStyleSelect" onchange="setShapeStyle(this.value)">
-                            <option value="round" data-i18n="shapeStyleRound">まるい(これまでどおり)</option>
-                            <option value="line" data-i18n="shapeStyleLine">線(囲いをなくし、テーマ色の線だけ)</option>
                         </select>
                         <div class="select-arrow">▾</div>
                     </div>
@@ -21896,6 +21987,9 @@
                     // タイマーページ
                     groupPlaceholder: 'グループ名(任意)',
                     addGroup: 'グループを追加',
+                    manualGroupSearch: 'グループを探す',
+                    manualGroupAddNamed: '「{g}」を追加',
+                    manualGroupNone: '見つかりません',
                     addGroupTitle: 'グループを追加',
                     newGroupPlaceholder: '新しいグループ名を入力',
                     groupInputModeSetting: 'グループの入力方式',
@@ -21964,7 +22058,7 @@
                     deleteSelectedConfirm: '選択した{n}件の記録を削除しますか?',
                     deleteConfirmTitle: '削除確認',
                     clearHistory: 'すべての履歴をクリア',
-                    noHistory: 'まだ履歴がありません',
+                    noHistory: 'まだ記録がありません。タイマーで勉強すると、ここに1回ずつ並びます',
                     noSearchResults: '一致する記録が見つかりませんでした',
                     searchHitCount: '{n}件ヒット',
                     hours: '時間',
@@ -21975,7 +22069,7 @@
                     dailyTimelineToday: '今日',
                     dailyTimelinePickerTitle: '日付を選択',
                     dailyTimelineSessions: '{n}セッション',
-                    dailyTimelineNoSessions: 'この日の記録はありません',
+                    dailyTimelineNoSessions: 'この日は積み木なし',
 
                     // 音楽プレイヤー
                     addMusicButton: '音楽を追加',
@@ -22103,7 +22197,7 @@
                     chartDeltaMonth: '前の月より {d}',
                     chartDeltaYear: '前の年より {d}',
                     chartAvgLine: '平均',
-                    chartEmpty: 'この期間の記録はまだありません',
+                    chartEmpty: 'この期間は積み木なし',
                     chartRangeLabel: '表示期間',
                     chartRangeWeek: '週',
                     chartRangeMonth: '月',
@@ -22301,8 +22395,8 @@
                     sessionMemoTitle: 'やったことをメモ',
                     sessionMemoPlaceholder: '例: 英単語 50個、数学の問題集 p.20〜',
                     sessionMemoSkip: 'メモしない',
-                    sessionGreetingSetting: '時間帯に合わせたメッセージを表示',
-                    sessionGreetingNote: '止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。',
+                    sessionGreetingSetting: '記録からの一言を表示',
+                    sessionGreetingNote: '止まっているあいだ、タイマーの下に「きのうは1時間20分」「3日続いています」のような、記録からの一言を出します。記録がまだないときは、あいさつだけです。',
                     longSessionNotice: '24時間以上計測が続いています。止め忘れていたら、終えたあとに「終わりの時刻を直す」で、実際にやめた時刻に直せます',
                     timeFixStartTitle: '始めた時刻を直す',
                     timeFixEndTitle: '終わった時刻を直す',
@@ -22362,7 +22456,7 @@
                     weekStudyDays: '勉強した日',
                     weekDaysValue: '{n}日',
                     weekBlocks: '積んだ積み木',
-                    weekEmpty: 'この週の記録はありません',
+                    weekEmpty: 'この週は積み木なし',
                     weekShortcut: '今週',
                     heatmapTitle: '積み上げカレンダー',
                     heatmapLess: '少ない',
@@ -22376,9 +22470,6 @@
                     groupColorChange: '色を変える',
                     iconStyleSetting: 'アイコン',
                     iconStyleDot: 'すべてドット絵',
-                    shapeStyleSetting: '形',
-                    shapeStyleRound: 'まるい(これまでどおり)',
-                    shapeStyleLine: '線(囲いをなくし、テーマ色の線だけ)',
                     iconStyleMixed: 'これまでどおり(ドット絵と線)',
                     iconStyleSvg: 'すべて線',
                     burstToday: '今日',
@@ -23034,10 +23125,10 @@
 
                     // 音楽プレイヤー - 追加
                     addFilesMessage: 'ファイルを追加してください',
-                    emptyPlaylist: 'このプレイリストはまだ空です',
+                    emptyPlaylist: 'まだ1曲も入っていません',
 
                     // ToDoリスト - 追加
-                    noTasks: 'タスクがありません',
+                    noTasks: 'タスクはありません。上の欄から足せます',
                     newTask: '新しいタスクを入力',
 
 
@@ -23134,6 +23225,9 @@
                     // Timer Page
                     groupPlaceholder: 'Group name (optional)',
                     addGroup: 'Add Group',
+                    manualGroupSearch: 'Find a group',
+                    manualGroupAddNamed: 'Add "{g}"',
+                    manualGroupNone: 'Not found',
                     addGroupTitle: 'Add Group',
                     newGroupPlaceholder: 'Enter group name',
                     groupInputModeSetting: 'Group input method',
@@ -23197,7 +23291,7 @@
                     cancelButton: 'Cancel',
                     graphTitle: 'Study Time Graph',
                     clearHistory: 'Clear All History',
-                    noHistory: 'No history yet',
+                    noHistory: 'Nothing here yet. Each session you time shows up here',
                     noSearchResults: 'No records match your search',
                     searchHitCount: '{n} hits',
                     hours: 'hours',
@@ -23208,7 +23302,7 @@
                     dailyTimelineToday: 'Today',
                     dailyTimelinePickerTitle: 'Select date',
                     dailyTimelineSessions: '{n} sessions',
-                    dailyTimelineNoSessions: 'No sessions on this day',
+                    dailyTimelineNoSessions: 'No blocks this day',
 
                     // Music Player
                     addMusicButton: 'Add Music',
@@ -23336,7 +23430,7 @@
                     chartDeltaMonth: '{d} vs previous month',
                     chartDeltaYear: '{d} vs previous year',
                     chartAvgLine: 'avg',
-                    chartEmpty: 'No records in this period yet',
+                    chartEmpty: 'No blocks in this period',
                     chartRangeLabel: 'Range',
                     chartRangeWeek: 'Week',
                     chartRangeMonth: 'Month',
@@ -23507,8 +23601,8 @@
                     sessionMemoTitle: 'What did you do?',
                     sessionMemoPlaceholder: 'e.g. 50 vocabulary words, math workbook p.20-',
                     sessionMemoSkip: 'Skip',
-                    sessionGreetingSetting: 'Show a message for the time of day',
-                    sessionGreetingNote: 'While the timer is stopped, shows a short message below it that fits the morning, afternoon or night.',
+                    sessionGreetingSetting: 'Show a note from your records',
+                    sessionGreetingNote: 'While the timer is stopped, shows a short note below it from your records, like "1h 20m yesterday" or "3-day streak". Before you have any records, it just says hello.',
                     longSessionNotice: 'This session has been running for over 24 hours. If you forgot to stop it, end it and use "Fix the end time" to set when you actually stopped.',
                     timeFixStartTitle: 'Fix the start time',
                     timeFixEndTitle: 'Fix the end time',
@@ -23568,7 +23662,7 @@
                     weekStudyDays: 'Study days',
                     weekDaysValue: '{n}',
                     weekBlocks: 'Blocks stacked',
-                    weekEmpty: 'No records this week',
+                    weekEmpty: 'No blocks this week',
                     weekShortcut: 'This week',
                     heatmapTitle: 'Study calendar',
                     heatmapLess: 'Less',
@@ -23582,9 +23676,6 @@
                     groupColorChange: 'Change color',
                     iconStyleSetting: 'Icons',
                     iconStyleDot: 'All pixel art',
-                    shapeStyleSetting: 'Shape',
-                    shapeStyleRound: 'Round (default)',
-                    shapeStyleLine: 'Line (no boxes, accent underline only)',
                     iconStyleMixed: 'Classic (pixel art + line)',
                     iconStyleSvg: 'All line',
                     burstToday: 'Today',
@@ -24189,7 +24280,7 @@
 
                     // Music Player - Additional
                     addFilesMessage: 'Please add files',
-                    emptyPlaylist: 'This playlist is empty',
+                    emptyPlaylist: 'No songs yet',
 
                     deleteTaskConfirm: 'Are you sure you want to delete this task?',
                     deleteMusicConfirm: 'Are you sure you want to delete this music file?',
@@ -24198,7 +24289,7 @@
                     nextButton: 'Next',
 
                     // ToDo List - Additional
-                    noTasks: 'No tasks',
+                    noTasks: 'No tasks. Add one above',
                     newTask: 'Enter a new task',
 
 
@@ -24335,14 +24426,14 @@
                 todoNotifyNeedsTime: '時刻を決めると、その時刻に通知できます',
                 todoEditTextLabel: 'タスクの名前',
                 todoFilterLabel: '表示するタスク',
-                todoFilterEmpty: '当てはまるタスクがありません',
+                todoFilterEmpty: '繰り返しのタスクはありません',
                 todoSecOverdue: '期限切れ',
                 todoSecToday: '今日',
                 todoSecUpcoming: 'これから',
                 todoSecDone: '完了',
                 historyPauseSummary: '休み {n}回・{t}',
                 historyDayTotal: '合計 {t}',
-                groupStatsEmpty: 'この期間の記録はまだありません',
+                groupStatsEmpty: 'この期間は積み木なし',
                 historyShowMore: 'もっと見る(あと{n}件)',
                 historySelectLabel: 'この記録を選ぶ',
                 dailyTimelineCount: '{n}回',
@@ -24356,7 +24447,7 @@
                 todoTodayLeftAria: '残り{n}件',
                 todoTodayLeft: '{n}件',
                 todoTodayAllDone: '今日のぶんは全部おわりました',
-                todoTodayNone: '今日のタスクはありません',
+                todoTodayNone: '今日のタスクはなし',
                 todoTodayProgress: '{t}件中 {d}件 完了',
                 todoTodayOverdue: '期限切れ {n}件を見る',
                 todoClearDone: '完了したものを片づける',
@@ -24436,14 +24527,14 @@
                 todoNotifyNeedsTime: 'Set a time to get a reminder at that time',
                 todoEditTextLabel: 'Task name',
                 todoFilterLabel: 'Tasks to show',
-                todoFilterEmpty: 'No matching tasks',
+                todoFilterEmpty: 'No repeating tasks',
                 todoSecOverdue: 'Overdue',
                 todoSecToday: 'Today',
                 todoSecUpcoming: 'Upcoming',
                 todoSecDone: 'Done',
                 historyPauseSummary: '{n} breaks · {t}',
                 historyDayTotal: 'Total {t}',
-                groupStatsEmpty: 'No records in this period yet',
+                groupStatsEmpty: 'No blocks in this period',
                 historyShowMore: 'Show more ({n} left)',
                 historySelectLabel: 'Select this record',
                 dailyTimelineCount: '{n} sessions',
@@ -33747,6 +33838,7 @@
                 });
                 const weekdayOf = date => date.toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'ja-JP', { weekday: 'short' });
                 let lastDay = null;
+                const editBtn = historyEditBtnHtml;
                 let html = '';
                 shown.forEach(item => {
                     const actualIndex = allHistoryItems.indexOf(item);
@@ -33767,8 +33859,9 @@
                             html += `<div class="hday-head"><span class="hday-date">${dayKey}<span class="hday-week">${escapeHtml(weekdayOf(start))}</span></span>`
                                 + `<span class="hday-total">${getText('historyDayTotal').replace('{t}', formatGroupDuration(dayTotals.get(dayKey) || 0))}</span></div>`;
                         }
-                        html += `<div class="history-item hrec hrec-compact ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})">`
+                        html += `<div class="history-item hrec hrec-compact ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})" ondblclick="editHistoryRecord(event, ${actualIndex})">`
                             + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
+                            + editBtn(actualIndex)
                             + `<div class="hrec-row"><div class="hrec-time history-item-time">${formatDateTime(start)}<span class="hrec-dash">–</span>${endText}</div>`
                             + `<div class="hrec-dur history-item-duration">${buildRecordDurationHtml(item.duration)}</div></div>`
                             + buildHistoryTimelineHtml(item, start, end)
@@ -33779,8 +33872,9 @@
                         return;
                     }
                     const dayTotal = '';
-                    html += `<div class="history-item hrec ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})">`
+                    html += `<div class="history-item hrec ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})" ondblclick="editHistoryRecord(event, ${actualIndex})">`
                         + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
+                        + editBtn(actualIndex)
                         + `<div class="history-item-date">${dayKey}<span class="hday-week">${escapeHtml(weekdayOf(start))}</span>${dayTotal}</div>`
                         + `<div class="hrec-time history-item-time">${formatDateTime(start)}<span class="hrec-dash">–</span>${endText}</div>`
                         + `<div class="hrec-dur history-item-duration"><span class="hrec-dur-label">${getText('studyTime')}</span>${buildRecordDurationHtml(item.duration)}</div>`
@@ -33855,6 +33949,26 @@
                 input.blur();
             }
 
+            // PC: リストで選んでいるあいだのキー操作。Esc 解除・Delete 削除・E 編集・Ctrl(⌘)+A すべて選択
+            document.addEventListener('keydown', (e) => {
+                const page = document.getElementById('listPage');
+                if (!page || !page.classList.contains('active') || e.isComposing) return;
+                const t = e.target;
+                if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+                if (document.querySelector('.custom-confirm-overlay.show')) return;
+                const n = selectedItems.size;
+                if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    const total = document.querySelectorAll('#historyList .history-item').length;
+                    if (getVisibleSelectedHistoryIndices().length < total) toggleSelectAll();
+                    return;
+                }
+                if (!n || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === 'Escape') { e.preventDefault(); cancelSelection(); }
+                else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+                else if (e.key.toLowerCase() === 'e' && n === 1 && isManualRecordEnabled()) { e.preventDefault(); editSelectedRecord(); }
+            });
+
             function cancelSelection() {
                 if (selectedItems.size === 0) return;
                 selectedItems.clear();
@@ -33877,6 +33991,23 @@
             })();
 
             let lastHistorySelectedIndex = null;
+
+            // PC: 記録にマウスを乗せると出る「編集」ボタンと、ダブルクリックで、選ばずにそのまま編集を開く(手動入力がオンのとき)
+            function historyEditBtnHtml(index) {
+                if (!isManualRecordEnabled()) return '';
+                const label = escapeHtml(getText('manualEditButton'));
+                return `<button type="button" class="hrec-edit-btn" onclick="editHistoryRecord(event, ${index})" aria-label="${label}" title="${label}">`
+                    + `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`;
+            }
+
+            function editHistoryRecord(event, index) {
+                if (event) { event.stopPropagation(); event.preventDefault(); }
+                if (!isManualRecordEnabled()) return;
+                // ダブルクリックの2回のクリックで、選択は入って出てもとどおりになっている
+                const sel = window.getSelection && window.getSelection();
+                if (sel && sel.removeAllRanges) sel.removeAllRanges();
+                openManualRecord(index);
+            }
 
             function toggleSelection(event, index) {
                 if (event) event.stopPropagation();
@@ -34462,6 +34593,9 @@
 
             // グループ: 設定の「グループの入力方式」が「選択」ならチップで選ぶ(＋で新しいグループ)、
             // 「テキスト入力」なら、タイマーと同じく「数学, 英語」のように文字で入れる
+            // 記録の編集の「グループ」: 選んでいるものを先に並べる。グループが多いときは、上の欄で探せる
+            // (探した名前がなければ、そのまま「〇〇を追加」で新しく作れる)
+            const MANUAL_GROUP_SEARCH_MIN = 8;
             function renderManualRecordGroups() {
                 const box = document.getElementById('manualRecordGroups');
                 const text = document.getElementById('manualRecordGroupText');
@@ -34471,32 +34605,74 @@
                 box.hidden = !select;
                 if (text) text.hidden = select;
                 if (!select) { box.innerHTML = ''; return; }
-                const names = [...new Set([...getAllKnownGroups(), ...st.groups])];
+                const all = [...new Set([...getAllKnownGroups(), ...st.groups])];
+                const many = all.length > MANUAL_GROUP_SEARCH_MIN;
+                box.classList.toggle('is-many', many);
+                if (st.groupQuery === undefined) st.groupQuery = '';
+                box.innerHTML = (many
+                    ? `<div class="manual-group-search"><input type="search" class="manual-group-search-input" autocomplete="off" enterkeyhint="done"`
+                        + ` placeholder="${escapeHtml(getText('manualGroupSearch'))}" aria-label="${escapeHtml(getText('manualGroupSearch'))}" value="${escapeHtml(st.groupQuery)}"></div>`
+                    : '')
+                    + '<div class="manual-group-chips"></div>';
+                const list = box.querySelector('.manual-group-chips');
+                const input = box.querySelector('.manual-group-search-input');
                 const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-                box.innerHTML = names.map((g, i) =>
-                    `<button type="button" class="manual-record-chip" data-i="${i}" aria-pressed="${st.groups.has(g)}">${escapeHtml(g)}</button>`
-                ).join('') + `<button type="button" class="manual-record-chip manual-record-chip-add">${plus}<span>${escapeHtml(getText('addGroup'))}</span></button>`;
-                box.querySelectorAll('.manual-record-chip[data-i]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const g = names[parseInt(btn.dataset.i, 10)];
-                        if (st.groups.has(g)) st.groups.delete(g);
-                        else st.groups.add(g);
-                        btn.setAttribute('aria-pressed', String(st.groups.has(g)));
-                    });
-                });
-                box.querySelector('.manual-record-chip-add').addEventListener('click', async () => {
-                    const name = await openTextPrompt({
-                        title: getText('addGroupTitle'),
-                        placeholder: getText('newGroupPlaceholder'),
-                        okLabel: getText('addButton'),
-                        hint: (v) => getAllKnownGroups().includes(v) ? getText('groupExistsSelect') : ''
-                    });
-                    if (name === null || !manualRecordState) return;
+                const addGroup = (name) => {
                     const clean = String(name).replace(/[,、\s]+/g, ' ').trim();
-                    if (!clean) return;
+                    if (!clean || !manualRecordState) return;
                     manualRecordState.groups.add(clean);
+                    manualRecordState.groupQuery = '';
                     renderManualRecordGroups();
-                });
+                };
+                const draw = () => {
+                    const q = st.groupQuery.trim().toLowerCase();
+                    // 選んでいるもの → ほか(もとの並び)。探しているときは名前に含むものだけ
+                    const names = [...all.filter(g => st.groups.has(g)), ...all.filter(g => !st.groups.has(g))]
+                        .filter(g => !q || g.toLowerCase().includes(q));
+                    const exact = q && all.some(g => g.toLowerCase() === q);
+                    let html = names.map(g => `<button type="button" class="manual-record-chip" data-g="${escapeHtml(g)}" aria-pressed="${st.groups.has(g)}">${escapeHtml(g)}</button>`).join('');
+                    if (q && !exact) {
+                        html += `<button type="button" class="manual-record-chip manual-record-chip-add" data-new="1">${plus}<span>${escapeHtml(getText('manualGroupAddNamed').replace('{g}', st.groupQuery.trim()))}</span></button>`;
+                    } else if (!q) {
+                        html += `<button type="button" class="manual-record-chip manual-record-chip-add">${plus}<span>${escapeHtml(getText('addGroup'))}</span></button>`;
+                    }
+                    if (!html) html = `<span class="manual-group-none">${escapeHtml(getText('manualGroupNone'))}</span>`;
+                    list.innerHTML = html;
+                    list.querySelectorAll('.manual-record-chip[data-g]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const g = btn.dataset.g;
+                            if (st.groups.has(g)) st.groups.delete(g);
+                            else st.groups.add(g);
+                            btn.setAttribute('aria-pressed', String(st.groups.has(g)));
+                        });
+                    });
+                    const add = list.querySelector('.manual-record-chip-add');
+                    if (add && add.dataset.new) add.addEventListener('click', () => addGroup(st.groupQuery));
+                    else if (add) add.addEventListener('click', async () => {
+                        const name = await openTextPrompt({
+                            title: getText('addGroupTitle'),
+                            placeholder: getText('newGroupPlaceholder'),
+                            okLabel: getText('addButton'),
+                            hint: (v) => getAllKnownGroups().includes(v) ? getText('groupExistsSelect') : ''
+                        });
+                        if (name !== null) addGroup(name);
+                    });
+                };
+                draw();
+                if (input) {
+                    input.addEventListener('input', () => { st.groupQuery = input.value; draw(); });
+                    // Enter: ぴったりの名前があればそれを選ぶ、なければ新しく作る
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key !== 'Enter' || e.isComposing) return;
+                        e.preventDefault();
+                        e.stopPropagation(); // 小窓の「Enter で保存」まで届かないように
+                        const q = input.value.trim();
+                        if (!q) return;
+                        const hit = all.find(g => g.toLowerCase() === q.toLowerCase());
+                        if (hit) { st.groups.add(hit); st.groupQuery = ''; renderManualRecordGroups(); box.querySelector('.manual-group-search-input')?.focus(); }
+                        else addGroup(q);
+                    });
+                }
             }
 
             function readManualRecordGroups() {
@@ -34877,22 +35053,82 @@
                 return `<div class="hrec-memo">${escapeHtml(item.memo)}</div>`;
             }
 
-            // ── 止まっているあいだの、時間帯に合わせた一言(はじめはオン) ──
+            // ── 止まっているあいだの一言(はじめはオン) ──
+            // 励ましの決まり文句ではなく、記録から言えることだけを出す。記録がまだなければ、時間帯のあいさつだけ
             const SESSION_GREETINGS = {
                 ja: {
-                    morning: ['おはようございます。今日も一つずつ', '朝は集中しやすい時間です', '新しい一日の始まりです', 'おはようございます。今日は何から始めますか?', '朝の一歩が、一日をつくります'],
-                    day: ['こんにちは。今日も少しずつ', '一つ終わらせると、次が楽になります', 'こんにちは。自分のペースで', '小さな積み重ねが力になります', 'こんにちは。いい時間になりますように'],
-                    evening: ['こんばんは。今日もおつかれさまです', '夜は静かで集中しやすい時間です', '少しずつでも、積んだ分は残ります', 'こんばんは。今日はどんな一日でしたか?', '今日の積み重ねが、明日につながります'],
-                    night: ['遅くまでおつかれさまです', '静かな夜です', '今日もおつかれさまでした', '今日の積み重ねは、ちゃんと残っています', '夜も更けてきました']
+                    hello: { morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: '夜おそくまで、おつかれさまです' },
+                    today: '今日はここまで {t}',
+                    todayBest: '今日は {t}。今年いちばん長い日です',
+                    yesterday: 'きのうは {t}',
+                    streakGo: '{n}日続いています。今日で{m}日目',
+                    streakNow: '今日で{n}日続けて勉強しています',
+                    weekLeft: '先週まで、あと {t}',
+                    weekOver: '今週はもう先週をこえました({t})',
+                    weekTotal: '今週はここまで {t}',
+                    since: '前に勉強したのは{d}日前です',
+                    blocks: '積み木はいま {n}個'
                 },
                 en: {
-                    morning: ['Good morning. One step at a time', 'Mornings are great for focus', 'A fresh start to the day', 'Good morning. What\'s first today?', 'A small step now shapes the day'],
-                    day: ['Good afternoon. A little at a time', 'Finishing one thing makes the next easier', 'Good afternoon. At your own pace', 'Small steps add up', 'Hope it\'s a good session'],
-                    evening: ['Good evening. Nice work today', 'Quiet evenings are good for focus', 'Even small progress stays with you', 'Good evening. How was your day?', 'Today\'s effort carries into tomorrow'],
-                    night: ['Working late tonight', 'A quiet night', 'Great work today', 'Today\'s progress counts', 'It\'s getting late']
+                    hello: { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Up late tonight' },
+                    today: '{t} so far today',
+                    todayBest: '{t} today, your longest day this year',
+                    yesterday: '{t} yesterday',
+                    streakGo: '{n}-day streak. Today would make {m}',
+                    streakNow: '{n} days in a row, including today',
+                    weekLeft: '{t} to go to match last week',
+                    weekOver: 'Already past last week ({t})',
+                    weekTotal: '{t} so far this week',
+                    since: 'Last session was {d} days ago',
+                    blocks: '{n} blocks stacked'
                 }
             };
-            let sessionGreetingCache = null; // { band, lang, text }: 同じ時間帯のあいだは同じ一言を出す
+            let sessionGreetingCache = null; // { key, text }: 時間帯・日付・記録が同じあいだは同じ一言を出す
+
+            // 記録から言えることを集める(どれも当たっていることだけ)
+            function collectSessionFacts(lang) {
+                const L = SESSION_GREETINGS[lang];
+                const byDate = getStudyMsByDate();
+                const keys = Object.keys(byDate).filter(k => byDate[k] > 0);
+                if (!keys.length) return [];
+                const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+                const t = ms => formatChartHours(ms / 3600000);
+                const day = (offset) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset); return toLocalDateKey(d); };
+                const facts = [];
+                const todayMs = byDate[day(0)] || 0;
+                const yMs = byDate[day(-1)] || 0;
+                if (todayMs >= 60000) {
+                    const year = String(new Date().getFullYear());
+                    const best = Math.max(...keys.filter(k => k.startsWith(year)).map(k => byDate[k]));
+                    const days = keys.filter(k => k.startsWith(year)).length;
+                    facts.push(days >= 5 && todayMs >= best ? fill(L.todayBest, { t: t(todayMs) }) : fill(L.today, { t: t(todayMs) }));
+                } else if (yMs >= 60000) {
+                    facts.push(fill(L.yesterday, { t: t(yMs) }));
+                }
+                // 続いている日数(今日まだなら、きのうまで)
+                let n = 0;
+                for (let o = todayMs > 0 ? 0 : -1; (byDate[day(o)] || 0) > 0; o--) n++;
+                if (n >= 2) facts.push(todayMs > 0 ? fill(L.streakNow, { n }) : fill(L.streakGo, { n, m: n + 1 }));
+                // 今週(月曜から)と先週
+                const now = new Date();
+                const dow = (now.getDay() + 6) % 7;
+                let thisWeek = 0, lastWeek = 0;
+                for (let o = 0; o <= dow; o++) thisWeek += byDate[day(-o)] || 0;
+                for (let o = dow + 1; o <= dow + 7; o++) lastWeek += byDate[day(-o)] || 0;
+                if (lastWeek >= 600000 && thisWeek < lastWeek && dow >= 2) facts.push(fill(L.weekLeft, { t: t(lastWeek - thisWeek) }));
+                else if (lastWeek >= 600000 && thisWeek >= lastWeek) facts.push(fill(L.weekOver, { t: t(thisWeek) }));
+                else if (thisWeek >= 600000 && todayMs < thisWeek) facts.push(fill(L.weekTotal, { t: t(thisWeek) }));
+                // しばらく空いたとき
+                if (!todayMs && !yMs) {
+                    const last = keys.sort().pop();
+                    const gap = Math.round((new Date(day(0) + 'T12:00:00') - new Date(last + 'T12:00:00')) / 86400000);
+                    if (gap >= 2) facts.push(fill(L.since, { d: gap }));
+                }
+                const total = Object.values(byDate).reduce((a, b) => a + b, 0);
+                const blocks = Math.floor(total / 1800000);
+                if (blocks >= 1) facts.push(fill(L.blocks, { n: blocks.toLocaleString() }));
+                return facts;
+            }
 
             function isSessionGreetingEnabled() {
                 return getData('session_greeting_enabled') !== 'false';
@@ -34922,10 +35158,11 @@
             function pickSessionGreeting() {
                 const band = getSessionGreetingBand();
                 const lang = currentLanguage === 'en' ? 'en' : 'ja';
-                if (sessionGreetingCache && sessionGreetingCache.band === band && sessionGreetingCache.lang === lang) return sessionGreetingCache.text;
-                const list = SESSION_GREETINGS[lang][band];
-                const text = list[Math.floor(Math.random() * list.length)];
-                sessionGreetingCache = { band, lang, text };
+                const key = [band, lang, toLocalDateKey(new Date()), (getData('studyHistory') || '').length].join('|');
+                if (sessionGreetingCache && sessionGreetingCache.key === key) return sessionGreetingCache.text;
+                const facts = collectSessionFacts(lang);
+                const text = facts.length ? facts[Math.floor(Math.random() * facts.length)] : SESSION_GREETINGS[lang].hello[band];
+                sessionGreetingCache = { key, band, text };
                 return text;
             }
 
@@ -35501,9 +35738,9 @@
                 applyIconStyle();
             }
 
-            // 形: 'round' まるい(標準)/ 'line' 線(塗りと囲いをなくし、テーマ色の下線だけ)
-            // v1.27.0H で「ドット」をなくした。前に 'dot' にしていた人は、まるいにもどる
-            const SHAPE_STYLES = ['round', 'line'];
+            // 形: いまは 'round'(まるい)だけ。v1.27.0H で「ドット」を、v1.27.0L で「線」をなくした。
+            // 前にどちらかにしていた人も、まるいにもどる(設定の欄も出さない)
+            const SHAPE_STYLES = ['round'];
 
             function getShapeStyle() {
                 const v = getData('shape_style');
@@ -36357,9 +36594,11 @@
                 const gsHead = `<div class="group-stats-head"><h2>${getText('groupStats')}</h2><div class="chart-range" role="group" aria-label="${escapeHtml(getText('chartRangeLabel'))}">${gsRangeBtns}</div></div>`;
                 if (history.length > 0 && Object.keys(groups).length === 0) {
                     groupStatsSelector.innerHTML = gsHead;
+                    syncChartRangePill(groupStatsSelector.querySelector('.chart-range'));
                     groupStats.innerHTML = `<div class="group-stats-card group-stats-empty">${getText('groupStatsEmpty')}</div>`;
                 } else if (Object.keys(groups).length > 0) {
                     groupStatsSelector.innerHTML = gsHead;
+                    syncChartRangePill(groupStatsSelector.querySelector('.chart-range'));
                     // 1枚のカードに並べ、いちばん長いグループを基準にした棒で比べられるようにする
                     const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
                     const maxDuration = entries[0][1] || 1;
@@ -36694,6 +36933,27 @@
             }
 
             // ── 下に出るバー ──
+            // 中身の列のまん中を --col-x に入れておく(下のバーや小窓を列の上に出すため)。寄せていないときは付けない
+            function updateColumnCenter() {
+                const body = document.body;
+                const c = document.querySelector('.container');
+                const shifted = /(^|\s)(bg-content-(left|right)|bg-layout-frame-(left|right))(\s|$)/.test(body.className);
+                const r = c ? c.getBoundingClientRect() : null;
+                if (!shifted || !r || r.width < 200 || window.innerWidth < 1000) {
+                    // 変わるときだけ class をさわる(さわるたびに下の見張りが動くので)
+                    if (body.classList.contains('has-col-x')) body.classList.remove('has-col-x');
+                    body.style.removeProperty('--col-x');
+                    return;
+                }
+                body.style.setProperty('--col-x', Math.round(r.left + r.width / 2) + 'px');
+                if (!body.classList.contains('has-col-x')) body.classList.add('has-col-x');
+            }
+            window.addEventListener('resize', updateColumnCenter);
+            window.addEventListener('load', updateColumnCenter);
+            // 「中身の位置」を変えたときも(body の class が変わる)追いかける
+            new MutationObserver(() => requestAnimationFrame(updateColumnCenter))
+                .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
             function showUndoBar(entry) {
                 const bar = document.getElementById('undoBar');
                 if (!bar) return;
@@ -41707,6 +41967,42 @@
                 });
             }
 
+            // 期間の切り替え(週・月・年・全期間)の、選んでいるボタンの下の板を動かす。
+            // グループ統計のように切り替えのたびに作り直されるものも、前の位置(id のある親ごとに覚える)からすべらせる
+            const chartRangePillPrev = new WeakMap();
+            const chartRangeResizeObserver = window.ResizeObserver
+                // 大きさが本当に変わったとき(見えていなかったのが見えた・文字が変わった)だけ置き直す。
+                // つけた直後の1回目の知らせで、すべっている途中の板を止めないように
+                ? new ResizeObserver(entries => entries.forEach(e => {
+                    if (e.target.offsetWidth !== e.target._pillW) syncChartRangePill(e.target, false);
+                }))
+                : null;
+            function syncChartRangePill(range, animate = true) {
+                if (!range) return;
+                let pill = range.querySelector(':scope > .chart-range-pill');
+                const fresh = !pill;
+                if (fresh) {
+                    pill = document.createElement('span');
+                    pill.className = 'chart-range-pill';
+                    pill.setAttribute('aria-hidden', 'true');
+                    range.prepend(pill);
+                    range.classList.add('has-pill');
+                    if (chartRangeResizeObserver) chartRangeResizeObserver.observe(range);
+                }
+                range._pillW = range.offsetWidth;
+                const btn = range.querySelector('.chart-range-btn.active');
+                if (!btn || !btn.offsetWidth) { pill.style.opacity = '0'; return; }
+                const to = { x: btn.offsetLeft, w: btn.offsetWidth };
+                const home = range.closest('[id]');
+                const prev = home ? chartRangePillPrev.get(home) : null;
+                const place = (q) => { pill.style.width = q.w + 'px'; pill.style.transform = `translateX(${q.x}px)`; };
+                const jump = (q) => { pill.style.transition = 'none'; place(q); pill.style.opacity = '1'; void pill.offsetWidth; pill.style.transition = ''; };
+                if (!animate || prefersReducedMotion()) jump(to);
+                else if (fresh) { if (prev) { jump(prev); place(to); } else jump(to); }
+                else { pill.style.opacity = '1'; place(to); }
+                if (home) chartRangePillPrev.set(home, to);
+            }
+
             // 見出し行(期間の切り替え)と、‹ 期間 › の行を更新する
             function renderChartHead(canvas, h) {
                 const outer = ensureChartScrollWrap(canvas);
@@ -41716,6 +42012,7 @@
                     btn.classList.toggle('active', on);
                     btn.setAttribute('aria-pressed', String(on));
                 });
+                outer.querySelectorAll('.chart-range').forEach(r => syncChartRangePill(r));
                 const nav = outer.querySelector('.chart-nav');
                 if (!nav) return;
                 nav.querySelector('.chart-nav-label').textContent = h.title;
@@ -47683,6 +47980,27 @@
                 }, { passive: true });
             }
 
+            // 指をはなした場所から、決まった角まですっと動かす(いきなり飛ぶと、どこへ行ったか分かりにくい)。
+            // 位置はもう角に置いてあるので、ずれの分だけ transform で戻してから 0 へ動かす。動画の枠も毎フレーム追いかける
+            function settleMiniPlayer(popup, fromRect) {
+                const to = popup.getBoundingClientRect();
+                const dx = fromRect.left - to.left, dy = fromRect.top - to.top;
+                if (prefersReducedMotion() || Math.hypot(dx, dy) < 2) { repositionYtPlayer(); return; }
+                const DUR = 340;
+                popup.style.transition = 'none';
+                popup.style.transform = `translate(${dx}px, ${dy}px)`;
+                void popup.offsetWidth;
+                popup.style.transition = `transform ${DUR}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease`;
+                popup.style.transform = '';
+                const end = performance.now() + DUR + 40;
+                const follow = (now) => {
+                    repositionYtPlayer();
+                    if (now < end && !popup.classList.contains('dragging')) requestAnimationFrame(follow);
+                    else popup.style.transition = '';
+                };
+                requestAnimationFrame(follow);
+            }
+
             function initMiniPlayerDrag() {
                 const popup = document.getElementById('miniPlayerPopup');
                 const handle = document.getElementById('miniPlayerDragHandle');
@@ -47716,6 +48034,9 @@
                     popup.classList.add('dragging');
 
                     const rect = popup.getBoundingClientRect();
+                    // 角へ動いている途中でつかんだら、今見えている場所からそのまま運ぶ
+                    popup.style.transition = 'none';
+                    popup.style.transform = '';
                     startPX = e.clientX;
                     startPY = e.clientY;
                     startLeft = rect.left;
@@ -47750,6 +48071,7 @@
                     if (!isDragging) return;
                     isDragging = false;
                     popup.classList.remove('dragging');
+                    popup.style.transition = '';
 
                     const rect = popup.getBoundingClientRect();
 
@@ -47773,7 +48095,7 @@
                         const posSelect = document.getElementById('miniPlayerPositionSelect');
                         if (posSelect) posSelect.value = corner;
                         applyMiniPlayerPosition();
-                        repositionYtPlayer();
+                        settleMiniPlayer(popup, rect);
                     }
                 });
 
