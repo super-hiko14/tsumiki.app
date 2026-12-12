@@ -1189,34 +1189,97 @@
             display: none !important;
         }
 
-        /* PC(マウス): 選んでいるあいだは、中身の列の上のはしに細い1行のバーを出す。
-           押す場所が近く、下に大きく浮かぶ板より目ざわりにならない。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
+        /* 選んだ記録の合計時間は、幅のあるPCだけで出す */
+        .list-selection-total {
+            display: none;
+        }
+
+        /* PC(マウス): 画面に浮かべず、リストの上の「グループ・並び替え」の行を、その場で選択の操作の行に入れ替える。
+           高さは同じなので、押した記録の位置はずれない。下へスクロールすると、検索欄は上へ流れ、この行だけが画面の上に残る
+           (検索欄の高さ+すき間ぶん、上にはみ出したところで止める)。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
         @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
-            .list-selection-bar,
-            body.has-col-x .list-selection-bar {
-                left: var(--col-x, 50%);
-                top: 14px;
+            #listPage.list-selecting .list-toolbar {
+                position: sticky;
+                top: -54px;
+                z-index: 20;
+            }
+
+            #listPage.list-selecting .list-filter-row {
+                display: none;
+            }
+
+            /* 絞り込みの件数は、入れ替えた行の下に残す(高さを変えないため、選んでいるあいだは見えないだけ) */
+            #listPage.list-selecting .list-search-summary {
+                order: 2;
+                visibility: hidden;
+            }
+
+            #listPage .list-selection-bar,
+            body.has-col-x #listPage .list-selection-bar {
+                position: relative;
+                left: auto;
+                top: auto;
                 bottom: auto;
-                width: min(520px, calc(100% - 24px));
-                padding: 5px 6px 5px 8px;
+                order: 1;
+                width: 100%;
+                height: var(--field-h, 48px);
+                padding: 0 6px 0 6px;
+                border: none;
                 border-radius: 999px;
-                transform: translate(-50%, -12px);
-                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+                box-shadow: none;
+                display: none;
+                transform: none;
+                transition: none;
             }
 
-            .list-selection-bar.active {
-                transform: translate(-50%, 0);
+            #listPage .list-selection-bar.active {
+                display: flex;
+                justify-content: center;
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: none;
+                animation: listSelBarIn 0.18s ease both;
             }
 
-            .list-selection-bar .list-action-btn,
-            .list-selection-bar .list-selection-close,
-            .list-selection-bar .trash-btn {
-                height: 34px;
+            /* 記録(パネル色)の上に重なっても見分けられるよう、テーマカラーを少し混ぜた色にする */
+            .light #listPage .list-selection-bar {
+                background-color: color-mix(in srgb, var(--primary-color) 18%, var(--bg-light));
+            }
+
+            .dark #listPage .list-selection-bar {
+                background-color: color-mix(in srgb, var(--primary-color-dark) 22%, var(--bg-dark));
+            }
+
+            #listPage .list-selection-bar .list-toolbar-row.selection-row {
+                gap: 6px;
+            }
+
+            #listPage .list-selection-bar .list-action-btn,
+            #listPage .list-selection-bar .list-selection-close,
+            #listPage .list-selection-bar .trash-btn {
+                height: 36px;
+            }
+
+            #listPage .list-selection-bar .list-action-btn {
+                padding: 0 16px;
+            }
+
+            .list-selection-total {
+                display: inline;
+                margin-left: 10px;
+                opacity: 0.65;
+                font-variant-numeric: tabular-nums;
             }
 
             #historyList.selecting {
                 padding-bottom: 0;
             }
+        }
+
+        @keyframes listSelBarIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         /* 下に浮かぶので、移動先の一覧は上向きに開く */
@@ -12361,11 +12424,6 @@
             }
         }
 
-        /* 動画を出しているあいだは、絵の代わりに動画が出るので印もいらない */
-        .mp-video .mp-open {
-            display: none;
-        }
-
         .mp-bars {
             display: flex;
             align-items: center;
@@ -20532,7 +20590,7 @@
                     </svg><span class="list-add-label" data-i18n="manualAddButton">記録を追加</span></button>
                 </div>
 
-                <div class="list-toolbar-row">
+                <div class="list-toolbar-row list-filter-row">
                     <div class="list-filter-selects" id="listFilterSelects">
                         <div class="custom-select">
                             <select id="groupFilter" onchange="loadHistory()" aria-label="グループで絞り込む"
@@ -20567,7 +20625,7 @@
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
                     </button>
-                    <span class="list-selection-count" id="listSelectionCount"></span>
+                    <span class="list-selection-count"><span id="listSelectionCount"></span><span class="list-selection-total" id="listSelectionTotal"></span></span>
                     <button type="button" class="secondary list-action-btn" id="editRecordBtn" hidden
                         onclick="editSelectedRecord()" data-i18n="manualEditButton">編集</button>
                     <button type="button" class="secondary list-action-btn" id="selectAllBtn" onclick="toggleSelectAll()"
@@ -29922,12 +29980,7 @@
                 playlistSelectMode = false;
                 selectedMusicItems.clear();
 
-                const audio = document.getElementById('audioPlayer');
-                if (audio) {
-                    audio.pause();
-                    audio.src = '';
-                }
-                currentMusicIndex = -1;
+                stopCurrentPlayback();
 
                 await loadActivePlaylistFilesFromMeta();
                 persistPlaylists();
@@ -29935,6 +29988,29 @@
                 playEnterAnimation(document.getElementById('playlist'));
                 renderPlaylistManager();
                 updateMusicTitleDisplay();
+                afterPlaybackStopped();
+            }
+
+            // 今の曲を止めて「選んでいない」状態にする。ふつうの曲だけでなく、YouTube / Spotify の埋め込みも止める
+            // (プレイリストを切り替えたり消したりしたとき、前のプレイリストの動画が鳴り続けないように)
+            function stopCurrentPlayback() {
+                const audio = document.getElementById('audioPlayer');
+                if (audio) {
+                    audio.pause();
+                    audio.src = '';
+                }
+                try { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) { }
+                ytPlayerIsPlaying = false;
+                currentMusicIndex = -1;
+                saveData('music_current_track_id', '');
+            }
+
+            // 止めたあと、動画の枠・再生ボタン・ミニプレイヤーを合わせる
+            function afterPlaybackStopped() {
+                updateMusicPlayerModeUI();
+                updatePlayPauseUI(false);
+                syncMiniPlayerUI();
+                updateMiniPlayerVisibility();
             }
 
             function isPlaylistManagerOpen() {
@@ -29991,18 +30067,14 @@
 
                 if (currentPlaylistId === playlistId) {
                     currentPlaylistId = musicPlaylists[0].id;
-                    const audio = document.getElementById('audioPlayer');
-                    if (audio) {
-                        audio.pause();
-                        audio.src = '';
-                    }
-                    currentMusicIndex = -1;
+                    stopCurrentPlayback();
                     await loadActivePlaylistFilesFromMeta();
                 }
 
                 persistPlaylists();
                 loadPlaylist();
                 updateMusicTitleDisplay();
+                afterPlaybackStopped();
                 if (reopen) openPlaylistManager();
                 undoRecord(undoBefore, { label: 'undoDelPlaylist', name: target.name || getText('playlist'), blobIds: undoBlobIds });
             }
@@ -34304,8 +34376,16 @@
                 // 全部選んでいるときは「選択解除」に変える
                 const selectAllBtn = document.getElementById('selectAllBtn');
                 if (selectAllBtn) selectAllBtn.textContent = getText(hasSelection && selectedCount === totalCount ? 'playlistDeselectAll' : 'selectAll');
+                // PC: 選んだ記録の合計時間
+                const totalEl = document.getElementById('listSelectionTotal');
+                if (totalEl) {
+                    const ms = hasSelection ? getVisibleSelectedHistoryIndices().reduce((sum, i) => sum + ((allHistoryItems[i] && allHistoryItems[i].duration) || 0), 0) : 0;
+                    totalEl.textContent = hasSelection ? getText('historyDayTotal').replace('{t}', formatGroupDuration(ms)) : '';
+                }
                 const list = document.getElementById('historyList');
                 if (list) list.classList.toggle('selecting', hasSelection);
+                const page = document.getElementById('listPage');
+                if (page) page.classList.toggle('list-selecting', hasSelection);
             }
 
             // 絞り込みで隠れている記録は、選択が残っていても操作の対象にしない
