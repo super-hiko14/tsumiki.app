@@ -489,6 +489,17 @@
             pointer-events: none;
         }
 
+        /* 上に固定したメニューも、いっしょに隠す(v1.27.3A) */
+        body.menu-fixed-on .menu {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        body.menu-fixed-on.topbar-tucked .menu {
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
         /* 現在時刻の時計(左上のピル) */
 
         .current-clock {
@@ -1200,8 +1211,19 @@
         @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
             #listPage.list-selecting .list-toolbar {
                 position: sticky;
-                top: -54px;
+                top: calc(var(--list-sticky-top, 0px) - 54px);
                 z-index: 20;
+                transition: top 0.2s ease;
+            }
+
+            /* 上に貼りついているあいだ、上へ流れた検索欄は隠す(固定したメニューのすき間から見えないように) */
+            #listPage.list-selecting .list-search-row {
+                transition: opacity 0.15s ease;
+            }
+
+            #listPage.list-selecting.list-toolbar-stuck .list-search-row {
+                opacity: 0;
+                pointer-events: none;
             }
 
             #listPage.list-selecting .list-filter-row {
@@ -20983,6 +21005,13 @@
                     <div class="menu-setting-label" data-i18n="menuPositionLabel">位置</div>
                     <div class="todo-seg" id="menuPositionSeg" role="radiogroup"></div>
                     <div class="menu-setting-note" id="menuPositionNote"></div>
+                    <div class="toggle-item">
+                        <span data-i18n="topbarAutoHideSetting">下へスクロールしたら上のボタンを隠す</span>
+                        <div class="toggle-switch" id="toggleTopbarAutoHide" onclick="toggleTopbarAutoHideSetting()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="menu-setting-note" data-i18n="topbarAutoHideNote">時計・右上のボタン・上に固定したメニューを、下へスクロールしているあいだ隠します。上へ戻すとまた出ます。</div>
                     <div class="menu-setting-label menu-setting-label-next" data-i18n="menuDisplayStyleLabel">表示のしかた</div>
                     <div class="todo-seg" id="menuDisplaySeg" role="radiogroup"></div>
                     <div class="toggle-item" id="menuFitItem">
@@ -22824,6 +22853,8 @@
                     menuFitSetting: 'ボタンを1段に詰める',
                     menuFitNote: 'ボタンを同じ幅にして、折り返さずに1段に並べます。',
                     menuSwipeSetting: '左右にスワイプしてページを切り替える',
+                    topbarAutoHideSetting: '下へスクロールしたら上のボタンを隠す',
+                    topbarAutoHideNote: '時計・右上のボタン・上に固定したメニューを、下へスクロールしているあいだ隠します。上へ戻すとまた出ます。',
                     menuSwipeNote: 'スマホやタブレットで、メニューの並び順に次・前のページへ移ります。',
                     menuAddBreak: '＋ 改行を入れる',
                     menuBreakRemove: '改行を削除',
@@ -24052,6 +24083,8 @@
                     menuFitSetting: 'Fit the buttons on one row',
                     menuFitNote: 'Gives the buttons equal widths and lines them up in one row without wrapping.',
                     menuSwipeSetting: 'Swipe left or right to switch pages',
+                    topbarAutoHideSetting: 'Hide the top buttons while scrolling down',
+                    topbarAutoHideNote: 'Hides the clock, the top-right buttons and the pinned menu while you scroll down. They come back when you scroll up.',
                     menuSwipeNote: 'On phones and tablets, moves to the next or previous page in menu order.',
                     menuAddBreak: '+ Add line break',
                     menuBreakRemove: 'Remove line break',
@@ -34463,6 +34496,7 @@
                 if (list) list.classList.toggle('selecting', hasSelection);
                 const page = document.getElementById('listPage');
                 if (page) page.classList.toggle('list-selecting', hasSelection);
+                if (hasSelection && typeof updateListStickyTop === 'function') updateListStickyTop();
             }
 
             // 絞り込みで隠れている記録は、選択が残っていても操作の対象にしない
@@ -37482,7 +37516,8 @@
                 'menu_wide_overflow',
                 'menu_fit',
                 'menu_order',
-                'menu_visibility'
+                'menu_visibility',
+                'topbar_autohide'
             ];
 
             const IMPORT_BOOLEAN_SETTING_KEYS = [
@@ -40178,6 +40213,7 @@
                 applyMenuMode(pos === 'bottom' ? 'bottom' : 'normal');
                 updateMenuModeSettingsUI();
                 updateMenuFixedTopOffset();
+                updateListStickyTop();
             }
 
             function setMenuDisplay(display) {
@@ -40293,6 +40329,63 @@
                 const padTop = parseFloat(getComputedStyle(menu).paddingTop) || 0;
                 menu.style.top = Math.round(barY + barH / 2 - padTop - btn.offsetHeight / 2) + 'px';
             }
+
+            // ── 下へスクロールしたら上のものを隠す(標準はオン。v1.27.3A) ──
+            function isTopbarAutoHide() {
+                return getData('topbar_autohide') !== 'false';
+            }
+
+            function syncTopbarAutoHideToggle() {
+                const t = document.getElementById('toggleTopbarAutoHide');
+                if (t) t.classList.toggle('active', isTopbarAutoHide());
+            }
+
+            function toggleTopbarAutoHideSetting() {
+                saveData('topbar_autohide', isTopbarAutoHide() ? 'false' : 'true');
+                if (!isTopbarAutoHide()) document.body.classList.remove('topbar-tucked');
+                syncTopbarAutoHideToggle();
+                updateListStickyTop();
+            }
+
+            // PC: リストで選んでいるあいだ上に残る操作の行を、上に出ているもの(固定したメニュー・時計・右上のボタン)の下に置く。
+            // 隠れているときは画面の上まで上げる。--list-sticky-top に入れる
+            function updateListStickyTop() {
+                const body = document.body;
+                let top = 0;
+                if (!body.classList.contains('topbar-tucked')) {
+                    const bar = document.getElementById('listSelectionBar');
+                    const col = (bar && bar.offsetWidth ? bar : document.querySelector('#listPage .list-toolbar') || document.querySelector('.container')).getBoundingClientRect();
+                    const menu = document.querySelector('.menu');
+                    if (menu && body.classList.contains('menu-fixed-on') && menu.offsetHeight) {
+                        top = Math.max(top, (parseFloat(getComputedStyle(menu).top) || 0) + menu.offsetHeight);
+                    }
+                    // 時計・右上のボタンは、横に重なるときだけよける
+                    [document.querySelector('.top-buttons'), document.getElementById('currentClock')].forEach(el => {
+                        if (!el) return;
+                        const r = el.getBoundingClientRect();
+                        if (r.width < 2 || r.height < 2) return;
+                        if (col.left - 8 < r.right && col.right + 8 > r.left) top = Math.max(top, r.bottom + 8);
+                    });
+                }
+                body.style.setProperty('--list-sticky-top', Math.round(top) + 'px');
+                updateListToolbarStuck();
+            }
+            window.addEventListener('resize', () => requestAnimationFrame(updateListStickyTop));
+
+            // 操作の行が上に貼りついているか(検索欄が上へ流れているか)
+            function updateListToolbarStuck() {
+                const page = document.getElementById('listPage');
+                if (!page) return;
+                let stuck = false;
+                if (page.classList.contains('list-selecting') && page.classList.contains('active')) {
+                    const bar = document.getElementById('listSelectionBar');
+                    const search = page.querySelector('.list-search-row');
+                    const want = parseFloat(document.body.style.getPropertyValue('--list-sticky-top')) || 0;
+                    if (bar && search) stuck = search.getBoundingClientRect().top < want - 1 && bar.getBoundingClientRect().top <= want + 12;
+                }
+                if (page.classList.contains('list-toolbar-stuck') !== stuck) page.classList.toggle('list-toolbar-stuck', stuck);
+            }
+            window.addEventListener('scroll', updateListToolbarStuck, { passive: true });
 
             // ===== 左右にスワイプしてページを切り替える(指だけ。マウスでは動かない) =====
             function isMenuSwipeEnabled() {
@@ -40552,6 +40645,7 @@
 
             function initMenuCustomization() {
                 syncMenuSwipeToggle();
+                syncTopbarAutoHideToggle();
                 migrateMenuFitSetting();
                 applyMenuFit();
                 const mode = getData('menu_mode') || 'normal';
@@ -48919,15 +49013,19 @@
             }
 
             window.addEventListener('scroll', updateMiniPlayerScroll, { passive: true });
-            // 下へスクロールしたら左上の時計･右上のボタンを隠し、上へ戻し始めたら出す
+            // 下へスクロールしたら左上の時計･右上のボタン･上に固定したメニューを隠し、上へ戻し始めたら出す。
+            // 設定でオフにすると、いつも出したまま
             (() => {
                 let lastY = window.scrollY;
                 window.addEventListener('scroll', () => {
                     const y = window.scrollY;
-                    if (y < 60) document.body.classList.remove('topbar-tucked');
-                    else if (y > lastY + 4) document.body.classList.add('topbar-tucked');
-                    else if (y < lastY - 4) document.body.classList.remove('topbar-tucked');
+                    const body = document.body;
+                    const was = body.classList.contains('topbar-tucked');
+                    if (!isTopbarAutoHide() || y < 60) body.classList.remove('topbar-tucked');
+                    else if (y > lastY + 4) body.classList.add('topbar-tucked');
+                    else if (y < lastY - 4) body.classList.remove('topbar-tucked');
                     if (Math.abs(y - lastY) > 4) lastY = y;
+                    if (was !== body.classList.contains('topbar-tucked')) updateListStickyTop();
                 }, { passive: true });
             })();
             window.addEventListener('scroll', repositionYtPlayer, { passive: true });
