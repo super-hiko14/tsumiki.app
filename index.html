@@ -1227,12 +1227,17 @@
                 border: none;
                 border-radius: 999px;
                 box-shadow: none;
-                display: none;
                 transform: none;
                 transition: none;
             }
 
-            #listPage .list-selection-bar.active {
+            /* 中身を寄せているとき(has-col-x)の指定より弱くならないよう、隠すのは選んでいないときだけにする */
+            #listPage .list-selection-bar:not(.active) {
+                display: none;
+            }
+
+            #listPage .list-selection-bar.active,
+            body.has-col-x #listPage .list-selection-bar.active {
                 display: flex;
                 justify-content: center;
                 opacity: 1;
@@ -17169,6 +17174,55 @@
             margin-top: 10px;
         }
 
+        /* 右上の × (いつでもやめられる) */
+        .css-pick-bar {
+            padding-right: 46px;
+        }
+
+        .css-pick-x {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent !important;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .css-pick-x:hover {
+            background: rgba(128, 128, 128, 0.15) !important;
+        }
+
+        .css-pick-sel {
+            display: block;
+            margin-top: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+
+        .css-pick-sel[hidden],
+        .css-pick-actions button[hidden] {
+            display: none;
+        }
+
+        .css-pick-actions button.css-pick-ok {
+            background: var(--primary-color) !important;
+            color: #fff;
+        }
+
+        body.dark .css-pick-actions button.css-pick-ok {
+            background: var(--primary-color-dark) !important;
+        }
+
         .css-pick-actions button {
             flex: 1 1 0;
             padding: 8px 10px;
@@ -19566,10 +19620,15 @@
     <!-- カスタムCSSの要素ピッカー(v1.27.1A)。選んでいるあいだだけ出す -->
     <div class="css-pick-box" id="cssPickBox" hidden aria-hidden="true"><span class="css-pick-label" id="cssPickLabel"></span></div>
     <div class="css-pick-bar" id="cssPickBar" hidden role="toolbar" aria-label="要素を選ぶ" data-i18n-aria="cssPickStart">
+        <button type="button" class="css-pick-x" onclick="stopCssPicker()" aria-label="キャンセル" title="キャンセル" data-i18n-aria="cancelButton" data-i18n-title="cancelButton">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
         <div class="css-pick-hint" id="cssPickHint"></div>
+        <code class="css-pick-sel" id="cssPickSel" hidden></code>
         <div class="css-pick-actions">
             <button type="button" class="secondary" id="cssPickModeBtn" onclick="toggleCssPickMode()"></button>
-            <button type="button" class="secondary" onclick="stopCssPicker()" data-i18n="cancelButton">キャンセル</button>
+            <button type="button" class="secondary" id="cssPickParentBtn" onclick="cssPickParent()" hidden data-i18n="cssPickParent">ひとつ外側</button>
+            <button type="button" class="css-pick-ok" id="cssPickOkBtn" onclick="cssPickConfirm()" hidden data-i18n="cssPickOk">これにする</button>
         </div>
     </div>
     <!-- カスタム背景(設定でONにしたときだけ表示。画像 + ページの色のうすい膜) -->
@@ -21268,6 +21327,7 @@
                         aria-label="カスタムCSS" data-i18n-aria="customCssTitle" oninput="onCustomCssInput(this.value)"></textarea>
                     <div class="menu-setting-note" id="customCssStatus" role="status" aria-live="polite"></div>
                     <div class="bg-image-actions">
+                        <button type="button" class="secondary" onclick="openCssDock()" data-i18n="cssDockOpen">見ながら編集</button>
                         <button type="button" class="secondary" onclick="startCssPicker()" data-i18n="cssPickStart">画面から選ぶ</button>
                         <button type="button" class="secondary" onclick="resetCustomCss()" data-i18n="customCssReset">リセット</button>
                     </div>
@@ -23127,6 +23187,14 @@
                     cssPickBrowseHint: 'ふつうに操作できます。変えたいページを開いたら「選ぶ」を押してください。',
                     cssPickBrowse: '操作する',
                     cssPickSelect: '選ぶ',
+                    cssPickParent: 'ひとつ外側',
+                    cssPickOk: 'これにする',
+                    cssPickChosenHint: 'これでよければ「これにする」。ほかを押すと選び直せます。',
+                    cssDockOpen: '見ながら編集',
+                    cssDockFold: 'たたむ',
+                    cssDockUnfold: 'ひろげる',
+                    customCssYtPaused: 'カスタムCSSがYouTubeの動画を隠していたので、動画のあいだは止めています。',
+                    customCssDockBlocked: 'この書き方だとこの小窓まで消えてしまうので、いまは反映していません。',
                     customCssToggle: 'カスタムCSSを使う',
                     customCssPlaceholder: '/* 例 */\nbody { letter-spacing: 0.02em; }',
                     customCssReset: 'リセット',
@@ -24296,6 +24364,14 @@
                     cssPickBrowseHint: 'You can use the app normally. Open the page you want, then press “Pick”.',
                     cssPickBrowse: 'Use app',
                     cssPickSelect: 'Pick',
+                    cssPickParent: 'Parent',
+                    cssPickOk: 'Use this',
+                    cssPickChosenHint: 'Press “Use this” if it looks right, or tap somewhere else.',
+                    cssDockOpen: 'Edit while viewing',
+                    cssDockFold: 'Fold',
+                    cssDockUnfold: 'Unfold',
+                    customCssYtPaused: 'Your custom CSS was hiding the YouTube video, so it is paused while the video is on.',
+                    customCssDockBlocked: 'This CSS would hide this editor too, so it is not applied right now.',
                     customCssToggle: 'Use custom CSS',
                     customCssPlaceholder: '/* example */\nbody { letter-spacing: 0.02em; }',
                     customCssReset: 'Reset',
@@ -24921,6 +24997,7 @@
                 applyTranslations();
                 applyFonts();
                 if (typeof updateCustomCssStatus === 'function') updateCustomCssStatus();
+                if (typeof cssDockRenderLabels === 'function') cssDockRenderLabels();
                 // 一時停止中は、ボタンの文字を「再開」のままにする(data-i18n の「一時停止」に戻さない)
                 if (typeof isPaused !== 'undefined' && isPaused) {
                     const pb = document.getElementById('pauseBtn');
@@ -41184,12 +41261,14 @@
             // ===== カスタムCSS(v1.27.1A) =====
             // custom_css に中身、custom_css_enabled に ON/OFF。<head> の最後で起動時にも読み込む
             let customCssSaveTimer = null;
+            // YouTube の動画を隠していたら、動画のあいだだけ止める(v1.27.3)。YouTube の決まりで、動画は見えていないといけない
+            let customCssYtPaused = false;
 
             function applyCustomCss() {
                 const enabled = getData('custom_css_enabled') === 'true';
                 const css = getData('custom_css') || '';
                 let el = document.getElementById('customCssStyle');
-                if (!enabled || window.__tsumikiNoCss || !css.trim()) {
+                if (!enabled || window.__tsumikiNoCss || !css.trim() || customCssYtPaused) {
                     if (el) el.remove();
                 } else {
                     if (!el) {
@@ -41200,17 +41279,45 @@
                     // いつも <head> のいちばん後ろに(あとから足されたスタイルにも負けないように)
                     if (el !== document.head.lastElementChild) document.head.appendChild(el);
                 }
+                // 小窓で書いているとき、小窓まで消える書き方(body を消すなど)なら反映しない。直せなくなるので
+                customCssDockBlocked = false;
+                if (el && el.isConnected && cssDockIsOpen() && !cssDockVisible()) {
+                    el.remove();
+                    customCssDockBlocked = true;
+                }
                 updateCustomCssStatus();
             }
 
+            let customCssDockBlocked = false;
+
+            function cssDockVisible() {
+                const host = cssDock.host;
+                const r = host.getBoundingClientRect();
+                if (r.width < 60 || r.height < 30) return false;
+                const x = Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1);
+                const y = Math.min(Math.max(r.top + 20, 1), window.innerHeight - 1);
+                if (document.elementFromPoint(x, y) !== host) return false;
+                let opacity = 1;
+                for (let n = host; n && n.nodeType === 1; n = n.parentElement) {
+                    const cs = getComputedStyle(n);
+                    if (cs.filter !== 'none' && /blur|opacity\(0|brightness\(0/.test(cs.filter)) return false;
+                    opacity *= parseFloat(cs.opacity) || 0;
+                }
+                return opacity >= 0.6;
+            }
+
             function updateCustomCssStatus(message) {
+                let text = message || '';
+                if (!message) {
+                    const enabled = getData('custom_css_enabled') === 'true';
+                    if (window.__tsumikiNoCss && enabled) text = getText('customCssNoCss');
+                    else if (enabled && customCssYtPaused) text = getText('customCssYtPaused');
+                    else if (enabled && customCssDockBlocked) text = getText('customCssDockBlocked');
+                    else if (!enabled && (getData('custom_css') || '').trim()) text = getText('customCssOff');
+                }
                 const status = document.getElementById('customCssStatus');
-                if (!status) return;
-                if (message) { status.textContent = message; return; }
-                const enabled = getData('custom_css_enabled') === 'true';
-                if (window.__tsumikiNoCss && enabled) status.textContent = getText('customCssNoCss');
-                else if (!enabled && (getData('custom_css') || '').trim()) status.textContent = getText('customCssOff');
-                else status.textContent = '';
+                if (status) status.textContent = text;
+                if (cssDock) cssDock.status.textContent = text;
             }
 
             function initCustomCssSetting() {
@@ -41218,6 +41325,7 @@
                 const input = document.getElementById('customCssInput');
                 if (toggle) toggle.classList.toggle('active', getData('custom_css_enabled') === 'true');
                 if (input && document.activeElement !== input) input.value = getData('custom_css') || '';
+                if (cssDock && cssDock.root.activeElement !== cssDock.ta) cssDock.ta.value = getData('custom_css') || '';
                 updateCustomCssStatus();
             }
 
@@ -41230,6 +41338,10 @@
 
             function onCustomCssInput(value) {
                 clearTimeout(customCssSaveTimer);
+                // もう一方の欄(設定の欄 ↔ 小窓)にも同じ中身を
+                const input = document.getElementById('customCssInput');
+                if (input && input.value !== value) input.value = value;
+                if (cssDock && cssDock.ta.value !== value) cssDock.ta.value = value;
                 customCssSaveTimer = setTimeout(() => {
                     let ok = true;
                     try {
@@ -41237,8 +41349,12 @@
                     } catch (e) {
                         ok = false;
                     }
+                    // 書きかえたら、もう一度ためす(動画を隠さなくなっていれば、そのまま使う)
+                    customCssYtPaused = false;
+                    cssYtInnocentKey = '';
                     applyCustomCss();
                     if (!ok) updateCustomCssStatus(getText('customCssSaveFailed'));
+                    if (typeof requestYtReposition === 'function') requestYtReposition();
                 }, 250);
             }
 
@@ -41249,18 +41365,102 @@
                 clearTimeout(customCssSaveTimer);
                 try { localStorage.removeItem('custom_css'); } catch (e) { }
                 if (input) input.value = '';
+                if (cssDock) cssDock.ta.value = '';
+                customCssYtPaused = false;
                 applyCustomCss();
             }
 
+            // ----- YouTube の動画を隠していないか(v1.27.3) -----
+            // 動画の置き場所とその親たちが、消されたり・透けたり・切り取られたり・画面の外に出されたり・上をふさがれたりしていないかを見る。
+            // おかしかったら、カスタムCSSをはずして同じことを見直し、はずすと直るときだけ「CSSのせい」として止める
+            let cssYtChecking = false;
+            let cssYtInnocentKey = '';
+
+            function cssYtLooksOk() {
+                const mini = document.getElementById('miniPlayerPopup');
+                const onMusic = isOnMusicPage();
+                if (!onMusic && !(mini && mini.classList.contains('visible'))) return true;
+                const zone = document.getElementById(onMusic ? 'ytMusicZone' : 'ytMiniZone');
+                const box = document.getElementById('ytPlayerContainer');
+                if (!zone || !box) return true;
+                const zr = zone.getBoundingClientRect();
+                if (zr.width < 40 || zr.height < 24) return false;
+                if (!onMusic) {
+                    const cx = zr.left + zr.width / 2, cy = zr.top + zr.height / 2;
+                    if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return false;
+                }
+                const hidden = (el) => {
+                    let opacity = 1;
+                    for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+                        const cs = getComputedStyle(node);
+                        if (cs.display === 'none' || cs.contentVisibility === 'hidden') return true;
+                        if (node === el && cs.visibility !== 'visible') return true;
+                        if (cs.filter !== 'none' || cs.clipPath !== 'none') return true;
+                        const mask = cs.maskImage || cs.webkitMaskImage || 'none';
+                        if (mask !== 'none') return true;
+                        opacity *= parseFloat(cs.opacity) || 0;
+                    }
+                    return opacity < 0.9;
+                };
+                if (hidden(zone)) return false;
+                // 動画の箱はアプリが位置を決めて出す。出しているのに見えないときだけ見る
+                if (box.style.display === 'block') {
+                    if (hidden(box) || getComputedStyle(box).transform !== 'none') return false;
+                    const br = box.getBoundingClientRect();
+                    const x = br.left + br.width / 2, y = br.top + br.height / 2;
+                    if (x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight) {
+                        const top = document.elementFromPoint(x, y);
+                        if (top && top !== box && !box.contains(top)) return false;
+                    }
+                }
+                return true;
+            }
+
+            function guardCustomCssForYoutube() {
+                if (cssYtChecking) return;
+                const isYt = typeof isCurrentTrackYoutube === 'function' && isCurrentTrackYoutube();
+                if (customCssYtPaused) {
+                    if (!isYt) { customCssYtPaused = false; applyCustomCss(); }
+                    return;
+                }
+                const el = document.getElementById('customCssStyle');
+                if (!isYt || !el || el.disabled) return;
+                const mini = document.getElementById('miniPlayerPopup');
+                // 同じ場面で「CSSのせいではない」と分かっているなら、見直さない(はずす・もどすで動きがちらつかないように)
+                const key = el.textContent.length + '|' + el.textContent.slice(0, 200) + '|' + isOnMusicPage() + '|' + (mini ? mini.className : '');
+                cssYtChecking = true;
+                let guilty = false;
+                try {
+                    if (cssYtLooksOk()) return;
+                    if (key === cssYtInnocentKey) return;
+                    el.disabled = true;
+                    const okWithout = cssYtLooksOk();
+                    el.disabled = false;
+                    if (okWithout) guilty = true;
+                    else cssYtInnocentKey = key;
+                } finally {
+                    cssYtChecking = false;
+                }
+                if (guilty) {
+                    customCssYtPaused = true;
+                    applyCustomCss();
+                    showUndoMessage(getText('customCssYtPaused'));
+                    if (typeof requestYtReposition === 'function') requestYtReposition();
+                }
+            }
+
             // ----- 要素ピッカー: DevTools のように、画面のところを押すとセレクタが入る -----
-            // 「選ぶ」のあいだは押してもアプリは動かない。「操作する」に切り替えるとページを移れる
+            // 「選ぶ」のあいだは押してもアプリは動かない。「操作する」に切り替えるとページを移れる。
+            // マウスは押したらすぐ決まる。指は押すと囲みが出て、「これにする」で決まる(小さい所は「ひとつ外側」で親へ)
             let cssPicking = false;      // ピッカーを開いているか
             let cssPickSelecting = true; // 選ぶモードか(false なら操作するモード)
             let cssPickHover = null;
+            let cssPickChosen = null;    // 指で選んだもの(「これにする」を待っている)
+            let cssPickDown = null;      // 押したところ(動かしたらスクロールとみなして選ばない)
             const CSS_PICK_SKIP_CLASSES = /^(active|selected|show|shown|open|hidden|is-|has-|focus|hover|visible|disabled|css-pick)/;
 
             function cssPickIsOurs(el) {
-                return !!(el && el.closest && el.closest('#cssPickBar, #cssPickBox'));
+                return !!(el && el.closest && el.closest('#cssPickBar, #cssPickBox, #cssDock'));
             }
 
             function cssPickPart(el) {
@@ -41320,31 +41520,70 @@
 
             function cssPickRenderBar() {
                 const hint = document.getElementById('cssPickHint');
+                const sel = document.getElementById('cssPickSel');
                 const btn = document.getElementById('cssPickModeBtn');
-                if (hint) hint.textContent = getText(cssPickSelecting ? 'cssPickHint' : 'cssPickBrowseHint');
-                if (btn) btn.textContent = getText(cssPickSelecting ? 'cssPickBrowse' : 'cssPickSelect');
+                const chosen = cssPickSelecting && cssPickChosen;
+                if (hint) hint.textContent = getText(chosen ? 'cssPickChosenHint' : (cssPickSelecting ? 'cssPickHint' : 'cssPickBrowseHint'));
+                if (sel) { sel.hidden = !chosen; sel.textContent = chosen ? cssPickSelector(cssPickChosen) : ''; }
+                if (btn) { btn.hidden = !!chosen; btn.textContent = getText(cssPickSelecting ? 'cssPickBrowse' : 'cssPickSelect'); }
+                const parent = chosen ? cssPickChosen.parentElement : null;
+                document.getElementById('cssPickParentBtn').hidden = !parent || parent === document.documentElement;
+                document.getElementById('cssPickOkBtn').hidden = !chosen;
                 document.body.classList.toggle('css-picking', cssPicking && cssPickSelecting);
                 if (!cssPickSelecting) cssPickShowBox(null);
             }
 
+            function cssPickTargetAt(x, y) {
+                const el = document.elementFromPoint(x, y);
+                return el && !cssPickIsOurs(el) ? el : null;
+            }
+
+            // マウスを乗せたところを囲む(指で選んでいるあいだは、その囲みのまま)
             function cssPickOnMove(e) {
-                if (!cssPicking || !cssPickSelecting) return;
-                const el = document.elementFromPoint(e.clientX, e.clientY);
-                if (!el || cssPickIsOurs(el)) { cssPickShowBox(null); return; }
+                if (!cssPicking || !cssPickSelecting || e.pointerType !== 'mouse' || cssPickChosen) return;
+                const el = cssPickTargetAt(e.clientX, e.clientY);
+                if (!el) { cssPickShowBox(null); return; }
                 if (el !== cssPickHover) cssPickShowBox(el);
             }
 
-            // 選ぶモードのあいだは、押す操作をアプリに渡さない
+            function cssPickChoose(el) {
+                cssPickChosen = el;
+                cssPickShowBox(el);
+                cssPickRenderBar();
+            }
+
+            function cssPickParent() {
+                const p = cssPickChosen && cssPickChosen.parentElement;
+                if (p && p !== document.documentElement) cssPickChoose(p);
+            }
+
+            function cssPickConfirm() {
+                if (cssPickChosen) finishCssPicker(cssPickSelector(cssPickChosen));
+            }
+
+            // 選ぶモードのあいだは、押す操作をアプリに渡さない。
+            // 決めるのは「はなしたとき」(指は touchend を止めると click が来ないので、click では決めない)
             function cssPickBlock(e) {
                 if (!cssPicking || !cssPickSelecting || cssPickIsOurs(e.target)) return;
-                e.preventDefault();
+                if (e.type !== 'touchstart') e.preventDefault(); // touchstart は止めない(スクロールできるように)
                 e.stopPropagation();
                 e.stopImmediatePropagation();
-                if (e.type === 'pointerdown') cssPickOnMove(e);
-                if (e.type === 'click') {
-                    const el = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-                    if (el && !cssPickIsOurs(el)) finishCssPicker(cssPickSelector(el));
+                if (e.type === 'pointerdown') {
+                    cssPickDown = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                } else if (e.type === 'pointerup') {
+                    const down = cssPickDown;
+                    cssPickDown = null;
+                    if (!down || down.id !== e.pointerId) return;
+                    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;
+                    const el = cssPickTargetAt(e.clientX, e.clientY);
+                    if (!el) return;
+                    if (e.pointerType === 'mouse') finishCssPicker(cssPickSelector(el));
+                    else cssPickChoose(el);
                 }
+            }
+
+            function cssPickOnCancel() {
+                cssPickDown = null;
             }
 
             function cssPickOnKey(e) {
@@ -41355,32 +41594,47 @@
                 if (cssPicking && cssPickHover) cssPickShowBox(cssPickHover);
             }
 
-            const CSS_PICK_BLOCK_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchend'];
+            const CSS_PICK_BLOCK_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchend'];
 
             function startCssPicker() {
                 if (cssPicking) return;
                 cssPicking = true;
                 cssPickSelecting = true;
+                cssPickChosen = null;
+                cssPickDown = null;
                 document.getElementById('cssPickBar').hidden = false;
                 cssPickRenderBar();
-                CSS_PICK_BLOCK_EVENTS.forEach(t => document.addEventListener(t, cssPickBlock, true));
+                CSS_PICK_BLOCK_EVENTS.forEach(t => document.addEventListener(t, cssPickBlock, { capture: true, passive: false }));
                 document.addEventListener('pointermove', cssPickOnMove, true);
+                document.addEventListener('pointercancel', cssPickOnCancel, true);
                 document.addEventListener('keydown', cssPickOnKey, true);
                 window.addEventListener('scroll', cssPickOnScroll, true);
-                // 設定の外も選べるように、タイマーの画面から始める
-                showPage('timer');
+                if (cssDockIsOpen()) {
+                    // 小窓から: いま見ている画面のまま選ぶ。小窓は選んでいるあいだだけ隠す
+                    cssDockSetHidden(true);
+                } else {
+                    // 設定の外も選べるように、タイマーの画面から始める
+                    showPage('timer');
+                }
             }
 
             function stopCssPicker() {
                 if (!cssPicking) return;
                 cssPicking = false;
-                CSS_PICK_BLOCK_EVENTS.forEach(t => document.removeEventListener(t, cssPickBlock, true));
+                cssPickChosen = null;
+                cssPickDown = null;
+                CSS_PICK_BLOCK_EVENTS.forEach(t => document.removeEventListener(t, cssPickBlock, { capture: true }));
                 document.removeEventListener('pointermove', cssPickOnMove, true);
+                document.removeEventListener('pointercancel', cssPickOnCancel, true);
                 document.removeEventListener('keydown', cssPickOnKey, true);
                 window.removeEventListener('scroll', cssPickOnScroll, true);
                 document.getElementById('cssPickBar').hidden = true;
                 cssPickShowBox(null);
                 document.body.classList.remove('css-picking');
+                if (cssDockIsOpen()) {
+                    cssDockSetHidden(false);
+                    return;
+                }
                 showPage('settings');
                 switchSettingsTab('appearance');
                 setTimeout(() => document.getElementById('customCssSection')?.scrollIntoView({ block: 'center' }), 50);
@@ -41388,22 +41642,27 @@
 
             function toggleCssPickMode() {
                 cssPickSelecting = !cssPickSelecting;
+                cssPickChosen = null;
                 cssPickRenderBar();
             }
 
             // 選んだセレクタで空のルールを足して、{ } の中にカーソルを置く。OFF なら ON にする
             function finishCssPicker(selector) {
                 stopCssPicker();
-                const input = document.getElementById('customCssInput');
+                const main = document.getElementById('customCssInput');
+                const input = cssDockIsOpen() ? cssDock.ta : main;
                 if (!input || !selector) return;
                 const before = input.value.replace(/\s+$/, '');
                 const head = (before ? before + '\n\n' : '') + selector + ' {\n  ';
-                input.value = head + '\n}\n';
-                try { localStorage.setItem('custom_css', input.value); } catch (e) { }
+                const value = head + '\n}\n';
+                input.value = value;
+                if (main && main !== input) main.value = value;
+                try { localStorage.setItem('custom_css', value); } catch (e) { }
                 if (getData('custom_css_enabled') !== 'true') {
                     saveData('custom_css_enabled', 'true');
                     document.getElementById('toggleCustomCss')?.classList.add('active');
                 }
+                customCssYtPaused = false;
                 applyCustomCss();
                 setTimeout(() => {
                     input.focus({ preventScroll: true });
@@ -41413,17 +41672,215 @@
             }
 
             // 入力欄で Tab を押したら、次の欄へ移らずに空白2つを入れる(Shift+Tab はふつうに戻る)
-            document.getElementById('customCssInput')?.addEventListener('keydown', (e) => {
+            function customCssTabKey(e) {
                 if (e.key !== 'Tab' || e.shiftKey || e.isComposing) return;
                 e.preventDefault();
                 const el = e.currentTarget;
-                if (!document.execCommand || !document.execCommand('insertText', false, '  ')) {
-                    const start = el.selectionStart, end = el.selectionEnd;
-                    el.value = el.value.slice(0, start) + '  ' + el.value.slice(end);
-                    el.selectionStart = el.selectionEnd = start + 2;
-                    onCustomCssInput(el.value);
+                el.setRangeText('  ', el.selectionStart, el.selectionEnd, 'end');
+                onCustomCssInput(el.value);
+            }
+            document.getElementById('customCssInput')?.addEventListener('keydown', customCssTabKey);
+
+            // ----- 見ながら編集(v1.27.3): アプリの上に浮かぶ小窓 -----
+            // 中身は Shadow DOM に入れ、箱そのものは style 属性の !important で置くので、
+            // カスタムCSSで何を書いても小窓は消えない(書きまちがえても、ここで直せる)。
+            // PC: つかんで動かせる・右下で大きさを変えられる窓。スマホ: 下に出る板。どちらも「たたむ」で見出しだけにできる
+            let cssDock = null;
+            let cssDockOpenFlag = false;
+            let cssDockFolded = false;
+            let cssDockRect = null; // PC で動かした位置と大きさ { x, y, w, h }
+            let cssDockThemeObserver = null;
+            const CSS_DOCK_HEAD = 44;
+
+            function cssDockIsOpen() {
+                return cssDockOpenFlag && !!cssDock;
+            }
+
+            function cssDockIsWide() {
+                return window.innerWidth >= 700;
+            }
+
+            function cssDockSetStyle(props) {
+                const st = cssDock.host.style;
+                Object.keys(props).forEach(k => st.setProperty(k, props[k], 'important'));
+            }
+
+            function buildCssDock() {
+                if (cssDock) return cssDock;
+                const host = document.createElement('div');
+                host.id = 'cssDock';
+                host.setAttribute('role', 'dialog');
+                const root = host.attachShadow({ mode: 'open' });
+                const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+                root.innerHTML = `<style>
+                    .dock { position: relative; box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden;
+                        border-radius: 22px; border: 1px solid rgba(0,0,0,.08); background: var(--panel-light, #f0f2f7); color: #2d2f36;
+                        font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+                    :host([data-dark]) .dock { border-color: rgba(255,255,255,.1); background: var(--panel-dark, #2f2f3a); color: #ececf1; }
+                    .head { flex: 0 0 ${CSS_DOCK_HEAD}px; display: flex; align-items: center; gap: 2px; padding: 0 6px 0 14px; touch-action: none; user-select: none; -webkit-user-select: none; }
+                    :host([data-wide]) .head { cursor: grab; }
+                    .title { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                    .b { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                        background: transparent; color: inherit; cursor: pointer; }
+                    .b:hover { background: rgba(128,128,128,.15); }
+                    .b svg { width: 18px; height: 18px; transition: transform .2s ease; }
+                    :host([data-folded]) .fold svg { transform: rotate(180deg); }
+                    textarea { flex: 1; min-height: 0; margin: 0 8px; padding: 10px 12px; box-sizing: border-box; border: 2px solid transparent; border-radius: 16px;
+                        background: var(--bg-light, #f8f9fb); color: inherit; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2;
+                        resize: none; outline: none; }
+                    :host([data-dark]) textarea { background: var(--bg-dark, #17181d); }
+                    textarea:focus { border-color: var(--primary-color, #8aa2c8); }
+                    :host([data-dark]) textarea:focus { border-color: var(--primary-color-dark, #8aa2c8); }
+                    .status { flex: 0 0 auto; padding: 6px 14px 10px; font-size: 12px; line-height: 1.45; opacity: .75; }
+                    .status:empty { padding: 0 0 8px; }
+                    :host([data-folded]) textarea, :host([data-folded]) .status, :host([data-folded]) .rs { display: none; }
+                    .rs { position: absolute; right: 2px; bottom: 2px; width: 20px; height: 20px; cursor: nwse-resize; touch-action: none; display: none; }
+                    .rs::after { content: ''; position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .35; border-radius: 0 0 3px 0; }
+                    :host([data-wide]) .rs { display: block; }
+                </style>
+                <div class="dock">
+                    <div class="head">
+                        <span class="title"></span>
+                        <button type="button" class="b pick">${ico('<path d="M4 4l6.5 16 2.3-6.7L19.5 11z"/>')}</button>
+                        <button type="button" class="b fold">${ico('<polyline points="6 9 12 15 18 9"/>')}</button>
+                        <button type="button" class="b close">${ico('<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>')}</button>
+                    </div>
+                    <textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                    <div class="status" role="status" aria-live="polite"></div>
+                    <div class="rs" aria-hidden="true"></div>
+                </div>`;
+                const $ = (q) => root.querySelector(q);
+                cssDock = { host, root, ta: $('textarea'), status: $('.status') };
+                const dockEl = $('.dock');
+                // 小窓の中で打ったキーを、アプリのショートカットに渡さない
+                ['keydown', 'keyup', 'keypress'].forEach(t => dockEl.addEventListener(t, (e) => e.stopPropagation()));
+                cssDock.ta.addEventListener('input', () => onCustomCssInput(cssDock.ta.value));
+                cssDock.ta.addEventListener('keydown', customCssTabKey);
+                $('.pick').addEventListener('click', () => startCssPicker());
+                $('.fold').addEventListener('click', () => { cssDockFolded = !cssDockFolded; cssDockRenderLabels(); cssDockLayout(); });
+                $('.close').addEventListener('click', closeCssDock);
+                initCssDockDrag($('.head'), $('.rs'));
+                document.body.appendChild(host);
+                return cssDock;
+            }
+
+            function cssDockRenderLabels() {
+                if (!cssDock) return;
+                const r = cssDock.root;
+                const set = (q, key) => { const b = r.querySelector(q); b.setAttribute('aria-label', getText(key)); b.title = getText(key); };
+                r.querySelector('.title').textContent = getText('customCssTitle');
+                set('.pick', 'cssPickStart');
+                set('.fold', cssDockFolded ? 'cssDockUnfold' : 'cssDockFold');
+                set('.close', 'closeButton');
+                cssDock.host.setAttribute('aria-label', getText('customCssTitle'));
+                cssDock.ta.placeholder = getText('customCssPlaceholder');
+                cssDock.ta.setAttribute('aria-label', getText('customCssTitle'));
+                cssDock.host.toggleAttribute('data-folded', cssDockFolded);
+            }
+
+            function cssDockSyncTheme() {
+                if (cssDock) cssDock.host.toggleAttribute('data-dark', document.body.classList.contains('dark'));
+            }
+
+            function cssDockLayout() {
+                if (!cssDockIsOpen()) return;
+                const wide = cssDockIsWide();
+                cssDock.host.toggleAttribute('data-wide', wide);
+                const vw = window.innerWidth;
+                const vv = window.visualViewport;
+                const vh = vv ? vv.height : window.innerHeight;
+                const vTop = vv ? vv.offsetTop : 0;
+                let x, y, w, h;
+                if (wide) {
+                    if (!cssDockRect) cssDockRect = { w: 400, h: 320, x: vw - 400 - 20, y: window.innerHeight - 320 - 20 };
+                    w = Math.min(Math.max(280, cssDockRect.w), vw - 16);
+                    h = cssDockFolded ? CSS_DOCK_HEAD + 2 : Math.min(Math.max(180, cssDockRect.h), window.innerHeight - 16);
+                    x = Math.min(Math.max(8, cssDockRect.x), vw - w - 8);
+                    y = Math.min(Math.max(8, cssDockRect.y), window.innerHeight - h - 8);
+                } else {
+                    // スマホ: 下の板。キーボードが出たら、その上に乗る
+                    w = vw - 16;
+                    h = cssDockFolded ? CSS_DOCK_HEAD + 2 : Math.round(Math.min(Math.max(200, vh * 0.42), vh - 60));
+                    x = 8;
+                    y = vTop + vh - h - 8;
                 }
-            });
+                cssDockSetStyle({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+            }
+
+            function cssDockSetHidden(hidden) {
+                if (!cssDock) return;
+                cssDockSetStyle({ display: hidden ? 'none' : 'block' });
+                if (!hidden) cssDockLayout();
+            }
+
+            // PC: 見出しをつかんで動かす・右下をつかんで大きさを変える
+            function initCssDockDrag(head, grip) {
+                const start = (e, mode) => {
+                    if (!cssDockIsWide() || e.button > 0) return;
+                    if (mode === 'move' && e.composedPath().some(n => n.classList && n.classList.contains('b'))) return;
+                    e.preventDefault();
+                    const r = cssDock.host.getBoundingClientRect();
+                    const fullH = cssDockFolded ? (cssDockRect ? cssDockRect.h : 320) : r.height;
+                    const from = { px: e.clientX, py: e.clientY, x: r.left, y: r.top, w: r.width, h: fullH };
+                    const el = e.currentTarget;
+                    el.setPointerCapture(e.pointerId);
+                    const move = (ev) => {
+                        const dx = ev.clientX - from.px, dy = ev.clientY - from.py;
+                        if (mode === 'move') cssDockRect = { x: from.x + dx, y: from.y + dy, w: from.w, h: from.h };
+                        else cssDockRect = { x: from.x, y: from.y, w: from.w + dx, h: from.h + dy };
+                        cssDockLayout();
+                    };
+                    const up = () => {
+                        el.removeEventListener('pointermove', move);
+                        el.removeEventListener('pointerup', up);
+                        el.removeEventListener('pointercancel', up);
+                        // 画面の外にはみ出したぶんは、内側に入れた位置で覚える
+                        const r2 = cssDock.host.getBoundingClientRect();
+                        cssDockRect = { x: r2.left, y: r2.top, w: r2.width, h: cssDockFolded ? from.h : r2.height };
+                    };
+                    el.addEventListener('pointermove', move);
+                    el.addEventListener('pointerup', up);
+                    el.addEventListener('pointercancel', up);
+                };
+                head.addEventListener('pointerdown', (e) => start(e, 'move'));
+                grip.addEventListener('pointerdown', (e) => start(e, 'resize'));
+            }
+
+            function openCssDock() {
+                buildCssDock();
+                cssDockOpenFlag = true;
+                cssDock.ta.value = getData('custom_css') || '';
+                cssDockSetStyle({
+                    all: 'initial', display: 'block', position: 'fixed', 'z-index': '2147483647', visibility: 'visible', opacity: '1',
+                    transform: 'none', filter: 'none', 'clip-path': 'none', 'mask-image': 'none', 'pointer-events': 'auto'
+                });
+                cssDockSyncTheme();
+                cssDockRenderLabels();
+                if (!cssDockThemeObserver) cssDockThemeObserver = new MutationObserver(cssDockSyncTheme);
+                cssDockThemeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                // 設定を開いたままだと、変えた見た目が見えないので、タイマーの画面へ
+                if (document.getElementById('settingsPage')?.classList.contains('active')) showPage('timer');
+                cssDockLayout();
+                // 書くつもりで開いたので、ON にする
+                if (getData('custom_css_enabled') !== 'true') toggleCustomCss();
+                updateCustomCssStatus();
+                if (!cssDockFolded) setTimeout(() => cssDock && cssDock.ta.focus({ preventScroll: true }), 60);
+            }
+
+            function closeCssDock() {
+                if (!cssDock) return;
+                cssDockOpenFlag = false;
+                cssDockSetStyle({ display: 'none' });
+                if (cssDockThemeObserver) cssDockThemeObserver.disconnect();
+                initCustomCssSetting();
+                if (customCssDockBlocked) applyCustomCss();
+            }
+
+            window.addEventListener('resize', () => cssDockLayout());
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', () => cssDockLayout());
+                window.visualViewport.addEventListener('scroll', () => cssDockLayout());
+            }
 
             // 別のタブで変えたときも合わせる
             window.addEventListener('storage', (e) => {
@@ -47589,6 +48046,8 @@
                 if (videoContainer !== container) hideYtContainer(videoContainer);
                 // 動画の曲を選んでいるあいだだけ、位置の見張りを動かす
                 watchYtPlacement(!!container);
+                // カスタムCSSが YouTube の動画を隠していないか(隠していたら、動画のあいだだけ止める)
+                if (typeof guardCustomCssForYoutube === 'function') guardCustomCssForYoutube();
                 if (!container) return;
                 const miniPopup = document.getElementById('miniPlayerPopup');
                 if (isOnMusicPage()) {
