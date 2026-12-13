@@ -42115,7 +42115,7 @@
             });
 
             // ----- いつでもカスタムCSSを切れるボタン(v1.27.3B) -----
-            // カスタムCSSを使っているあいだ、左下にうすく「>]」を出す。押すと「カスタムCSSをオフ ]」がぴゅっと出て、押せば切れる。
+            // カスタムCSSを使っているあいだ、左下の端に細いつまみをうすく出す。押すと「カスタムCSSをオフ」のボタンがすっと出て、押せば切れる。
             // 小窓と同じく中身は Shadow DOM、箱は style 属性の !important で置き、<body> の外(<html> の直下)に入れる。
             // それでもカスタムCSSがこのボタンを隠したら、そのカスタムCSSは反映しない(どう書いても、ここから戻せるように)
             var cssEscape = null;
@@ -42132,26 +42132,33 @@
                 const host = document.createElement('div');
                 host.id = 'cssEscape';
                 const root = host.attachShadow({ mode: 'open' });
+                // 見た目はアプリの右上のボタンや「元に戻す」と同じ: パネルの色・角の丸み・影なし・アプリの字。
+                // ふだんは左の端に細いつまみだけ(うすく)。押すと、ボタンが横からすっと出てくる
+                const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
                 root.innerHTML = `<style>
-                    :host { --fg: #2d2f36; --bg: #f0f2f7; --line: rgba(0,0,0,.1); }
-                    :host([data-dark]) { --fg: #ececf1; --bg: #2f2f3a; --line: rgba(255,255,255,.12); }
-                    .w { position: relative; width: 100%; height: 100%; color: var(--fg); font: 13px/1 var(--esc-font, system-ui, sans-serif); }
+                    :host { --fg: #323232; --bg: var(--panel-light, #f0f2f7); --line: rgba(0,0,0,.08); --accent: var(--primary-color, #9db4c8); }
+                    :host([data-dark]) { --fg: #e8e8e8; --bg: var(--panel-dark, #474654); --line: rgba(255,255,255,.08); --accent: var(--primary-color-dark, #7a95ab); }
+                    .w { position: relative; width: 100%; height: 100%; color: var(--fg); font: 0.9rem/1 var(--esc-font, system-ui, sans-serif); }
                     button { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-                    .tab { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-                        border-radius: 0 12px 12px 0; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: -.08em;
-                        opacity: .22; transition: opacity .15s ease; }
-                    .tab:hover { opacity: .6; background: var(--bg); }
-                    .off { position: absolute; left: 0; bottom: 0; height: 100%; padding: 0 12px 0 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;
-                        border-radius: 0 999px 999px 0; background: var(--bg); border: 1px solid var(--line); border-left: none;
-                        transform: translateX(-110%); transition: transform .24s cubic-bezier(.34, 1.56, .64, 1); }
-                    .off .br { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: .45; }
-                    :host([data-open]) .off { transform: translateX(0); }
+                    .tab { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+                        border-radius: 0 14px 14px 0; background: var(--bg); border: 1px solid var(--line); border-left: none;
+                        opacity: .45; transition: opacity .2s ease, transform .2s ease; }
+                    .tab svg { width: 12px; height: 12px; }
+                    .tab:hover { opacity: .9; }
+                    .off { position: absolute; left: 0; top: 0; height: 100%; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+                        border-radius: 0 24px 24px 0; background: var(--bg); border: 1px solid var(--line); border-left: none;
+                        transform: translateX(-105%); visibility: hidden;
+                        transition: transform .28s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s linear .28s; }
+                    .off svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent); }
+                    .off:active, .tab:active { transform: scale(0.98); }
+                    :host([data-open]) .off { transform: translateX(0); visibility: visible; transition: transform .28s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s; }
+                    :host([data-open]) .off:active { transform: scale(0.98); }
                     :host([data-open]) .tab { opacity: 0; pointer-events: none; }
-                    .tab:focus-visible, .off:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+                    .tab:focus-visible, .off:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
                 </style>
                 <div class="w">
-                    <button type="button" class="tab">&gt;]</button>
-                    <button type="button" class="off" tabindex="-1"><span class="t"></span><span class="br" aria-hidden="true">]</span></button>
+                    <button type="button" class="tab">${ico('<polyline points="9 6 15 12 9 18"/>')}</button>
+                    <button type="button" class="off" tabindex="-1">${ico('<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>')}<span class="t"></span></button>
                 </div>`;
                 const $ = (q) => root.querySelector(q);
                 cssEscape = { host, root, tab: $('.tab'), off: $('.off') };
@@ -42212,8 +42219,8 @@
                 const below = keyboard || typeof getScreenEdges !== 'function' ? 0 : getScreenEdges().bottom;
                 cssEscapeSetStyle({
                     all: 'initial', display: 'block', position: 'fixed', left: '0px', right: 'auto', top: 'auto',
-                    bottom: `max(${below + 12}px, calc(12px + env(safe-area-inset-bottom, 0px)))`,
-                    width: '26px', height: '34px', margin: '0', 'z-index': '2147483646', visibility: 'visible', opacity: '1',
+                    bottom: `max(${below + 16}px, calc(16px + env(safe-area-inset-bottom, 0px)))`,
+                    width: '16px', height: '44px', margin: '0', 'z-index': '2147483646', visibility: 'visible', opacity: '1',
                     transform: 'none', filter: 'none', 'clip-path': 'none', 'mask-image': 'none', 'pointer-events': 'auto'
                 });
                 cssEscape.host.toggleAttribute('data-dark', document.body.classList.contains('dark'));
