@@ -23217,7 +23217,6 @@
                     cssDockUnfold: 'ひろげる',
                     customCssYtPaused: 'カスタムCSSがYouTubeの動画を隠していたので、動画のあいだは止めています。',
                     customCssDockBlocked: 'この書き方だとこの小窓まで消えてしまうので、いまは反映していません。',
-                    customCssEscapeBlocked: 'この書き方だと左下の「カスタムCSSをオフ」まで隠れてしまうので、いまは反映していません。',
                     cssEscapeOff: 'カスタムCSSをオフ',
                     cssEscapeOpen: 'カスタムCSSをオフにするボタンを出す',
                     cssEscapeDone: 'カスタムCSSをオフにしました。設定 → 外観 で、またオンにできます。',
@@ -24400,7 +24399,6 @@
                     cssDockUnfold: 'Unfold',
                     customCssYtPaused: 'Your custom CSS was hiding the YouTube video, so it is paused while the video is on.',
                     customCssDockBlocked: 'This CSS would hide this editor too, so it is not applied right now.',
-                    customCssEscapeBlocked: 'This CSS would hide the “Turn off custom CSS” button at the bottom left, so it is not applied right now.',
                     cssEscapeOff: 'Turn off custom CSS',
                     cssEscapeOpen: 'Show the button that turns off custom CSS',
                     cssEscapeDone: 'Custom CSS is off. You can turn it back on in Settings → Appearance.',
@@ -41477,23 +41475,16 @@
                     el.remove();
                     customCssDockBlocked = true;
                 }
-                // 左下の「カスタムCSSをオフ」まで隠す書き方なら反映しない(v1.27.3B)。どう書いても、ここから戻せるように
-                const wasEscapeBlocked = customCssEscapeBlocked;
-                customCssEscapeBlocked = false;
-                if (el && el.isConnected && typeof cssEscapeWanted === 'function' && cssEscape && cssEscapeWanted()) {
-                    cssEscapeLayout();
-                    if (!cssEscapeVisible()) {
-                        el.remove();
-                        customCssEscapeBlocked = true;
-                        if (!wasEscapeBlocked && typeof showUndoMessage === 'function') showUndoMessage(getText('customCssEscapeBlocked'));
-                    }
+                // 左下の「カスタムCSSをオフ」は、どんなCSSでも消えない作りなので、ここでは止めない。色と字だけ読み直す(v1.27.3BA)
+                if (cssEscape) {
+                    cssEscapeResetHtml();
+                    cssEscapeSyncTheme();
                 }
                 if (cssDock) cssDockSyncTheme();
                 updateCustomCssStatus();
             }
 
             let customCssDockBlocked = false;
-            var customCssEscapeBlocked = false;
 
             function cssDockVisible() {
                 const host = cssDock.host;
@@ -41502,7 +41493,7 @@
                 return cssShieldVisible(host, r.left + r.width / 2, r.top + 20);
             }
 
-            // カスタムCSSに消されない部品(小窓･左下のボタン)が、ほんとうに見えて押せるか
+            // カスタムCSSを書いている小窓が、ほんとうに見えて押せるか
             function cssShieldVisible(host, px, py) {
                 const x = Math.min(Math.max(px, 1), window.innerWidth - 1);
                 const y = Math.min(Math.max(py, 1), window.innerHeight - 1);
@@ -41523,7 +41514,6 @@
                     if (window.__tsumikiNoCss && enabled) text = getText('customCssNoCss');
                     else if (enabled && customCssYtPaused) text = getText('customCssYtPaused');
                     else if (enabled && customCssDockBlocked) text = getText('customCssDockBlocked');
-                    else if (enabled && customCssEscapeBlocked) text = getText('customCssEscapeBlocked');
                     else if (!enabled && (getData('custom_css') || '').trim()) text = getText('customCssOff');
                 }
                 const status = document.getElementById('customCssStatus');
@@ -42114,54 +42104,64 @@
                 }
             });
 
-            // ----- いつでもカスタムCSSを切れるボタン(v1.27.3B) -----
-            // カスタムCSSを使っているあいだ、左下の端に細いつまみをうすく出す。押すと「カスタムCSSをオフ」のボタンがすっと出て、押せば切れる。
-            // 小窓と同じく中身は Shadow DOM、箱は style 属性の !important で置き、<body> の外(<html> の直下)に入れる。
-            // それでもカスタムCSSがこのボタンを隠したら、そのカスタムCSSは反映しない(どう書いても、ここから戻せるように)
+            // ----- いつでもカスタムCSSを切れるボタン(v1.27.3B、v1.27.3BA で作り直し) -----
+            // カスタムCSSを使っているあいだ、左下の端に細いつまみをうすく出す。押すと「カスタムCSSをオフ」のボタンが横から出て、押せば切れる。
+            // カスタムCSSはいつも全部そのまま効かせる。そのうえで、このボタンだけはどう書かれても消えないように作る:
+            //  - 中身は Shadow DOM。外のCSSは中の部品を選べない(中の部品の見た目は、中の <style> だけで決まる)
+            //  - 箱(ホスト)の見た目は、中の :host { ... !important } で決める。Shadow DOM の決まりで、!important どうしなら中の宣言が外に勝つ
+            //    (外で #cssEscape や * や [popover] に !important を書いても、style 属性に書いても負ける)。all: initial で、受け継ぐ値も切る
+            //  - 置き場所は「最前面の層」(popover="manual" + showPopover)。どんな z-index の上にも出て、<html> の透明度・変形・切り抜きの影響も受けない
+            //  - 色と字はアプリの設定(テーマカラー・カスタムのテーマ・ライト/ダーク・フォント)を <body> から読んで、中の <style> に値として書く
+            //  - <html> を display: none / content-visibility: hidden にされたときだけは、層も出せないので、その1つだけ <html> に戻す
             var cssEscape = null;
             var cssEscapeOpenFlag = false;
             var cssEscapeTimer = null;
-
-            function cssEscapeSetStyle(props) {
-                const st = cssEscape.host.style;
-                Object.keys(props).forEach(k => st.setProperty(k, props[k], 'important'));
-            }
+            var cssEscapeCss = '';
+            var cssEscapeHtmlFixed = [];
+            const cssEscapeTopLayer = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
 
             function buildCssEscape() {
                 if (cssEscape) return cssEscape;
                 const host = document.createElement('div');
                 host.id = 'cssEscape';
+                if (cssEscapeTopLayer) host.setAttribute('popover', 'manual');
                 const root = host.attachShadow({ mode: 'open' });
-                // 見た目はアプリの右上のボタンや「元に戻す」と同じ: パネルの色・角の丸み・影なし・アプリの字。
-                // ふだんは左の端に細いつまみだけ(うすく)。押すと、ボタンが横からすっと出てくる
                 const ico = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+                // 形は固定(ここ)、色・字・位置は cssEscapeRender が下の .dyn に書く。単位は px だけ(<html> の文字の大きさを変えられても崩れない)
                 root.innerHTML = `<style>
-                    :host { --fg: #323232; --bg: var(--panel-light, #f0f2f7); --line: rgba(0,0,0,.08); --accent: var(--primary-color, #9db4c8); }
-                    :host([data-dark]) { --fg: #e8e8e8; --bg: var(--panel-dark, #474654); --line: rgba(255,255,255,.08); --accent: var(--primary-color-dark, #7a95ab); }
-                    .w { position: relative; width: 100%; height: 100%; color: var(--fg); font: 0.9rem/1 var(--esc-font, system-ui, sans-serif); }
+                    :host { all: initial !important; display: none !important; }
+                    .w { all: initial; position: relative; flex: 1 1 auto; display: block; width: 16px; height: 44px;
+                        font-size: 14px; line-height: 1; font-weight: 400; font-style: normal; letter-spacing: normal; word-spacing: normal;
+                        text-transform: none; text-shadow: none; text-indent: 0; text-align: left; white-space: nowrap; direction: ltr;
+                        writing-mode: horizontal-tb; visibility: visible; pointer-events: auto; cursor: default;
+                        -webkit-text-stroke: 0; -webkit-text-security: none; -webkit-user-select: none; user-select: none; }
                     button { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-                    .tab { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-                        border-radius: 0 14px 14px 0; background: var(--bg); border: 1px solid var(--line); border-left: none;
-                        opacity: .45; transition: opacity .2s ease, transform .2s ease; }
+                    .tab { position: absolute; left: 0; top: 0; width: 16px; height: 44px; display: flex; align-items: center; justify-content: center;
+                        border-radius: 0 14px 14px 0; border-left: none;
+                        opacity: .5; transition: opacity .2s ease; }
                     .tab svg { width: 12px; height: 12px; }
-                    .tab:hover { opacity: .9; }
-                    .off { position: absolute; left: 0; top: 0; height: 100%; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
-                        border-radius: 0 24px 24px 0; background: var(--bg); border: 1px solid var(--line); border-left: none;
+                    .tab:hover { opacity: .95; }
+                    .off { position: absolute; left: 0; top: 0; height: 44px; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 8px;
+                        border-radius: 0 24px 24px 0; border-left: none;
                         transform: translateX(-105%); visibility: hidden;
                         transition: transform .28s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s linear .28s; }
-                    .off svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent); }
+                    .off svg { flex: 0 0 auto; width: 18px; height: 18px; }
                     .off:active, .tab:active { transform: scale(0.98); }
-                    :host([data-open]) .off { transform: translateX(0); visibility: visible; transition: transform .28s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s; }
-                    :host([data-open]) .off:active { transform: scale(0.98); }
-                    :host([data-open]) .tab { opacity: 0; pointer-events: none; }
-                    .tab:focus-visible, .off:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+                    .w.open .off { transform: translateX(0); visibility: visible; transition: transform .28s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s; }
+                    .w.open .off:active { transform: scale(0.98); }
+                    .w.open .tab { opacity: 0; pointer-events: none; }
+                    .tab:focus-visible, .off:focus-visible { outline-width: 2px; outline-style: solid; outline-offset: 2px; opacity: 1; }
+                    svg { display: block; overflow: visible; }
                 </style>
+                <style>:host::before, :host::after { content: none !important; display: none !important; }</style>
+                <style>:host::backdrop { display: none !important; background: none !important; }</style>
+                <style class="dyn"></style>
                 <div class="w">
                     <button type="button" class="tab">${ico('<polyline points="9 6 15 12 9 18"/>')}</button>
                     <button type="button" class="off" tabindex="-1">${ico('<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>')}<span class="t"></span></button>
                 </div>`;
                 const $ = (q) => root.querySelector(q);
-                cssEscape = { host, root, tab: $('.tab'), off: $('.off') };
+                cssEscape = { host, root, w: $('.w'), tab: $('.tab'), off: $('.off'), dyn: $('.dyn'), theme: null };
                 cssEscape.tab.addEventListener('click', () => cssEscapeSetOpen(true));
                 cssEscape.off.addEventListener('click', cssEscapeTurnOff);
                 // ここで押したキーを、アプリのショートカットに渡さない
@@ -42185,7 +42185,7 @@
             function cssEscapeSetOpen(open) {
                 if (!cssEscape) return;
                 cssEscapeOpenFlag = open;
-                cssEscape.host.toggleAttribute('data-open', open);
+                cssEscape.w.classList.toggle('open', open);
                 cssEscape.off.tabIndex = open ? 0 : -1;
                 clearTimeout(cssEscapeTimer);
                 if (open) {
@@ -42207,45 +42207,189 @@
                     && !cssDockIsOpen() && !document.body.classList.contains('css-picking');
             }
 
+            // 色の文字(#hex・rgb()・oklch()・var() のあとの値など何でも)を、画面に出る [r, g, b, a] にする。読めなければ null
+            let cssEscapeCanvas = null;
+            function cssEscapeRgba(value) {
+                const v = String(value || '').trim();
+                if (!v || !(window.CSS && CSS.supports && CSS.supports('color', v)) || /currentcolor|inherit|initial|unset|revert/i.test(v)) return null;
+                try {
+                    if (!cssEscapeCanvas) {
+                        const c = document.createElement('canvas');
+                        c.width = c.height = 1;
+                        cssEscapeCanvas = c.getContext('2d', { willReadFrequently: true });
+                    }
+                    const ctx = cssEscapeCanvas;
+                    ctx.clearRect(0, 0, 1, 1);
+                    ctx.fillStyle = '#000';
+                    ctx.fillStyle = v;
+                    ctx.fillRect(0, 0, 1, 1);
+                    const d = ctx.getImageData(0, 0, 1, 1).data;
+                    return [d[0], d[1], d[2], d[3] / 255];
+                } catch (e) {
+                    return null;
+                }
+            }
+            function cssEscapeLum(c) {
+                const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+            }
+            function cssEscapeContrast(a, b) {
+                const x = cssEscapeLum(a), y = cssEscapeLum(b);
+                return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+            }
+            // 透けている色は、下の色と重ねた色にする(ボタンは下が透けないように)
+            function cssEscapeOver(c, base) {
+                const a = c[3];
+                return [0, 1, 2].map(i => Math.round(c[i] * a + base[i] * (1 - a))).concat(1);
+            }
+            const cssEscapeRgb = (c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+
+            // アプリの右上のボタンと同じ色: ライトはパネルの色(--panel-light)、ダークは --panel-dark。字は本文の色、印はテーマカラー。
+            // テーマ(7色・カスタム・背景に合わせた色)は <body> に付くので、<body> の計算済みの値を読む。カスタムCSSで変えた変数もそのまま使う。
+            // ただし、ボタンが読めなくなる色(透明・背景と同じ色)になったときだけは、読める色に寄せる
+            function cssEscapeTheme() {
+                const body = document.body;
+                const dark = body.classList.contains('dark');
+                const cs = getComputedStyle(body);
+                const v = (name) => cs.getPropertyValue(name);
+                const base = cssEscapeRgba(v(dark ? '--bg-dark' : '--bg-light')) || (dark ? [32, 32, 32, 1] : [255, 255, 255, 1]);
+                const solidBase = cssEscapeOver(base, dark ? [0, 0, 0, 1] : [255, 255, 255, 1]);
+                let bg = cssEscapeRgba(v(dark ? '--panel-dark' : '--panel-light')) || (dark ? [71, 70, 84, 1] : [240, 242, 247, 1]);
+                bg = cssEscapeOver(bg, solidBase);
+                let fg = cssEscapeRgba(cs.color) || (dark ? [232, 232, 232, 1] : [50, 50, 50, 1]);
+                fg = cssEscapeOver(fg, bg);
+                if (cssEscapeContrast(fg, bg) < 4.5) {
+                    const cands = [[50, 50, 50, 1], [232, 232, 232, 1], [0, 0, 0, 1], [255, 255, 255, 1]];
+                    fg = cands.reduce((a, b) => (cssEscapeContrast(b, bg) > cssEscapeContrast(a, bg) ? b : a));
+                }
+                let accent = cssEscapeRgba(v(dark ? '--primary-color-dark' : '--primary-color')) || (dark ? [122, 149, 171, 1] : [157, 180, 200, 1]);
+                accent = cssEscapeOver(accent, bg);
+                if (cssEscapeContrast(accent, bg) < 1.6) accent = fg;
+                const lum = cssEscapeLum(bg);
+                const line = lum > 0.4 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+                const font = String(cs.fontFamily || '').replace(/[;{}<>\\]/g, '').trim() || 'system-ui, sans-serif';
+                return { bg: cssEscapeRgb(bg), fg: cssEscapeRgb(fg), accent: cssEscapeRgb(accent), line, font };
+            }
+
+            function cssEscapeSyncTheme() {
+                if (!cssEscape) return;
+                cssEscape.theme = cssEscapeTheme();
+                cssEscapeLayout();
+            }
+
+            // 中の <style> に、いまの色・字・位置を書く(同じなら書きかえない)
+            function cssEscapeRender(show, bottom) {
+                const t = cssEscape.theme || (cssEscape.theme = cssEscapeTheme());
+                let zoom = 1;
+                try {
+                    const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+                    if (isFinite(z) && z > 0 && Math.abs(z - 1) > 0.001) zoom = 1 / z; // <html> を拡大・縮小されても同じ大きさに
+                } catch (e) { }
+                const host = show ? `:host {
+                    all: initial !important; display: flex !important; position: fixed !important;
+                    inset: auto auto ${bottom} 0px !important; left: 0px !important; bottom: ${bottom} !important; top: auto !important; right: auto !important;
+                    width: 16px !important; height: 44px !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+                    margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; overflow: visible !important;
+                    box-sizing: content-box !important; z-index: 2147483647 !important; visibility: visible !important; opacity: 1 !important;
+                    transform: none !important; translate: none !important; rotate: none !important; scale: none !important; zoom: ${zoom} !important;
+                    filter: none !important; backdrop-filter: none !important; mix-blend-mode: normal !important; isolation: isolate !important;
+                    clip-path: none !important; -webkit-clip-path: none !important; clip: auto !important; mask: none !important; -webkit-mask: none !important;
+                    -webkit-mask-box-image: none !important; -webkit-box-reflect: none !important; offset-path: none !important;
+                    content-visibility: visible !important; contain: none !important; view-transition-name: none !important; content: normal !important;
+                    pointer-events: auto !important; direction: ltr !important; unicode-bidi: isolate !important; writing-mode: horizontal-tb !important;
+                    transition: none !important; animation: none !important; outline: none !important; box-shadow: none !important; float: none !important;
+                    -webkit-text-fill-color: ${t.fg} !important; color: ${t.fg} !important; }` : ':host { all: initial !important; display: none !important; }';
+                const css = `${host}
+                    .w { color: ${t.fg}; -webkit-text-fill-color: ${t.fg}; font-family: ${t.font}, system-ui, sans-serif; }
+                    .tab, .off { background: ${t.bg}; color: ${t.fg}; -webkit-text-fill-color: ${t.fg}; border: 1px solid ${t.line}; border-left: none; }
+                    .off svg { color: ${t.accent}; }
+                    .tab:focus-visible, .off:focus-visible { outline-color: ${t.accent}; }`;
+                if (css !== cssEscapeCss) {
+                    cssEscapeCss = css;
+                    cssEscape.dyn.textContent = css;
+                }
+            }
+
+            // ボタンが「最前面の層」にいて、<html> の直下にあることを確かめる(違っていたら戻す)
+            function cssEscapeEnsure() {
+                const host = cssEscape.host;
+                const html = document.documentElement;
+                if (host.parentNode !== html) html.appendChild(host);
+                // <html> ごと消されると層も出せないので、その1つだけ戻す(ほかの書き方はそのまま効かせる)
+                const hcs = getComputedStyle(html);
+                const fixes = [];
+                if (hcs.display === 'none') fixes.push(['display', 'block']);
+                if (hcs.contentVisibility === 'hidden') fixes.push(['content-visibility', 'visible']);
+                if (!cssEscapeTopLayer) {
+                    // 最前面の層がない古いブラウザだけ: <html> の透明・ぼかし・変形・切り抜きも戻す
+                    if (parseFloat(hcs.opacity) < 0.6) fixes.push(['opacity', '1']);
+                    if (hcs.filter && hcs.filter !== 'none') fixes.push(['filter', 'none']);
+                    if (hcs.transform && hcs.transform !== 'none') fixes.push(['transform', 'none']);
+                    if (hcs.clipPath && hcs.clipPath !== 'none') fixes.push(['clip-path', 'none']);
+                    const mask = hcs.maskImage || hcs.webkitMaskImage;
+                    if (mask && mask !== 'none') fixes.push(['mask', 'none'], ['-webkit-mask', 'none']);
+                }
+                fixes.forEach(([k, val]) => {
+                    html.style.setProperty(k, val, 'important');
+                    if (cssEscapeHtmlFixed.indexOf(k) < 0) cssEscapeHtmlFixed.push(k);
+                });
+                if (cssEscapeTopLayer) {
+                    let open = false;
+                    try { open = host.matches(':popover-open'); } catch (e) { }
+                    if (!open) try { host.showPopover(); } catch (e) { }
+                }
+            }
+
+            // 層を出し直して、いちばん上に(全画面にしたときなど、あとから層に入ったものより上に出すため)
+            function cssEscapeRaise() {
+                if (!cssEscape || !cssEscapeTopLayer || !cssEscapeWanted()) return;
+                try { cssEscape.host.hidePopover(); } catch (e) { }
+                cssEscapeEnsure();
+            }
+
+            // カスタムCSSを変えた・切ったときは、<html> に戻した値をいったん外して、もう一度見る
+            function cssEscapeResetHtml() {
+                const html = document.documentElement;
+                cssEscapeHtmlFixed.forEach(k => html.style.removeProperty(k));
+                cssEscapeHtmlFixed = [];
+            }
+
             function cssEscapeLayout() {
                 if (!cssEscape) return;
                 if (!cssEscapeWanted()) {
                     if (cssEscapeOpenFlag) cssEscapeSetOpen(false);
-                    cssEscapeSetStyle({ display: 'none' });
+                    if (cssEscapeTopLayer) try { cssEscape.host.hidePopover(); } catch (e) { }
+                    cssEscapeRender(false);
+                    if (cssEscapeHtmlFixed.length) cssEscapeResetHtml();
                     return;
                 }
                 const vv = window.visualViewport;
                 const keyboard = vv && window.innerHeight - vv.height > 80;
                 const below = keyboard || typeof getScreenEdges !== 'function' ? 0 : getScreenEdges().bottom;
-                cssEscapeSetStyle({
-                    all: 'initial', display: 'block', position: 'fixed', left: '0px', right: 'auto', top: 'auto',
-                    bottom: `max(${below + 16}px, calc(16px + env(safe-area-inset-bottom, 0px)))`,
-                    width: '16px', height: '44px', margin: '0', 'z-index': '2147483646', visibility: 'visible', opacity: '1',
-                    transform: 'none', filter: 'none', 'clip-path': 'none', 'mask-image': 'none', 'pointer-events': 'auto'
-                });
-                cssEscape.host.toggleAttribute('data-dark', document.body.classList.contains('dark'));
-                cssEscape.host.style.setProperty('--esc-font', getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
-            }
-
-            function cssEscapeVisible() {
-                const r = cssEscape.host.getBoundingClientRect();
-                if (r.width < 10 || r.height < 10) return false;
-                return cssShieldVisible(cssEscape.host, r.left + r.width / 2, r.top + r.height / 2);
+                cssEscapeRender(true, `max(${Math.round(below) + 16}px, calc(16px + env(safe-area-inset-bottom, 0px)))`);
+                cssEscapeEnsure();
             }
 
             (function initCssEscape() {
                 buildCssEscape();
-                cssEscapeLayout();
-                new MutationObserver(() => cssEscapeLayout()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                cssEscapeSyncTheme();
+                let raf = 0;
+                const later = () => {
+                    if (raf) return;
+                    raf = requestAnimationFrame(() => { raf = 0; cssEscapeSyncTheme(); });
+                };
+                // テーマ・ライト/ダーク・カスタムのテーマ色・フォントが変わったら、色と字を読み直す
+                new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+                new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
                 window.addEventListener('resize', () => cssEscapeLayout());
                 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => cssEscapeLayout());
-                // 起動したときと、そのあとも時々、ボタンが隠されていないか見る(ページを変えたときだけ隠す書き方もあるので)
-                setTimeout(() => { if (cssEscapeWanted()) applyCustomCss(); }, 400);
+                document.addEventListener('fullscreenchange', () => cssEscapeRaise());
+                document.addEventListener('webkitfullscreenchange', () => cssEscapeRaise());
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(later).catch(() => { });
+                // 念のため、ときどき置き場所と層を確かめる(見るだけで、カスタムCSSには手を出さない)
                 setInterval(() => {
-                    if (document.hidden || !cssEscapeWanted()) return;
-                    const el = document.getElementById('customCssStyle');
-                    if (el && el.isConnected && !cssEscapeVisible()) applyCustomCss();
-                }, 2000);
+                    if (!document.hidden && cssEscapeWanted()) cssEscapeEnsure();
+                }, 1000);
             })();
 
             initCustomCssSetting();
