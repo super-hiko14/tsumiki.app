@@ -16525,6 +16525,57 @@
             border-color: var(--primary-color-dark);
         }
 
+        /* 記録の編集のグループ: ボタンを押すと一覧が出る(タイマーのグループ選択と同じ形。v1.27.3C) */
+        .manual-group-btn {
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 14px 0 18px;
+            height: 40px;
+            min-height: 0;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        .dark .manual-group-btn {
+            background: var(--panel-dark-2);
+        }
+
+        .manual-group-btn .is-placeholder {
+            opacity: 0.6;
+        }
+
+        .manual-group-btn::after {
+            content: '';
+            flex-shrink: 0;
+            width: 6px;
+            height: 6px;
+            margin-top: -3px;
+            border-right: 1.5px solid currentColor;
+            border-bottom: 1.5px solid currentColor;
+            transform: rotate(45deg);
+            opacity: 0.45;
+        }
+
+        .manual-group-menu {
+            position: fixed;
+            right: auto;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .manual-group-menu.is-up {
+            transform-origin: bottom center;
+        }
+
+        .manual-group-menu .manual-group-list {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .manual-group-menu .manual-group-search {
+            padding: 4px 4px 6px;
+        }
+
         .manual-group-none {
             font-size: 0.85rem;
             opacity: 0.6;
@@ -17600,9 +17651,23 @@
             margin: 2px 0 6px;
         }
 
-        .time-fix-chips {
+        /* 「◯分前」は小さなボタンを横一列に(入りきらない言語では折り返す。v1.27.3C) */
+        .manual-record-groups.time-fix-chips {
+            flex-direction: row;
+            flex-wrap: wrap;
             justify-content: center;
+            gap: 6px;
             max-height: none;
+            margin-top: 4px;
+        }
+
+        .time-fix-chips .manual-record-chip {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 32px;
+            padding: 0 10px;
+            font-size: 0.8rem;
+            white-space: nowrap;
         }
 
         /* 画面の低いスマホでも、記録の入力が画面からはみ出さないようにする */
@@ -25336,7 +25401,7 @@
                     hideQAModal();
                 }
 
-                if (!e.target.closest('.timer-group-dropdown-wrap') && !e.target.closest('.move-group-dropdown-wrap')) {
+                if (!e.target.closest('.timer-group-dropdown-wrap') && !e.target.closest('.move-group-dropdown-wrap') && !e.target.closest('#manualGroupMenu')) {
                     if (typeof closeAllGroupDropdowns === 'function') closeAllGroupDropdowns();
                 }
             });
@@ -28174,6 +28239,7 @@
                 const mMenu = document.getElementById('moveGroupDropdownMenu');
                 if (tMenu) tMenu.classList.remove('open');
                 if (mMenu) mMenu.classList.remove('open');
+                if (typeof closeManualGroupMenu === 'function') closeManualGroupMenu();
             }
 
             // ── グループ追加モーダル ──
@@ -34961,6 +35027,7 @@
             }
 
             function closeManualRecord() {
+                closeManualGroupMenu();
                 document.getElementById('manualRecordOverlay').classList.remove('show');
                 manualRecordState = null;
             }
@@ -34999,73 +35066,156 @@
                 updateManualRecordPreview();
             }
 
-            // グループ: 設定の「グループの入力方式」が「選択」ならチップで選ぶ(＋で新しいグループ)、
+            // グループ: 設定の「グループの入力方式」が「選択」なら、ボタンを押して出る一覧で選ぶ(タイマーのグループ選択と同じ形。v1.27.3C)
             // 「テキスト入力」なら、タイマーと同じく「数学, 英語」のように文字で入れる
-            // 記録の編集の「グループ」: 選んでいるものを先に並べる。グループが多いときは、上の欄で探せる
-            // (探した名前がなければ、そのまま「〇〇を追加」で新しく作れる)
+            // グループが多いときは、一覧の上の欄で探せる(探した名前がなければ、そのまま「〇〇を追加」で新しく作れる)
             const MANUAL_GROUP_SEARCH_MIN = 8;
+            const MANUAL_GROUP_PLUS = '<svg class="fm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
             function renderManualRecordGroups() {
                 const box = document.getElementById('manualRecordGroups');
                 const text = document.getElementById('manualRecordGroupText');
                 const st = manualRecordState;
+                closeManualGroupMenu();
                 if (!box || !st) return;
                 const select = isGroupInputModeSelect();
                 box.hidden = !select;
                 if (text) text.hidden = select;
                 if (!select) { box.innerHTML = ''; return; }
+                box.innerHTML = `<div class="move-group-dropdown-wrap manual-group-wrap">`
+                    + `<div class="move-group-select-btn manual-group-btn" id="manualGroupBtn" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false"`
+                    + ` aria-label="${escapeHtml(getText('group'))}"><span class="move-group-select-text" id="manualGroupBtnText"></span></div></div>`;
+                const btn = document.getElementById('manualGroupBtn');
+                btn.addEventListener('click', toggleManualGroupMenu);
+                btn.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleManualGroupMenu(e); }
+                });
+                updateManualGroupBtn();
+            }
+
+            function updateManualGroupBtn() {
+                const el = document.getElementById('manualGroupBtnText');
+                const st = manualRecordState;
+                if (!el || !st) return;
+                const names = [...st.groups];
+                el.textContent = names.length ? names.join(', ') : getText('selectGroup');
+                el.classList.toggle('is-placeholder', !names.length);
+            }
+
+            // 一覧は小窓の外(重ねた画面の直下)に置く。小窓のスクロールで切れたり、小窓が伸びたりしないように
+            function getManualGroupMenu() {
+                let menu = document.getElementById('manualGroupMenu');
+                if (menu) return menu;
+                const overlay = document.getElementById('manualRecordOverlay');
+                if (!overlay) return null;
+                menu = document.createElement('div');
+                menu.id = 'manualGroupMenu';
+                menu.className = 'move-group-dropdown-menu manual-group-menu';
+                menu.setAttribute('role', 'menu');
+                menu.setAttribute('aria-hidden', 'true');
+                overlay.appendChild(menu);
+                return menu;
+            }
+
+            function toggleManualGroupMenu(e) {
+                if (e) e.stopPropagation();
+                const menu = getManualGroupMenu();
+                if (!menu || !manualRecordState) return;
+                const isOpen = menu.classList.contains('open');
+                closeAllGroupDropdowns();
+                if (isOpen) return;
+                manualRecordState.groupQuery = '';
+                renderManualGroupMenu();
+                menu.classList.add('open');
+                menu.setAttribute('aria-hidden', 'false');
+                document.getElementById('manualGroupBtn')?.setAttribute('aria-expanded', 'true');
+                positionManualGroupMenu();
+            }
+
+            function closeManualGroupMenu() {
+                const menu = document.getElementById('manualGroupMenu');
+                if (!menu) return;
+                menu.classList.remove('open');
+                menu.setAttribute('aria-hidden', 'true');
+                document.getElementById('manualGroupBtn')?.setAttribute('aria-expanded', 'false');
+            }
+
+            // ボタンのすぐ下に出す。下に入りきらないときは上に出す
+            function positionManualGroupMenu() {
+                const menu = document.getElementById('manualGroupMenu');
+                const btn = document.getElementById('manualGroupBtn');
+                const overlay = document.getElementById('manualRecordOverlay');
+                if (!menu || !btn || !overlay || !menu.classList.contains('open')) return;
+                const r = btn.getBoundingClientRect(), o = overlay.getBoundingClientRect();
+                const gap = 8, edge = 12, maxH = 280;
+                const below = o.bottom - r.bottom - gap - edge, above = r.top - o.top - gap - edge;
+                menu.style.left = `${r.left - o.left}px`;
+                menu.style.width = `${r.width}px`;
+                menu.style.maxHeight = '';
+                const need = Math.min(menu.scrollHeight, maxH);
+                const down = below >= need || below >= above;
+                const room = Math.max(120, Math.min(maxH, down ? below : above));
+                menu.style.maxHeight = `${room}px`;
+                menu.classList.toggle('is-up', !down);
+                if (down) { menu.style.top = `${r.bottom - o.top + gap}px`; menu.style.bottom = 'auto'; }
+                else { menu.style.bottom = `${o.bottom - r.top + gap}px`; menu.style.top = 'auto'; }
+            }
+
+            function renderManualGroupMenu() {
+                const menu = getManualGroupMenu();
+                const st = manualRecordState;
+                if (!menu || !st) return;
+                if (st.groupQuery === undefined) st.groupQuery = '';
                 const all = [...new Set([...getAllKnownGroups(), ...st.groups])];
                 const many = all.length > MANUAL_GROUP_SEARCH_MIN;
-                box.classList.toggle('is-many', many);
-                if (st.groupQuery === undefined) st.groupQuery = '';
-                box.innerHTML = (many
+                menu.innerHTML = (many
                     ? `<div class="manual-group-search"><input type="search" class="manual-group-search-input" autocomplete="off" enterkeyhint="done"`
                         + ` placeholder="${escapeHtml(getText('manualGroupSearch'))}" aria-label="${escapeHtml(getText('manualGroupSearch'))}" value="${escapeHtml(st.groupQuery)}"></div>`
                     : '')
-                    + '<div class="manual-group-chips"></div>';
-                const list = box.querySelector('.manual-group-chips');
-                const input = box.querySelector('.manual-group-search-input');
-                const plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+                    + '<div class="move-group-dropdown-list manual-group-list"></div><div class="dropdown-divider"></div>'
+                    + `<div class="move-group-add-btn manual-group-add" role="menuitem" tabindex="0">${MANUAL_GROUP_PLUS}<span></span></div>`;
+                const list = menu.querySelector('.manual-group-list');
+                const add = menu.querySelector('.manual-group-add');
+                const input = menu.querySelector('.manual-group-search-input');
                 const addGroup = (name) => {
                     const clean = String(name).replace(/[,、\s]+/g, ' ').trim();
                     if (!clean || !manualRecordState) return;
                     manualRecordState.groups.add(clean);
                     manualRecordState.groupQuery = '';
-                    renderManualRecordGroups();
+                    updateManualGroupBtn();
                 };
                 const draw = () => {
                     const q = st.groupQuery.trim().toLowerCase();
-                    // 選んでいるもの → ほか(もとの並び)。探しているときは名前に含むものだけ
-                    const names = [...all.filter(g => st.groups.has(g)), ...all.filter(g => !st.groups.has(g))]
-                        .filter(g => !q || g.toLowerCase().includes(q));
+                    const names = all.filter(g => !q || g.toLowerCase().includes(q));
                     const exact = q && all.some(g => g.toLowerCase() === q);
-                    let html = names.map(g => `<button type="button" class="manual-record-chip" data-g="${escapeHtml(g)}" aria-pressed="${st.groups.has(g)}">${escapeHtml(g)}</button>`).join('');
-                    if (q && !exact) {
-                        html += `<button type="button" class="manual-record-chip manual-record-chip-add" data-new="1">${plus}<span>${escapeHtml(getText('manualGroupAddNamed').replace('{g}', st.groupQuery.trim()))}</span></button>`;
-                    } else if (!q) {
-                        html += `<button type="button" class="manual-record-chip manual-record-chip-add">${plus}<span>${escapeHtml(getText('addGroup'))}</span></button>`;
-                    }
-                    if (!html) html = `<span class="manual-group-none">${escapeHtml(getText('manualGroupNone'))}</span>`;
-                    list.innerHTML = html;
-                    list.querySelectorAll('.manual-record-chip[data-g]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            const g = btn.dataset.g;
-                            if (st.groups.has(g)) st.groups.delete(g);
-                            else st.groups.add(g);
-                            btn.setAttribute('aria-pressed', String(st.groups.has(g)));
+                    list.innerHTML = names.length
+                        ? names.map(g => `<label class="move-group-dropdown-item"><input type="checkbox" ${st.groups.has(g) ? 'checked' : ''} data-g="${escapeHtml(g)}"><span>${escapeHtml(g)}</span></label>`).join('')
+                        : `<div class="timer-group-empty-hint">${escapeHtml(getText(q ? 'manualGroupNone' : 'groupManagementNoGroups'))}</div>`;
+                    list.querySelectorAll('input[data-g]').forEach(cb => {
+                        cb.addEventListener('change', () => {
+                            if (cb.checked) st.groups.add(cb.dataset.g);
+                            else st.groups.delete(cb.dataset.g);
+                            updateManualGroupBtn();
                         });
                     });
-                    const add = list.querySelector('.manual-record-chip-add');
-                    if (add && add.dataset.new) add.addEventListener('click', () => addGroup(st.groupQuery));
-                    else if (add) add.addEventListener('click', async () => {
-                        const name = await openTextPrompt({
-                            title: getText('addGroupTitle'),
-                            placeholder: getText('newGroupPlaceholder'),
-                            okLabel: getText('addButton'),
-                            hint: (v) => getAllKnownGroups().includes(v) ? getText('groupExistsSelect') : ''
-                        });
-                        if (name !== null) addGroup(name);
-                    });
+                    const named = q && !exact;
+                    add.dataset.new = named ? '1' : '';
+                    add.querySelector('span').textContent = named
+                        ? getText('manualGroupAddNamed').replace('{g}', st.groupQuery.trim())
+                        : getText('addGroup');
                 };
+                const onAdd = async () => {
+                    if (add.dataset.new) { addGroup(st.groupQuery); closeManualGroupMenu(); return; }
+                    closeManualGroupMenu();
+                    const name = await openTextPrompt({
+                        title: getText('addGroupTitle'),
+                        placeholder: getText('newGroupPlaceholder'),
+                        okLabel: getText('addButton'),
+                        hint: (v) => getAllKnownGroups().includes(v) ? getText('groupExistsSelect') : ''
+                    });
+                    if (name !== null) addGroup(name);
+                };
+                add.addEventListener('click', onAdd);
+                add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onAdd(); } });
                 draw();
                 if (input) {
                     input.addEventListener('input', () => { st.groupQuery = input.value; draw(); });
@@ -35077,11 +35227,15 @@
                         const q = input.value.trim();
                         if (!q) return;
                         const hit = all.find(g => g.toLowerCase() === q.toLowerCase());
-                        if (hit) { st.groups.add(hit); st.groupQuery = ''; renderManualRecordGroups(); box.querySelector('.manual-group-search-input')?.focus(); }
-                        else addGroup(q);
+                        if (hit) { st.groups.add(hit); st.groupQuery = ''; updateManualGroupBtn(); input.value = ''; draw(); }
+                        else { addGroup(q); closeManualGroupMenu(); }
                     });
                 }
             }
+
+            // 小窓をスクロールしたら一覧は閉じる。画面の大きさが変わったら(キーボードが出たときなど)出す場所を直す
+            document.querySelector('#manualRecordOverlay .manual-record-dialog')?.addEventListener('scroll', closeManualGroupMenu, { passive: true });
+            window.addEventListener('resize', positionManualGroupMenu);
 
             function readManualRecordGroups() {
                 const st = manualRecordState;
