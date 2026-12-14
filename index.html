@@ -35451,8 +35451,11 @@
                 if (groupText) groupText.addEventListener('input', updateManualRecordPreview);
                 overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) closeManualRecord(); });
                 overlay.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') closeManualRecord();
-                    else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); saveManualRecord(); }
+                    // グループの一覧が開いていれば、Esc はまずそれを閉じる。一覧の中の Enter では保存しない
+                    const groupMenu = document.getElementById('manualGroupMenu');
+                    if (e.key === 'Escape' && groupMenu && groupMenu.classList.contains('open')) { closeManualGroupMenu(); document.getElementById('manualGroupBtn')?.focus(); }
+                    else if (e.key === 'Escape') closeManualRecord();
+                    else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.target.closest('#manualGroupMenu')) { e.preventDefault(); saveManualRecord(); }
                 });
             })();
 
