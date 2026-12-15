@@ -40570,7 +40570,10 @@
                 const pill = document.getElementById('miniPlayerPopup');
                 if (pill && pill.classList.contains('mp-narrow') && pill.classList.contains('visible')
                     && !pill.classList.contains('mp-at-top') && !pill.classList.contains('mp-min') && pill.offsetHeight > 0) {
-                    bottom = Math.max(bottom, Math.round(pillBottom + pill.offsetHeight));
+                    const withPill = Math.round(pillBottom + pill.offsetHeight);
+                    // 下のメニューの面は、上に乗っている音楽のバーのうしろまで広げる(バーのまわりからリストが透けないように)
+                    if (bottom > 0) dockH = withPill + 8;
+                    bottom = Math.max(bottom, withPill);
                 }
                 // 下へスクロールして上のものが隠れているあいだは、上は空いている
                 if (!body.classList.contains('topbar-tucked')) {
