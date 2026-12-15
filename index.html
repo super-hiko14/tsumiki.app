@@ -14047,26 +14047,6 @@
             gap: 8px;
         }
 
-        /* 下のメニューの面(v1.27.5): ボタンのすき間や下から、スクロールしたリストなどが透けて重なって見えないように、
-           ページの背景色をうすく敷いてぼかす。広い画面で中身の幅に合わせたときも、画面の左右いっぱいに敷く */
-        body.menu-mode-bottom .menu::before {
-            content: '';
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: var(--dock-h, 0px);
-            z-index: -1;
-            pointer-events: none;
-            background: color-mix(in srgb, var(--bg-light) 86%, transparent);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-        }
-
-        body.dark.menu-mode-bottom .menu::before {
-            background: color-mix(in srgb, var(--bg-dark) 86%, transparent);
-        }
-
         body.menu-mode-bottom {
             padding-bottom: 60px;
         }
