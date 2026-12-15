@@ -19645,17 +19645,24 @@
 
         .tsumiki-drop-best-what {
             font-variant-numeric: tabular-nums;
-            opacity: 0.85;
+            white-space: nowrap;
+            opacity: 0.75;
         }
 
         .light .tsumiki-drop-best {
-            color: var(--primary-color);
-            background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+            background: color-mix(in srgb, var(--primary-color) 16%, transparent);
         }
 
         .dark .tsumiki-drop-best {
+            background: color-mix(in srgb, var(--primary-color-dark) 18%, transparent);
+        }
+
+        .light .tsumiki-drop-best svg {
+            color: var(--primary-color);
+        }
+
+        .dark .tsumiki-drop-best svg {
             color: var(--primary-color-dark);
-            background: color-mix(in srgb, var(--primary-color-dark) 16%, transparent);
         }
 
         .tsumiki-drop-count {
@@ -25166,6 +25173,7 @@
                 bestNew: '自己ベスト更新',
                 bestNewDay: '1日 {t}',
                 bestNewSession: '1回 {t}',
+                bestNewBoth: '1日・1回 {t}',
                 bestHint: '記録から自動で出しています。記録を直したり消したりすると、ここも変わります。',
                 booksFinished: '終わった教材',
                 bookAdd: '教材を追加',
@@ -25284,6 +25292,7 @@
                 bestNew: 'New personal best',
                 bestNewDay: 'Day {t}',
                 bestNewSession: 'Session {t}',
+                bestNewBoth: 'Day & session {t}',
                 bestHint: 'Worked out from your records, so it changes if you edit or delete them.',
                 booksFinished: 'Finished',
                 bookAdd: 'Add a book',
@@ -47556,15 +47565,18 @@
                     before.days.forEach((v, k) => { if (k !== dayKey && v > otherBest) otherBest = v; });
                     const parts = [];
                     // その日のうちで、はじめて超えた回だけ
-                    if (dayBefore + ms > otherBest && dayBefore <= otherBest) {
-                        parts.push(getText('bestNewDay').replace('{t}', formatGroupDuration(dayBefore + ms)));
-                    }
-                    if (before.session && ms > before.session.ms && ms >= 10 * 60000) {
-                        parts.push(getText('bestNewSession').replace('{t}', formatGroupDuration(ms)));
+                    const newDay = dayBefore + ms > otherBest && dayBefore <= otherBest;
+                    const newSession = before.session && ms > before.session.ms && ms >= 10 * 60000;
+                    if (newDay && newSession && dayBefore === 0) {
+                        // その日1回目の勉強で両方を超えたときは、同じ時間を2回並べない
+                        parts.push(getText('bestNewBoth').replace('{t}', formatGroupDuration(ms)));
+                    } else {
+                        if (newDay) parts.push(getText('bestNewDay').replace('{t}', formatGroupDuration(dayBefore + ms)));
+                        if (newSession) parts.push(getText('bestNewSession').replace('{t}', formatGroupDuration(ms)));
                     }
                     if (!parts.length) return '';
                     const flag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg>';
-                    return `<span class="tsumiki-drop-best">${flag}<span>${escapeHtml(getText('bestNew'))}</span><span class="tsumiki-drop-best-what">${escapeHtml(parts.join(' · '))}</span></span>`;
+                    return `<span class="tsumiki-drop-best">${flag}<span>${escapeHtml(getText('bestNew'))}</span>${parts.map(t => `<span class="tsumiki-drop-best-what">${escapeHtml(t)}</span>`).join('')}</span>`;
                 } catch (e) {
                     return '';
                 }
