@@ -63,7 +63,7 @@ seed();
 const f = document.createElement('iframe');
 f.width = W; f.height = H;
 f.src = `https://raw.githack.com/super-hiko14/tsumiki.app/${ref}/index.html${q.get('qs') ? '?' + q.get('qs') : ''}`;
-document.getElementById('wrap').appendChild(f);
+setTimeout(() => document.getElementById('wrap').appendChild(f), 2500);
 f.addEventListener('load', () => setTimeout(run, 1500));
 
 function forceMini(w) {
