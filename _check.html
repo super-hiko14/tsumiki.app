@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>check</title>
+<style>
+  body { margin: 0; background: #888; font: 12px system-ui; }
+  #bar { height: 22px; padding: 2px 6px; color: #fff; white-space: nowrap; overflow: hidden; }
+  #wrap { display: flex; gap: 8px; align-items: flex-start; padding: 0 4px; }
+  iframe { border: 0; background: #fff; display: block; }
+  #log { position: fixed; right: 0; bottom: 0; max-width: 100%; max-height: 40%; overflow: auto; background: rgba(0,0,0,.75); color: #ff0; font: 11px monospace; white-space: pre-wrap; display: none; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="wrap"></div>
+<pre id="log"></pre>
+<script>
+// 開発用のスマホ表示チェック(本番には入れない)
+// ?ref=<commit or branch>&w=390&h=844&mode=dark&scene=list&mini=1&menu=bottom&display=icon&log=1
+const q = new URLSearchParams(location.search);
+const ref = q.get('ref') || 'main';
+const W = +(q.get('w') || 390), H = +(q.get('h') || 844);
+const scene = q.get('scene') || 'timer';
+const mode = q.get('mode') || 'dark';
+const mini = q.get('mini') !== '0';
+const menu = q.get('menu') || 'bottom';
+const display = q.get('display') || 'icon';
+const lines = [];
+function log(s) { lines.push(s); const el = document.getElementById('log'); el.textContent = lines.join('\n'); if (q.get('log')) el.style.display = 'block'; }
+document.getElementById('bar').textContent = `${ref.slice(0, 8)} ${W}x${H} ${mode} ${scene} mini=${mini} menu=${menu}/${display}`;
+
+// 見本の記録(毎回同じ)
+function seed() {
+  if (q.get('keep')) return;
+  localStorage.clear();
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const groups = ['数学', '英語', '物理', ''];
+  const hist = [];
+  const now = new Date();
+  for (let d = 70; d >= 1; d--) {
+    if (rnd() < 0.35) continue;
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, 15 + Math.floor(rnd() * 4), Math.floor(rnd() * 50));
+    const dur = (40 + Math.floor(rnd() * 70)) * 60000;
+    hist.push({ start: day.toISOString(), end: new Date(day.getTime() + dur).toISOString(), duration: dur, group: groups[Math.floor(rnd() * 4)], pauses: [] });
+  }
+  localStorage.setItem('studyHistory', JSON.stringify(hist));
+  localStorage.setItem('mode', mode);
+  localStorage.setItem('menu_mode', menu === 'bottom' ? 'bottom' : 'normal');
+  localStorage.setItem('menu_fixed', menu === 'fixed' ? 'true' : 'false');
+  localStorage.setItem('menu_display', display);
+  localStorage.setItem('feature_music', 'true');
+  localStorage.setItem('feature_todo', 'true');
+  localStorage.setItem('menu_visibility', JSON.stringify({ timer: true, stats: true, list: true, music: true, todo: true, calendar: true }));
+  localStorage.setItem('books', JSON.stringify([]));
+  (q.get('set') || '').split(',').filter(Boolean).forEach(kv => { const i = kv.indexOf(':'); localStorage.setItem(kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))); });
+}
+seed();
+
+const f = document.createElement('iframe');
+f.width = W; f.height = H;
+f.src = `https://raw.githack.com/super-hiko14/tsumiki.app/${ref}/index.html${q.get('qs') ? '?' + q.get('qs') : ''}`;
+document.getElementById('wrap').appendChild(f);
+f.addEventListener('load', () => setTimeout(run, 1500));
+
+function forceMini(w) {
+  const d = w.document;
+  const p = d.getElementById('miniPlayerPopup');
+  if (!p) return;
+  const t = d.getElementById('miniPlayerTitle') || p.querySelector('.mini-player-title');
+  if (t) t.textContent = '02_MoonLightPiano';
+  p.classList.add('visible', 'mp-narrow', 'mp-pill', 'is-playing');
+  try { w.applyMiniPlayerPosition(); } catch (e) { log('applyMiniPlayerPosition: ' + e); }
+  try { w.updateMiniPillSpace(); } catch (e) { }
+}
+
+async function run() {
+  const w = f.contentWindow, d = w.document;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  w.addEventListener('error', e => log('ERR ' + e.message));
+  try {
+    // 最初の案内などが出ていれば閉じる
+    d.querySelectorAll('.custom-confirm-overlay.show, .onboarding.show').forEach(o => o.classList.remove('show'));
+    if (mini) forceMini(w);
+    const [main, sub] = scene.split('-');
+    if (['timer', 'stats', 'list', 'music', 'todo', 'calendar', 'settings'].includes(main)) w.showPage(main);
+    if (main === 'tsumiki') w.openTsumikiPage();
+    if (main === 'week') w.openWeekPage();
+    if (main === 'books') w.openBooksPage();
+    if (main === 'recap') w.openRecap();
+    await wait(600);
+    if (sub === 'sel') {
+      const cb = d.querySelector('#historyList .history-item-checkbox');
+      if (cb) w.toggleSelection(null, parseInt(cb.getAttribute('data-index'), 10));
+    }
+    if (sub === 'end') w.scrollTo(0, d.documentElement.scrollHeight);
+    if (q.get('scroll')) w.scrollTo(0, +q.get('scroll'));
+    if (q.get('oscroll')) { const o = d.querySelector('.show[role=dialog], .tsumiki-overlay.show, .recap-overlay.show'); if (o) o.scrollTop = o.scrollHeight; }
+    if (mini) { await wait(300); forceMini(w); }
+    await wait(900);
+    report(w);
+  } catch (e) { log('run: ' + e.stack); }
+}
+
+// 画面の下にある浮いたものの位置
+function report(w) {
+  const d = w.document;
+  const pick = ['#mainMenu', '#miniPlayerPopup', '#listSelectionBar', '.undo-bar', '.tsumiki-footer'];
+  pick.forEach(sel => d.querySelectorAll(sel).forEach(el => {
+    const r = el.getBoundingClientRect();
+    const cs = w.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || r.height < 2) return;
+    log(`${sel} top=${Math.round(r.top)} bottom=${Math.round(r.bottom)} z=${cs.zIndex} op=${cs.opacity}`);
+  }));
+  const st = d.documentElement.style;
+  log(`--safe-top=${st.getPropertyValue('--safe-top')} --safe-bottom=${st.getPropertyValue('--safe-bottom')} innerH=${w.innerHeight} scrollH=${d.documentElement.scrollHeight}`);
+  document.title = 'done';
+}
+</script>
+</body>
+</html>
