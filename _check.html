@@ -9,7 +9,7 @@
   #bar { height: 22px; padding: 2px 6px; color: #fff; white-space: nowrap; overflow: hidden; }
   #wrap { display: flex; gap: 8px; align-items: flex-start; padding: 0 4px; }
   iframe { border: 0; background: #fff; display: block; }
-  #log { position: fixed; right: 0; bottom: 0; max-width: 100%; max-height: 40%; overflow: auto; background: rgba(0,0,0,.75); color: #ff0; font: 11px monospace; white-space: pre-wrap; display: none; }
+  #log { margin: 2px 4px; background: rgba(0,0,0,.75); color: #ff0; font: 10px monospace; white-space: pre-wrap; display: none; }
 </style>
 </head>
 <body>
@@ -55,6 +55,7 @@ function seed() {
   localStorage.setItem('feature_todo', 'true');
   localStorage.setItem('menu_visibility', JSON.stringify({ timer: true, stats: true, list: true, music: true, todo: true, calendar: true }));
   localStorage.setItem('books', JSON.stringify([]));
+  localStorage.setItem('tutorial_welcome_dismissed', 'true');
   (q.get('set') || '').split(',').filter(Boolean).forEach(kv => { const i = kv.indexOf(':'); localStorage.setItem(kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))); });
 }
 seed();
