@@ -40720,8 +40720,12 @@
             function isDockUncovered(menu, r) {
                 if (!document.elementFromPoint) return true;
                 const y = Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 22));
+                // 音楽のバー自身がメニューの上に重なっていても「隠れている」と見ないよう、それは飛ばして下を見る
+                const pill = document.getElementById('miniPlayerPopup');
                 return [0.2, 0.5, 0.8].some(fx => {
-                    const hit = document.elementFromPoint(r.left + r.width * fx, y);
+                    const x = r.left + r.width * fx;
+                    const stack = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
+                    const hit = stack.find(el => el && !(pill && pill.contains(el)));
                     return !!(hit && menu.contains(hit));
                 });
             }
@@ -40794,9 +40798,20 @@
                     const ro = new ResizeObserver(requestScreenEdges);
                     watch.forEach(el => ro.observe(el));
                 }
-                const mo = new MutationObserver(requestScreenEdges);
+                // 画面を閉じるときは消えていく途中にも測ってしまうので、動きが終わったころにもう1回測る
+                let settleTimer = 0;
+                const onClassChange = () => {
+                    requestScreenEdges();
+                    clearTimeout(settleTimer);
+                    settleTimer = setTimeout(requestScreenEdges, 450);
+                };
+                const mo = new MutationObserver(onClassChange);
                 // 画面(積み木･教材など)の開け閉めや、音楽のバーの出し入れで変わるので、ページの中のクラスの変化を見る(1フレームに1回だけ測る)
                 mo.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+                document.addEventListener('transitionend', e => {
+                    const t = e.target;
+                    if (t && t.getAttribute && (t.getAttribute('role') === 'dialog' || /overlay/.test(t.className || ''))) requestScreenEdges();
+                });
                 watch.forEach(el => {
                     mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
                     el.addEventListener('transitionend', requestScreenEdges);
