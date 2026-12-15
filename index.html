@@ -7133,22 +7133,48 @@
             opacity: 0.7;
         }
 
+        /* スマホ: マスを少し縦長にして、予定とメモの名前も小さな字で出す(v1.27.4: 前は文字のない細い帯だけだった)。
+           入りきらない行は下から切れ、印(○など)はいつも下に残す */
         @media (max-width: 480px) {
+            .calendar-scroll-host .calendar-day {
+                aspect-ratio: 3 / 4;
+                padding: 3px 2px;
+                overflow: hidden;
+            }
+
+            .calendar-scroll-host .calendar-day-number {
+                margin-bottom: 1px;
+                text-align: center;
+            }
+
+            .calendar-scroll-host .calendar-day.today .calendar-day-number {
+                margin-bottom: 1px;
+            }
+
             .calendar-day-events-mini {
-                align-items: center;
-                margin-top: 1px;
+                gap: 1px;
+                margin-top: 0;
+                min-height: 0;
+                flex: 0 1 auto;
+                overflow: hidden;
             }
 
             .calendar-day-event {
-                width: 70%;
-                height: 4px;
-                padding: 0;
-                font-size: 0;
-                border-radius: 2px;
+                flex: 0 0 auto;
+                padding: 0 2px;
+                border-radius: 4px;
+                font-size: 0.5rem;
+                line-height: 1.35;
+                text-overflow: clip;
+                letter-spacing: -0.03em;
             }
 
             .calendar-day-event-more {
                 display: none;
+            }
+
+            .calendar-scroll-host .calendar-todo-indicators {
+                flex: 0 0 auto;
             }
         }
 
@@ -7202,20 +7228,14 @@
 
         @media (max-width: 480px) {
             .calendar-day-memo-mini {
-                width: 70%;
-                height: 4px;
-                margin: 1px auto 0;
-                padding: 0;
-                font-size: 0;
-                border-radius: 2px;
-                box-sizing: border-box;
-                background: transparent;
-                border: 1px solid var(--primary-color);
-            }
-
-            .dark .calendar-day-memo-mini {
-                background: transparent;
-                border-color: var(--primary-color-dark);
+                flex: 0 1 auto;
+                min-height: 0;
+                margin-top: 1px;
+                padding: 0 3px;
+                font-size: 0.5rem;
+                line-height: 1.35;
+                text-overflow: clip;
+                letter-spacing: -0.03em;
             }
         }
 
@@ -7347,6 +7367,45 @@
 
         .cal-event-item .trash-btn {
             flex: 0 0 auto;
+        }
+
+        /* 押すとその日を開く行 */
+        .cal-event-item.is-link {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease;
+        }
+
+        .light .cal-agenda .cal-event-item.is-link:hover {
+            background: var(--panel-light-hover);
+        }
+
+        .dark .cal-agenda .cal-event-item.is-link:hover {
+            background: var(--panel-dark-2);
+        }
+
+        .cal-event-item.is-link:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .dark .cal-event-item.is-link:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary-color-dark);
+        }
+
+        /* 一言メモの行: 印はマスのメモと同じ、うすい丸い帯 */
+        .cal-event-item.is-memo::before {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            box-sizing: border-box;
+            border: 1.5px solid var(--primary-color);
+            background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+        }
+
+        .dark .cal-event-item.is-memo::before {
+            border-color: var(--primary-color-dark);
+            background: color-mix(in srgb, var(--primary-color-dark) 22%, transparent);
         }
 
         .cal-event-empty {
@@ -33424,7 +33483,15 @@
                 const time = t ? `<span class="cal-event-time">${formatRepeatTime(t)}</span>` : '';
                 const when = opts.when ? `<span class="cal-event-when">${escapeHtml(opts.when)}</span>` : '';
                 const done = opts.done ? ' is-done' : '';
-                return `<div class="cal-event-item${done}">${when}${time}<span class="cal-event-title">${escapeHtml(todo.text == null ? '' : todo.text)}</span></div>`;
+                // date があるときは押すとその日の画面を開く(カレンダーのページの「今日 / これから」)
+                const open = opts.date ? ` is-link" data-date="${opts.date}" role="button" tabindex="0` : '';
+                return `<div class="cal-event-item${done}${open}">${when}${time}<span class="cal-event-title">${escapeHtml(todo.text == null ? '' : todo.text)}</span></div>`;
+            }
+
+            // 「今日 / これから」に出す一言メモの行(予定と見分けがつくよう、印はマスのメモと同じ丸い帯)
+            function calendarMemoRowHtml(memo, dateStr, when) {
+                const w = when ? `<span class="cal-event-when">${escapeHtml(when)}</span>` : '';
+                return `<div class="cal-event-item is-memo is-link" data-date="${dateStr}" role="button" tabindex="0">${w}<span class="cal-event-title">${escapeHtml(memo)}</span></div>`;
             }
 
             // ── カレンダーのページ(メニューに出したとき) ──
@@ -33461,16 +33528,22 @@
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const todos = readTodos();
+                const memos = readCalendarMemos();
+                const memoOf = (key) => (typeof memos[key] === 'string' ? memos[key] : '');
+                const todayKey = toLocalDateKey(today);
+                const todayMemo = memoOf(todayKey);
                 const todays = getDayPlanTodos(todos, today);
-                // これから: 2週間先まで、まだ終えていないものを近い順にいくつか(期間のあるものは最初の日だけ)
+                // これから: 2週間先まで、まだ終えていないものを近い順にいくつか(期間のあるものは最初の日だけ)。その日のメモも並べる
                 const upcoming = [];
                 const seen = new Set(todays.map(t => String(t.id)));
                 for (let i = 1; i <= 14 && upcoming.length < 5; i++) {
                     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+                    const key = toLocalDateKey(d);
+                    if (memoOf(key)) upcoming.push({ memo: memoOf(key), date: key });
                     getDayPlanTodos(todos, d).forEach(todo => {
                         if (upcoming.length >= 5 || todo.completed || seen.has(String(todo.id))) return;
                         seen.add(String(todo.id));
-                        upcoming.push({ todo, date: toLocalDateKey(d) });
+                        upcoming.push({ todo, date: key });
                     });
                 }
                 const whenLabel = (ev) => {
@@ -33481,19 +33554,38 @@
                         : `${d.getMonth() + 1}/${d.getDate()} (${getText('weekday_' + REPEAT_WEEKDAY_KEYS[d.getDay()])})`;
                     return days === 1 ? `${md} ${getText('calendarAgendaTomorrow')}` : md;
                 };
-                if (!todays.length && !upcoming.length) {
+                if (!todays.length && !todayMemo && !upcoming.length) {
                     box.innerHTML = `<div class="cal-agenda-empty">${getText('calendarAgendaEmpty')}</div>`;
                     return;
                 }
                 let html = `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaToday')}</div>`
-                    + (todays.length ? todays.map(todo => calendarPlanRowHtml(todo, { done: getCalendarTodoCheckState(todo, today).checked })).join('') : `<div class="cal-event-empty">${getText('calendarAgendaNoneToday')}</div>`)
+                    + (todayMemo ? calendarMemoRowHtml(todayMemo, todayKey, '') : '')
+                    + (todays.length ? todays.map(todo => calendarPlanRowHtml(todo, { done: getCalendarTodoCheckState(todo, today).checked, date: todayKey })).join('') : (todayMemo ? '' : `<div class="cal-event-empty">${getText('calendarAgendaNoneToday')}</div>`))
                     + '</div>';
                 if (upcoming.length) {
                     html += `<div class="cal-agenda-block"><div class="cal-agenda-title">${getText('calendarAgendaUpcoming')}</div>`
-                        + upcoming.map(it => calendarPlanRowHtml(it.todo, { when: whenLabel(it) })).join('') + '</div>';
+                        + upcoming.map(it => it.memo != null ? calendarMemoRowHtml(it.memo, it.date, whenLabel(it)) : calendarPlanRowHtml(it.todo, { when: whenLabel(it), date: it.date })).join('') + '</div>';
                 }
                 box.innerHTML = html;
             }
+
+            // 「今日 / これから」の行を押すと、その日の画面を開く
+            (function () {
+                const box = document.getElementById('calendarAgenda');
+                if (!box) return;
+                const openRow = (e) => {
+                    const row = e.target.closest && e.target.closest('.cal-event-item.is-link');
+                    if (!row || !box.contains(row)) return false;
+                    const d = parseLocalDate(row.dataset.date);
+                    if (!d) return false;
+                    openCalendarDayDialog(d);
+                    return true;
+                };
+                box.addEventListener('click', openRow);
+                box.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && !e.isComposing && openRow(e)) e.preventDefault();
+                });
+            })();
 
             function stepTodoCalendarMonth(delta) {
                 if (todoCalendarScroller) todoCalendarScroller.stepMonth(delta);
@@ -33774,6 +33866,35 @@
                     shiftCalendarDayDialog(e.key === 'ArrowLeft' ? -1 : 1);
                 }
             });
+
+            // スマホ: 日付の画面を左右にはらうと、前の日･次の日へ(矢印と同じ)。
+            // 入力欄やドラム、横に動く部品の上から始めたとき、縦の動きが大きいときは何もしない
+            (function () {
+                const dialog = document.getElementById('calendarDayDialog');
+                const panel = dialog && dialog.querySelector('.calendar-day-dialog');
+                if (!panel) return;
+                let sw = null;
+                panel.addEventListener('touchstart', (e) => {
+                    sw = null;
+                    if (e.touches.length !== 1) return;
+                    const t = e.target;
+                    if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], .time-drum, .wcal-scroll, .todo-date-editor, .calendar-day-todo-actions')) return;
+                    if (document.querySelector('.custom-confirm-overlay.show, #todoEditOverlay.show, .text-prompt-overlay.show')) return;
+                    const p = e.touches[0];
+                    sw = { x: p.clientX, y: p.clientY, at: Date.now() };
+                }, { passive: true });
+                panel.addEventListener('touchend', (e) => {
+                    if (!sw || !e.changedTouches.length) return;
+                    const p = e.changedTouches[0];
+                    const dx = p.clientX - sw.x;
+                    const dy = p.clientY - sw.y;
+                    const quick = Date.now() - sw.at < 700;
+                    sw = null;
+                    if (!quick || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+                    shiftCalendarDayDialog(dx > 0 ? -1 : 1);
+                }, { passive: true });
+                panel.addEventListener('touchcancel', () => { sw = null; }, { passive: true });
+            })();
 
             function closeCalendarDayDialog() {
                 flushCalendarMemo();
@@ -40681,6 +40802,8 @@
                 document.addEventListener('touchstart', (e) => {
                     start = null;
                     if (!isMenuSwipeEnabled() || e.touches.length !== 1 || editorModeActive) return;
+                    // 日付の画面などが上に開いているあいだは、裏のページを切り替えない
+                    if (scrollLockCount > 0) return;
                     const t = e.touches[0];
                     if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) return;
                     const page = e.target.closest && e.target.closest('.container .page.active');
