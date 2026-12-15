@@ -72,7 +72,7 @@ scenes.forEach((sn, i) => {
   f.src = `https://raw.githack.com/super-hiko14/tsumiki.app/${ref}/index.html${q.get('qs') ? '?' + q.get('qs') : ''}`;
   box.append(cap, f);
   setTimeout(() => document.getElementById('wrap').appendChild(box), 2500 + i * 200);
-  f.addEventListener('load', () => setTimeout(() => run(f, sn), 1800));
+  f.addEventListener('load', () => setTimeout(() => run(f, sn), 3500));
 });
 let doneCount = 0;
 function forceMini(w) {
@@ -90,6 +90,9 @@ async function run(f, scene) {
   const w = f.contentWindow, d = w.document;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   w.addEventListener('error', e => log('ERR ' + e.message));
+  const hide = d.createElement('style');
+  hide.textContent = '#multiTabBar,#multiTabOverlay{display:none!important}';
+  d.head.appendChild(hide);
   try {
     // 最初の案内などが出ていれば閉じる
     d.querySelectorAll('.custom-confirm-overlay.show, .onboarding.show').forEach(o => o.classList.remove('show'));
