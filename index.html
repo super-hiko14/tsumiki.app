@@ -18066,6 +18066,111 @@
             opacity: 0.7;
         }
 
+        /* 自己ベストの画面(v1.27.5) */
+        .best-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 16px;
+            padding-bottom: 20px;
+            text-align: left;
+        }
+
+        .best-today .tsumiki-progress-head {
+            flex-wrap: wrap;
+            gap: 2px 12px;
+        }
+
+        .best-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .best-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            grid-template-areas: "label value" "sub value";
+            align-items: center;
+            column-gap: 12px;
+            row-gap: 2px;
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 22px;
+            border: 2px solid transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            box-shadow: none;
+        }
+
+        .light .best-row {
+            background: var(--panel-light);
+        }
+
+        .dark .best-row {
+            background: var(--panel-dark);
+        }
+
+        .best-row.is-link {
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        @media (hover: hover) {
+            .light .best-row.is-link:hover {
+                border-color: var(--primary-color);
+            }
+
+            .dark .best-row.is-link:hover {
+                border-color: var(--primary-color-dark);
+            }
+        }
+
+        .best-row-label {
+            grid-area: label;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        .best-row-sub {
+            grid-area: sub;
+            font-size: 0.8rem;
+            opacity: 0.65;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .best-row-value {
+            grid-area: value;
+            font-size: 1.15rem;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .light .best-row-value {
+            color: var(--primary-color);
+        }
+
+        .dark .best-row-value {
+            color: var(--primary-color-dark);
+        }
+
+        .best-hint {
+            margin: 2px 8px 0;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            opacity: 0.55;
+            text-align: center;
+        }
+
+        /* 統計のショートカットが奇数になったら、最後の1つは横いっぱいに */
+        .stats-shortcut:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
         .book-card {
             padding: 14px 18px 16px;
             border-radius: 24px;
@@ -19516,6 +19621,41 @@
         .tsumiki-drop .tsumiki-progress-track {
             display: block;
             margin: 2px 0;
+        }
+
+        /* 自己ベスト更新の印(積み木のカード。v1.27.5) */
+        .tsumiki-drop-best {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 6px;
+            align-self: flex-start;
+            max-width: 100%;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .tsumiki-drop-best svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        .tsumiki-drop-best-what {
+            font-variant-numeric: tabular-nums;
+            opacity: 0.85;
+        }
+
+        .light .tsumiki-drop-best {
+            color: var(--primary-color);
+            background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+        }
+
+        .dark .tsumiki-drop-best {
+            color: var(--primary-color-dark);
+            background: color-mix(in srgb, var(--primary-color-dark) 16%, transparent);
         }
 
         .tsumiki-drop-count {
@@ -25010,6 +25150,23 @@
 
                 books: '教材',
                 booksEmpty: '参考書や問題集を登録すると、どこまで進んだかと、終わる日の目安がわかります。',
+                bestTitle: '自己ベスト',
+                bestEmpty: '勉強を記録すると、ここに自己ベストが並びます。',
+                bestTodayLabel: '今日',
+                bestTodayGap: '1日の自己ベストまで あと{t}',
+                bestTodayIsBest: '今日が1日の自己ベストです',
+                bestDay: '1日でいちばん長く',
+                bestSession: '1回でいちばん長く',
+                bestStreak: 'いちばん長く続けた日数',
+                bestWeek: 'いちばん勉強した週',
+                bestMonth: 'いちばん勉強した月',
+                bestDays: '{n}日',
+                bestMonthLabel: '{y}年{m}月',
+                bestOpenDay: 'この日の記録を見る',
+                bestNew: '自己ベスト更新',
+                bestNewDay: '1日 {t}',
+                bestNewSession: '1回 {t}',
+                bestHint: '記録から自動で出しています。記録を直したり消したりすると、ここも変わります。',
                 booksFinished: '終わった教材',
                 bookAdd: '教材を追加',
                 bookEditTitle: '教材の設定',
@@ -25111,6 +25268,23 @@
 
                 books: 'Books',
                 booksEmpty: 'Add a textbook or workbook to see how far you are and when you will finish.',
+                bestTitle: 'Personal bests',
+                bestEmpty: 'Record some study time and your personal bests will show up here.',
+                bestTodayLabel: 'Today',
+                bestTodayGap: '{t} to go for your best day',
+                bestTodayIsBest: 'Today is your best day yet',
+                bestDay: 'Longest day',
+                bestSession: 'Longest session',
+                bestStreak: 'Longest streak',
+                bestWeek: 'Best week',
+                bestMonth: 'Best month',
+                bestDays: '{n} days',
+                bestMonthLabel: '{m}/{y}',
+                bestOpenDay: 'See this day',
+                bestNew: 'New personal best',
+                bestNewDay: 'Day {t}',
+                bestNewSession: 'Session {t}',
+                bestHint: 'Worked out from your records, so it changes if you edit or delete them.',
                 booksFinished: 'Finished',
                 bookAdd: 'Add a book',
                 bookEditTitle: 'Book settings',
@@ -25209,6 +25383,7 @@
                     if (fcView === 'deck') openFlashcardEditor(fcCurrentGroupId); else fcGoHome();
                 }
                 if (document.getElementById('booksOverlay').classList.contains('show')) renderBooksPage();
+                if (document.getElementById('bestOverlay').classList.contains('show')) renderBestPage();
                 if (document.getElementById('todoPeekOverlay').classList.contains('show')) renderTodoPeek();
                 updatePlaylistSelectionUI();
                 const audioForVolume = document.getElementById('audioPlayer');
@@ -37263,6 +37438,9 @@
                 // 進めている途中の教材の数(loadBooks は後ろで宣言されるため、初期化中に呼ばれても困らないよう確かめる)
                 let activeBookCount = 0;
                 try { activeBookCount = loadBooks().filter(b => b.done < b.total).length; } catch (e) { }
+                // 1日の自己ベスト(後ろで宣言される関数なので、初期化中に呼ばれても困らないよう確かめる)
+                let bestDayMs = 0;
+                try { const b = computePersonalBests(history); bestDayMs = b.day ? b.day.ms : 0; } catch (e) { }
                 // 1年のふりかえり(期間限定)の入口。初期化の途中で呼ばれたときは出さない(後ろで宣言される値を使うため)
                 let recapEntry = '';
                 try { recapEntry = recapEntryHtml(); } catch (e) { recapEntry = ''; }
@@ -37275,6 +37453,7 @@
                     + `<button type="button" class="stats-shortcut" onclick="openFlashcardMenu()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/></svg><span class="stats-shortcut-label">${getText('flashcards')}</span>${chevron}</button>`
                     + `<button type="button" class="stats-shortcut" onclick="openTsumikiPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/></svg><span class="stats-shortcut-label">${getText('statTsumiki')}</span><span class="stats-shortcut-meta">${tsumikiCount}${currentLanguage === 'en' ? '' : getText('tsumikiCountSuffix')}</span>${chevron}</button>`
                     + `<button type="button" class="stats-shortcut" onclick="openBooksPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/></svg><span class="stats-shortcut-label">${getText('books')}</span><span class="stats-shortcut-meta">${activeBookCount || ''}</span>${chevron}</button>`
+                    + `<button type="button" class="stats-shortcut" onclick="openBestPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg><span class="stats-shortcut-label">${getText('bestTitle')}</span><span class="stats-shortcut-meta">${bestDayMs > 0 ? formatChartHours(bestDayMs / 3600000) : ''}</span>${chevron}</button>`
                     + `</div>`;
                 try { drawRecapEntryArt(); renderRecapPill(); } catch (e) { /* 初期化の途中 */ }
                 // グループ統計は「今週･今月･今年･全期間」から選べる(はじめは全期間)
@@ -45458,6 +45637,7 @@
                     + `<span class="tsumiki-drop-stage"><canvas id="tsumikiDropCanvas" width="10" height="10" aria-hidden="true"></canvas></span>`
                     + `<span class="tsumiki-drop-body">`
                     + `<span class="tsumiki-drop-title">${escapeHtml(title)}</span>`
+                    + personalBestBadgeHtml(history, index)
                     + `<span class="tsumiki-drop-sub">${sub}</span>`
                     + `<span class="tsumiki-progress-track"><span id="tsumikiDropBar" style="width:${motion ? fromProgress : progress}%"></span></span>`
                     + next
@@ -47321,6 +47501,169 @@
                     else closeBooksPage();
                 });
             })();
+
+            // ── 自己ベスト(v1.27.5): 記録だけから出す。保存するものはない ──
+            // excludeIndex を渡すと、その記録を除いて数える(終えたばかりの回で更新したかを見るため)
+            function computePersonalBests(history, excludeIndex = -1) {
+                const days = new Map(), weeks = new Map(), months = new Map();
+                let session = null;
+                const better = (cur, ms, key) => !cur || ms > cur.ms || (ms === cur.ms && key < cur.key);
+                (Array.isArray(history) ? history : []).forEach((item, i) => {
+                    if (i === excludeIndex || !item) return;
+                    const start = new Date(item.start);
+                    const ms = Number(item.duration) || 0;
+                    if (isNaN(start.getTime()) || ms <= 0) return;
+                    const dayKey = toLocalDateKey(start);
+                    days.set(dayKey, (days.get(dayKey) || 0) + ms);
+                    const weekKey = toLocalDateKey(wcalWeekStart(start));
+                    weeks.set(weekKey, (weeks.get(weekKey) || 0) + ms);
+                    const monthKey = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`;
+                    months.set(monthKey, (months.get(monthKey) || 0) + ms);
+                    if (better(session, ms, start.toISOString())) session = { ms, key: start.toISOString(), start };
+                });
+                const top = (map) => {
+                    let best = null;
+                    map.forEach((ms, key) => { if (better(best, ms, key)) best = { ms, key }; });
+                    return best;
+                };
+                // いちばん長く続けた日数(勉強した日が1日も空かずに続いた長さ)
+                let streak = null;
+                const keys = [...days.keys()].sort();
+                let runStart = null, prev = null, len = 0;
+                keys.forEach(key => {
+                    const d = parseLocalDate(key);
+                    if (prev && Math.round((d - prev) / 86400000) === 1) len++;
+                    else { runStart = d; len = 1; }
+                    if (!streak || len > streak.n) streak = { n: len, from: runStart, to: d };
+                    prev = d;
+                });
+                return { days, session, day: top(days), week: top(weeks), month: top(months), streak };
+            }
+
+            // 終えたばかりの回で、1日の自己ベストか1回の自己ベストを超えたら、積み木のカードに小さく出す
+            function personalBestBadgeHtml(history, index) {
+                try {
+                    const rec = history[index];
+                    const start = new Date(rec && rec.start);
+                    const ms = Number(rec && rec.duration) || 0;
+                    if (isNaN(start.getTime()) || ms <= 0) return '';
+                    const before = computePersonalBests(history, index);
+                    // 記録がまだ少ないうちは、毎回「更新」になってしまうので出さない
+                    if (before.days.size < 3) return '';
+                    const dayKey = toLocalDateKey(start);
+                    const dayBefore = before.days.get(dayKey) || 0;
+                    let otherBest = 0;
+                    before.days.forEach((v, k) => { if (k !== dayKey && v > otherBest) otherBest = v; });
+                    const parts = [];
+                    // その日のうちで、はじめて超えた回だけ
+                    if (dayBefore + ms > otherBest && dayBefore <= otherBest) {
+                        parts.push(getText('bestNewDay').replace('{t}', formatGroupDuration(dayBefore + ms)));
+                    }
+                    if (before.session && ms > before.session.ms && ms >= 10 * 60000) {
+                        parts.push(getText('bestNewSession').replace('{t}', formatGroupDuration(ms)));
+                    }
+                    if (!parts.length) return '';
+                    const flag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg>';
+                    return `<span class="tsumiki-drop-best">${flag}<span>${escapeHtml(getText('bestNew'))}</span><span class="tsumiki-drop-best-what">${escapeHtml(parts.join(' · '))}</span></span>`;
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function bestDateText(d) {
+                if (currentLanguage === 'en') return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+                return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+            }
+
+            function bestRangeText(from, to) {
+                const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+                const y = from.getFullYear() !== new Date().getFullYear() ? `${from.getFullYear()}/` : '';
+                return `${y}${md(from)} – ${md(to)}`;
+            }
+
+            function openBestPage() {
+                const overlay = document.getElementById('bestOverlay');
+                if (!overlay.classList.contains('show')) lockBodyScroll();
+                overlay.classList.add('show');
+                renderBestPage();
+            }
+
+            function closeBestPage() {
+                const overlay = document.getElementById('bestOverlay');
+                if (!overlay.classList.contains('show')) return;
+                overlay.classList.remove('show');
+                unlockBodyScroll();
+            }
+
+            // 自己ベストの日を、統計の上のタイムラインで開く
+            function openBestDay(dayKey) {
+                const d = parseLocalDate(dayKey);
+                if (!d || isNaN(d.getTime())) return;
+                closeBestPage();
+                dailyTimelineDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                renderDailyTimeline();
+                const section = document.getElementById('dailyTimelineSection');
+                if (section && !section.hidden) section.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            }
+
+            function renderBestPage() {
+                const body = document.getElementById('bestBody');
+                if (!body) return;
+                const history = safeJsonParse(getData('studyHistory') || '[]', []);
+                const b = computePersonalBests(history);
+                if (!b.day) {
+                    body.innerHTML = `<p class="books-empty">${escapeHtml(getText('bestEmpty'))}</p>`;
+                    return;
+                }
+                const canOpenDay = isHistoryTimelineEnabled();
+                const todayKey = toLocalDateKey(new Date());
+                const todayMs = b.days.get(todayKey) || 0;
+                const isBest = b.day.key === todayKey;
+                const pct = isBest ? 100 : Math.min(100, todayMs / b.day.ms * 100);
+                const gapText = isBest ? getText('bestTodayIsBest')
+                    : getText('bestTodayGap').replace('{t}', formatGroupDuration(Math.max(60000, b.day.ms - todayMs)));
+                const today = `<div class="tsumiki-progress best-today">`
+                    + `<div class="tsumiki-progress-head"><span>${escapeHtml(getText('bestTodayLabel'))} ${escapeHtml(formatGroupDuration(todayMs))}</span><span>${escapeHtml(gapText)}</span></div>`
+                    + `<div class="tsumiki-progress-track"><span style="width:${pct.toFixed(1)}%"></span></div>`
+                    + `</div>`;
+                const row = (label, value, sub, dayKey) => {
+                    const inner = `<span class="best-row-label">${escapeHtml(label)}</span>`
+                        + `<span class="best-row-value">${escapeHtml(value)}</span>`
+                        + `<span class="best-row-sub">${escapeHtml(sub)}</span>`;
+                    if (dayKey && canOpenDay) {
+                        return `<button type="button" class="best-row is-link" onclick="openBestDay('${dayKey}')" title="${escapeHtml(getText('bestOpenDay'))}">${inner}</button>`;
+                    }
+                    return `<div class="best-row">${inner}</div>`;
+                };
+                const rows = [];
+                const dayDate = parseLocalDate(b.day.key);
+                rows.push(row(getText('bestDay'), formatGroupDuration(b.day.ms), bestDateText(dayDate), b.day.key));
+                if (b.session) {
+                    const s = b.session.start;
+                    const hm = `${String(s.getHours()).padStart(2, '0')}:${String(s.getMinutes()).padStart(2, '0')}`;
+                    rows.push(row(getText('bestSession'), formatGroupDuration(b.session.ms), `${bestDateText(s)} ${hm}`, toLocalDateKey(s)));
+                }
+                if (b.streak) {
+                    const sub = b.streak.n > 1 ? bestRangeText(b.streak.from, b.streak.to) : bestDateText(b.streak.from);
+                    rows.push(row(getText('bestStreak'), getText('bestDays').replace('{n}', b.streak.n), sub));
+                }
+                if (b.week) {
+                    const ws = parseLocalDate(b.week.key);
+                    rows.push(row(getText('bestWeek'), formatGroupDuration(b.week.ms), bestRangeText(ws, new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6))));
+                }
+                if (b.month) {
+                    const [y, m] = b.month.key.split('-').map(Number);
+                    rows.push(row(getText('bestMonth'), formatGroupDuration(b.month.ms), getText('bestMonthLabel').replace('{y}', y).replace('{m}', m)));
+                }
+                body.innerHTML = today + `<div class="best-list">${rows.join('')}</div>`
+                    + `<p class="best-hint">${escapeHtml(getText('bestHint'))}</p>`;
+            }
+
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                if (document.querySelector('#customConfirmOverlay.show, #commonDatePicker.show')) return;
+                closeBestPage();
+            });
 
             // ── 暗記カード(デッキ一覧 → デッキ編集 / 学習) ──
             var fcView = 'home';             // 'home' | 'deck'
@@ -51425,6 +51768,22 @@
                 </button>
             </div>
             <div class="books-body" id="booksBody"></div>
+        </div>
+
+        <!-- 自己ベスト: 記録から出した、いちばんの日・回・続けた日数・週・月(積み木の画面と同じ作り。v1.27.5) -->
+        <div id="bestOverlay" class="tsumiki-overlay" role="dialog" aria-modal="true" aria-labelledby="bestTitle">
+            <div class="tsumiki-header">
+                <h2 id="bestTitle" data-i18n="bestTitle">自己ベスト</h2>
+                <button type="button" class="tsumiki-close" onclick="closeBestPage()" aria-label="閉じる"
+                    data-i18n-aria="closeButton">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div class="best-body" id="bestBody"></div>
         </div>
 
         <script>
