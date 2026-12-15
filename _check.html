@@ -46,6 +46,11 @@ function seed() {
     const dur = (40 + Math.floor(rnd() * 70)) * 60000;
     hist.push({ start: day.toISOString(), end: new Date(day.getTime() + dur).toISOString(), duration: dur, group: groups[Math.floor(rnd() * 4)], pauses: [] });
   }
+  if (q.get('today')) {
+    const t0 = new Date(now.getTime() - (+q.get('today') + 5) * 60000);
+    const dur = +q.get('today') * 60000;
+    hist.push({ start: t0.toISOString(), end: new Date(t0.getTime() + dur).toISOString(), duration: dur, group: '数学', pauses: [] });
+  }
   localStorage.setItem('studyHistory', JSON.stringify(hist));
   localStorage.setItem('mode', mode);
   localStorage.setItem('menu_mode', menu === 'bottom' ? 'bottom' : 'normal');
@@ -103,6 +108,12 @@ async function run(f, scene) {
     if (main === 'week') w.openWeekPage();
     if (main === 'books') w.openBooksPage();
     if (main === 'recap') w.openRecap();
+    if (main === 'best') w.openBestPage();
+    if (main === 'drop') {
+      w.showPage('timer');
+      w.eval("lastEndedRecord = (function(){ const h = JSON.parse(localStorage.getItem('studyHistory')); return h[h.length - 1]; })()");
+      w.showTsumikiDrop(false);
+    }
     await wait(600);
     if (sub === 'sel') {
       const cb = d.querySelector('#historyList .history-item-checkbox');
