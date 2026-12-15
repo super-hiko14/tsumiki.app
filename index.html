@@ -9579,6 +9579,8 @@
             overscroll-behavior: contain;
             outline: none;
             -webkit-tap-highlight-color: transparent;
+            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下が隠れないように(v1.27.5) */
+            padding-bottom: max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
             --rc-accent: var(--primary-color);
             --rc-text: #323232;
             --rc-muted: rgba(50, 50, 50, 0.6);
@@ -10522,6 +10524,8 @@
             flex-direction: column;
             align-items: center;
             padding: 28px 20px;
+            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下のボタンが隠れないように(v1.27.5) */
+            padding-bottom: calc(28px + max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
             overflow-y: auto;
             overflow-x: hidden;
         }
@@ -12896,6 +12900,7 @@
 
         .mini-player-popup.mp-narrow {
             transform: translateY(14px);
+            transition: opacity 0.25s ease, transform 0.25s ease, bottom 0.25s ease;
         }
 
         .mini-player-popup.mp-narrow.mp-at-top {
@@ -14037,8 +14042,29 @@
             margin-bottom: 0;
             border-radius: 0;
             flex-wrap: wrap;
-            padding: 8px 12px 5px;
+            /* iPhone の下のバー(ホームに戻る線)の分だけ下をあける */
+            padding: 8px 12px calc(5px + env(safe-area-inset-bottom, 0px));
             gap: 8px;
+        }
+
+        /* 下のメニューの面(v1.27.5): ボタンのすき間や下から、スクロールしたリストなどが透けて重なって見えないように、
+           ページの背景色をうすく敷いてぼかす。広い画面で中身の幅に合わせたときも、画面の左右いっぱいに敷く */
+        body.menu-mode-bottom .menu::before {
+            content: '';
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--dock-h, 0px);
+            z-index: -1;
+            pointer-events: none;
+            background: color-mix(in srgb, var(--bg-light) 86%, transparent);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+        }
+
+        body.dark.menu-mode-bottom .menu::before {
+            background: color-mix(in srgb, var(--bg-dark) 86%, transparent);
         }
 
         body.menu-mode-bottom {
@@ -40502,15 +40528,49 @@
                 return r.width > 2 && r.height > 2 ? r : null;
             }
 
+            // 下のメニューが、積み木･教材･ふりかえりなどの画面の下に隠れていないか(どれか1点でもメニューが見えていれば出ている)
+            function isDockUncovered(menu, r) {
+                if (!document.elementFromPoint) return true;
+                const y = Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 22));
+                return [0.2, 0.5, 0.8].some(fx => {
+                    const hit = document.elementFromPoint(r.left + r.width * fx, y);
+                    return !!(hit && menu.contains(hit));
+                });
+            }
+
+            // env(safe-area-inset-bottom) の値(iPhone のホームに戻る線の分)
+            let safeInsetProbe = null;
+            function getSafeInsetBottom() {
+                if (!safeInsetProbe) {
+                    safeInsetProbe = document.createElement('div');
+                    safeInsetProbe.setAttribute('aria-hidden', 'true');
+                    safeInsetProbe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom, 0px)';
+                    document.documentElement.appendChild(safeInsetProbe);
+                }
+                return parseFloat(getComputedStyle(safeInsetProbe).paddingBottom) || 0;
+            }
+
             function updateScreenEdges() {
                 screenEdgesRaf = 0;
                 const body = document.body;
                 const vh = window.innerHeight;
                 const menu = document.getElementById('mainMenu');
-                let top = 0, bottom = 0;
+                let top = 0, bottom = 0, dockH = 0;
                 if (body.classList.contains('menu-mode-bottom')) {
                     const r = edgeRect(menu);
-                    if (r && r.top < vh && r.top > vh * 0.5) bottom = Math.round(vh - r.top);
+                    if (r && r.top < vh && r.top > vh * 0.5) {
+                        dockH = Math.round(vh - r.top);
+                        // 全画面の画面(積み木･今週･教材･ふりかえり･フルスクリーンなど)の下に隠れているときは、下はあいている(v1.27.5)
+                        if (isDockUncovered(menu, r)) bottom = dockH;
+                    }
+                }
+                // スマホの音楽のバー: 下のメニューが見えていればその上、なければ画面の下。
+                // バーも「下に浮かぶもの」なので、ほかの浮かぶバー(リストの選択中のバーなど)はさらにその上に置く(v1.27.5)
+                const pillBottom = bottom > 0 ? bottom + 8 : 14 + getSafeInsetBottom();
+                const pill = document.getElementById('miniPlayerPopup');
+                if (pill && pill.classList.contains('mp-narrow') && pill.classList.contains('visible')
+                    && !pill.classList.contains('mp-at-top') && !pill.classList.contains('mp-min') && pill.offsetHeight > 0) {
+                    bottom = Math.max(bottom, Math.round(pillBottom + pill.offsetHeight));
                 }
                 // 下へスクロールして上のものが隠れているあいだは、上は空いている
                 if (!body.classList.contains('topbar-tucked')) {
@@ -40521,9 +40581,12 @@
                         if (r && r.bottom > 0 && r.top < vh * 0.4) top = Math.max(top, Math.round(r.bottom));
                     });
                 }
-                if (top === screenEdges.top && bottom === screenEdges.bottom) return;
-                screenEdges = { top, bottom };
                 const st = document.documentElement.style;
+                if (dockH !== screenEdges.dockH) st.setProperty('--dock-h', dockH + 'px');
+                if (pillBottom !== screenEdges.pillBottom) st.setProperty('--mp-pill-bottom', pillBottom + 'px');
+                const same = top === screenEdges.top && bottom === screenEdges.bottom;
+                screenEdges = { top, bottom, dockH, pillBottom };
+                if (same) return;
                 st.setProperty('--safe-top', top + 'px');
                 st.setProperty('--safe-bottom', bottom + 'px');
                 if (typeof cssDockLayout === 'function') cssDockLayout();
@@ -40541,7 +40604,8 @@
                     watch.forEach(el => ro.observe(el));
                 }
                 const mo = new MutationObserver(requestScreenEdges);
-                mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                // 画面(積み木･教材など)の開け閉めや、音楽のバーの出し入れで変わるので、ページの中のクラスの変化を見る(1フレームに1回だけ測る)
+                mo.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
                 watch.forEach(el => {
                     mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
                     el.addEventListener('transitionend', requestScreenEdges);
@@ -49575,7 +49639,9 @@
                     adjustMiniPlayerTopOverlap(popup);
                 } else {
                     popup.style.top = 'auto';
-                    popup.style.bottom = `calc(${getMiniPlayerBottomY()}px + env(safe-area-inset-bottom, 0px))`;
+                    // 下のメニューが見えていればその上、隠れていれば画面の下(updateScreenEdges が測って入れる。v1.27.5)
+                    updateScreenEdges();
+                    popup.style.bottom = 'var(--mp-pill-bottom, 14px)';
                 }
                 miniPlayerFixed = true;
                 updateMiniPillSpace();
