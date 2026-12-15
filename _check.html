@@ -119,6 +119,7 @@ async function run(f, scene) {
       const cb = d.querySelector('#historyList .history-item-checkbox');
       if (cb) w.toggleSelection(null, parseInt(cb.getAttribute('data-index'), 10));
     }
+    if (sub === 'close') { w.closeBestPage(); await wait(500); }
     if (sub === 'end') w.scrollTo(0, d.documentElement.scrollHeight);
     if (q.get('scroll')) w.scrollTo(0, +q.get('scroll'));
     if (q.get('oscroll')) { const o = d.querySelector('.show[role=dialog], .tsumiki-overlay.show, .recap-overlay.show'); if (o) o.scrollTop = o.scrollHeight; }
