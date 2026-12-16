@@ -1328,14 +1328,28 @@
             flex-wrap: nowrap;
         }
 
+        /* 「◯件を選択中」は省略しない。合計の時間は下の段に小さく出す(v1.27.7: 前は「2件を選…」のように切れていた) */
         .list-selection-count {
-            flex: 1;
-            min-width: 0;
+            flex: 1 0 auto;
+            min-width: max-content;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
             font-size: 0.9rem;
+            line-height: 1.25;
             text-align: left;
+        }
+
+        .list-selection-count > span {
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        }
+
+        .list-selection-count .list-selection-total:not(:empty) {
+            display: block;
+            margin-left: 0;
+            font-size: 0.75rem;
+            opacity: 0.65;
+            font-variant-numeric: tabular-nums;
         }
 
         .list-selection-close {
@@ -1402,6 +1416,11 @@
             flex: 1;
             min-width: 0;
             width: auto;
+        }
+
+        /* グループ名のほうが長いので、少し広く(v1.27.7: せまいスマホで「すべてのグ…」と切れていた) */
+        .list-filter-selects .custom-select:first-child {
+            flex: 1.35;
         }
 
         .list-action-btn {
@@ -1541,12 +1560,11 @@
             white-space: nowrap;
         }
 
+        /* 時間・個数は省略しない(v1.27.7: せまいスマホで…と切れていた) */
         .stats-shortcut-meta {
             font-size: 0.82rem;
             white-space: nowrap;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            flex-shrink: 0;
         }
 
         .stats-shortcut-chevron {
@@ -1803,13 +1821,14 @@
             min-height: 1.2em;
         }
 
+        /* せまい画面でも省略せず、2行に折り返す(v1.27.7) */
         .year-heatmap-info {
             opacity: 0.7;
             font-variant-numeric: tabular-nums;
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            line-height: 1.35;
+            word-break: auto-phrase;
+            text-wrap: pretty;
         }
 
         .year-heatmap-legend {
@@ -7756,6 +7775,14 @@
 
         .notify-matrix-head span:not(:first-child) {
             text-align: center;
+            white-space: nowrap;
+        }
+
+        /* 「まだ許可されていません」の最後の1字だけが次の行に落ちないように(v1.27.7) */
+        .notify-permission > span {
+            text-align: left;
+            word-break: auto-phrase;
+            text-wrap: pretty;
         }
 
         #notifyDetailSettings.notify-disabled {
@@ -7765,7 +7792,8 @@
 
         @media (max-width: 480px) {
             .notify-matrix-row {
-                grid-template-columns: 1fr 70px 52px;
+                /* 「ブラウザ通知」が2行に割れないよう、列は字の幅まで広がる(v1.27.7) */
+                grid-template-columns: 1fr minmax(70px, max-content) 52px;
                 font-size: 0.85rem;
             }
         }
@@ -8057,16 +8085,39 @@
         }
 
         /* 選択肢が少ないものはselectではなく並べたボタンで一度に見せる */
+        /* 切り替え(えらぶボタンの列)は1行に並べる。入りきらないときは fitSegs() が、字の長さに合わせた幅(.seg-auto)、
+           それでも入らなければ同じ幅のマス目(.seg-grid。4つ以上は2列、3つ以下は縦1列)に並べかえる
+           (v1.27.7: 前は折り返して「3つ+1つ」のように崩れ、ボタンの中の字も2行に割れていた) */
         .todo-seg {
             display: flex;
             gap: 6px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+        }
+
+        .todo-seg.seg-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--seg-cols, 2), minmax(0, 1fr));
+        }
+
+        .todo-seg > .todo-seg-btn {
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .todo-seg.seg-auto > .todo-seg-btn {
+            flex: 1 1 auto;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .language-item .language-options {
+            width: 100%;
         }
 
         .todo-seg-btn,
         .calendar-day-add-form .todo-seg-btn {
             flex: 1 1 0;
-            min-width: 64px;
+            min-width: 0;
             height: auto;
             padding: 9px 10px;
             border: none;
@@ -14206,8 +14257,10 @@
             display: none;
         }
 
+        /* 名前の長さに合わせて幅を分ける(v1.27.7: 前は同じ幅で、「タイマー」「カレンダー」が…で切れていた)。
+           それでも入らないときは fitSegs() が .menu-tight を付けて字を一段小さくする */
         body.menu-fit .menu button {
-            flex: 1 1 0;
+            flex: 1 1 auto;
             min-width: 0;
             padding-left: 8px;
             padding-right: 8px;
@@ -14724,7 +14777,8 @@
             align-items: center;
             gap: 6px;
             padding: 6px 6px 6px 18px;
-            border-radius: 999px;
+            /* 折り返して2行になっても形がくずれないよう24px(1行なら見た目はピルと同じ。v1.27.7) */
+            border-radius: 24px;
             font-size: 0.9rem;
             opacity: 0;
             visibility: hidden;
@@ -14752,11 +14806,14 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
+        /* 文は省略せず、長いときは折り返して全部読めるようにする(v1.27.7: 前は途中で…と切れていた) */
         .undo-bar-text {
             min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            white-space: normal;
+            line-height: 1.35;
+            word-break: auto-phrase;
+            text-wrap: pretty;
+            padding: 4px 0;
             margin-right: 6px;
         }
 
@@ -15871,6 +15928,15 @@
             flex: 1.25 1 250px;
             min-width: 0;
             margin: 0;
+            container-type: inline-size;
+        }
+
+        /* 切り替えがせまいときは「25/5分」をはぶく(v1.27.7: PCで「フォーカス 25/5分」が丸からはみ出していた。
+           集中と休憩の長さは、フォーカスにすると時計の上にも出る) */
+        @container (max-width: 300px) {
+            body:not(.timer-classic) .timer-tray .focus-segment-sub {
+                display: none;
+            }
         }
 
         body:not(.timer-classic) .timer-tray .focus-mode-segment {
@@ -19866,6 +19932,51 @@
             }
         }
 
+
+        /* ═══ v1.27.7: 文字が…で切れる・2行に割れる所の修正 ═══ */
+
+        /* 1段に詰めたメニューに名前が入りきらないとき(fitSegs が付ける) */
+        body.menu-fit .menu.menu-tight button {
+            padding-left: 2px;
+            padding-right: 2px;
+            font-size: 0.75rem;
+        }
+
+        body.menu-fit.menu-display-icon_text .menu.menu-tight button {
+            font-size: 0.68rem;
+        }
+
+        /* 小窓の下のボタン(キャンセル・保存など)は、せまい画面でも字を2行に割らない */
+        .custom-confirm-buttons button {
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        /* 検索欄の「日付･時刻･グループで検索」が途中で切れないよう、案内の字だけ小さく(入力する字の大きさはそのまま) */
+        @media (max-width: 420px) {
+            .list-search-box input::placeholder {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            /* 英語の「Appearance」なども…で切れないように */
+            .settings-tab span {
+                font-size: 0.68rem;
+                letter-spacing: 0;
+            }
+
+            .list-search-box input::placeholder {
+                font-size: 0.75rem;
+            }
+
+            /* リストの「すべてのグループ」「新しい順」が…で切れないように */
+            #listPage .list-filter-selects .custom-select select {
+                font-size: 0.8rem;
+                padding-left: 12px;
+                padding-right: 28px;
+            }
+        }
     </style>
     <script>
         // カスタムCSS(v1.27.1A)。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
@@ -21312,17 +21423,14 @@
 
             <div class="settings-section">
                 <h2 data-i18n="languageSettings">言語設定</h2>
-                <div class="toggle-item">
-                    <div class="language-options" style="display: flex; gap: 10px; width: 100%;">
-                        <button class="secondary language-option active" data-lang="ja" onclick="changeLanguage('ja')"
-                            style="flex: 1; padding: 12px;">
-                            <span data-i18n="japanese">日本語</span>
-                        </button>
-                        <button class="secondary language-option" data-lang="en" onclick="changeLanguage('en')"
-                            style="flex: 1; padding: 12px;">
-                            <span data-i18n="english">English</span>
-                        </button>
-                    </div>
+                <!-- 選んでいる言語が分かるよう、「位置」などと同じ切り替え(todo-seg)にする(v1.27.7: 前はどちらを選んでいるか見分けられなかった) -->
+                <div class="toggle-item language-item">
+                <div class="todo-seg language-options" role="radiogroup">
+                    <button type="button" class="todo-seg-btn language-option active" data-lang="ja" onclick="changeLanguage('ja')"
+                        role="radio"><span data-i18n="japanese">日本語</span></button>
+                    <button type="button" class="todo-seg-btn language-option" data-lang="en" onclick="changeLanguage('en')"
+                        role="radio"><span data-i18n="english">English</span></button>
+                </div>
                 </div>
             </div>
 
@@ -25443,9 +25551,10 @@
 
                 // 言語切り替えボタンの状態を更新
                 document.querySelectorAll('.language-option').forEach(btn => {
-                    btn.classList.remove('active');
+                    const on = btn.dataset.lang === currentLanguage;
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-checked', String(on));
                 });
-                document.querySelector(`[data-lang="${currentLanguage}"]`)?.classList.add('active');
 
                 // ページタイトルも更新
                 if (!startTime) {
@@ -37812,6 +37921,88 @@
                 }
             }
 
+            // ── 切り替えとメニューの字が入りきらないときの並べかえ(v1.27.7) ──
+            // 切り替え(.todo-seg)は、1行に入れば1行。入らなければ同じ幅のマス目にする(4つ以上は2列、3つ以下は縦1列)。
+            // 1段に詰めたメニューは、名前が切れるときだけ字を一段小さくする(.menu-tight)
+            function segOverflows(el) {
+                if (el.scrollWidth > el.clientWidth + 1) return true;
+                for (const b of el.children) {
+                    if (b.offsetWidth && b.scrollWidth > b.clientWidth + 1) return true;
+                    // まん中ぞろえのボタンは、はみ出しが左右に出て scrollWidth では分からないので、中身の幅を直接はかる
+                    if (b.offsetWidth && b.firstChild) {
+                        const range = document.createRange();
+                        range.selectNodeContents(b);
+                        const cs = getComputedStyle(b);
+                        const need = range.getBoundingClientRect().width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+                        if (need > b.clientWidth + 1) return true;
+                    }
+                    const l = b.querySelector && b.querySelector('.menu-label');
+                    if (l && l.offsetWidth && l.scrollWidth > l.clientWidth + 1) return true;
+                }
+                return false;
+            }
+
+            function fitSeg(seg) {
+                if (!seg.isConnected || !seg.clientWidth) return;
+                // 2列にする作りがもとからあるもの(エディターモードの小窓)はそのまま
+                if (seg.classList.contains('emm-seg-2col')) return;
+                const n = [...seg.children].filter(b => b.offsetWidth || b.classList.contains('todo-seg-btn')).length;
+                seg.classList.remove('seg-grid', 'seg-auto');
+                if (!segOverflows(seg)) return;
+                // 同じ幅で入らなければ、字の長さに合わせた幅で1行に入るか試す
+                seg.classList.add('seg-auto');
+                if (!segOverflows(seg)) return;
+                seg.classList.remove('seg-auto');
+                let cols = n <= 3 ? 1 : 2;
+                seg.style.setProperty('--seg-cols', cols);
+                seg.classList.add('seg-grid');
+                if (cols > 1 && segOverflows(seg)) seg.style.setProperty('--seg-cols', 1);
+            }
+
+            function fitMenu(menu) {
+                if (!menu.isConnected || !menu.clientWidth) return;
+                menu.classList.remove('menu-tight');
+                if (!document.body.classList.contains('menu-fit')) return;
+                if (segOverflows(menu)) menu.classList.add('menu-tight');
+            }
+
+            let fitSegsQueued = false;
+            function fitSegs() {
+                if (fitSegsQueued) return;
+                fitSegsQueued = true;
+                requestAnimationFrame(() => {
+                    fitSegsQueued = false;
+                    document.querySelectorAll('.todo-seg').forEach(seg => {
+                        fitSeg(seg);
+                        if (!seg._fitWatched && window.ResizeObserver) {
+                            seg._fitWatched = true;
+                            segResizeObserver.observe(seg);
+                        }
+                    });
+                    document.querySelectorAll('.menu').forEach(fitMenu);
+                });
+            }
+
+            const segResizeObserver = window.ResizeObserver ? new ResizeObserver(() => fitSegs()) : null;
+            // 切り替えは、あとから JS で作られるもの(ToDoの設定など)や、言語を変えて字が変わるものもある
+            // (タイマーの数字のように何度も変わる所では動かないよう、切り替えやメニューにかかわる変化だけを見る)
+            const touchesSeg = (node) => {
+                const el = node.nodeType === 1 ? node : node.parentElement;
+                if (!el) return false;
+                if (el.closest('.todo-seg, .menu')) return true;
+                return node.nodeType === 1 && !!el.querySelector && !!el.querySelector('.todo-seg');
+            };
+            new MutationObserver((list) => {
+                for (const m of list) {
+                    if (touchesSeg(m.target) || [...m.addedNodes].some(touchesSeg)) { fitSegs(); return; }
+                }
+            }).observe(document.body, { childList: true, subtree: true, characterData: true });
+            // メニューの形(1段に詰める・アイコンと文字)を変えたときは body の class が変わる
+            new MutationObserver(() => fitSegs()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', fitSegs);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSegs);
+            fitSegs();
+
             // ── 下に出るバー ──
             // 中身の列のまん中を --col-x に入れておく(下のバーや小窓を列の上に出すため)。寄せていないときは付けない
             function updateColumnCenter() {
@@ -40700,13 +40891,28 @@
             function isDockUncovered(menu, r) {
                 if (!document.elementFromPoint) return true;
                 const y = Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 22));
-                // 音楽のバー自身がメニューの上に重なっていても「隠れている」と見ないよう、それは飛ばして下を見る
-                const pill = document.getElementById('miniPlayerPopup');
+                // メニューを「隠す」と見るのは、画面の半分以上をおおう画面(積み木･教材･記録の編集など)だけ。
+                // 音楽のバーやリストの選択中のバーのような小さな浮いた部品は飛ばして下を見る
+                // (v1.27.7: 編集を開いているあいだに下りた選択中のバーが、閉じたあともメニューを「隠している」と見られ、メニューに重なったままになっていた)
+                const vh = window.innerHeight;
+                const coverOf = (el) => {
+                    for (let n = el; n && n !== document.body; n = n.parentElement) {
+                        const pos = getComputedStyle(n).position;
+                        if (pos === 'fixed' || pos === 'sticky') return n;
+                    }
+                    return null;
+                };
                 return [0.2, 0.5, 0.8].some(fx => {
                     const x = r.left + r.width * fx;
                     const stack = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
-                    const hit = stack.find(el => el && !(pill && pill.contains(el)));
-                    return !!(hit && menu.contains(hit));
+                    for (const el of stack) {
+                        if (!el) continue;
+                        if (menu.contains(el)) return true;
+                        const box = coverOf(el);
+                        if (box && box.getBoundingClientRect().height < vh * 0.5) continue; // 小さな浮いた部品
+                        return false;
+                    }
+                    return false;
                 });
             }
 
