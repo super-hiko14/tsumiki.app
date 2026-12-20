@@ -9219,9 +9219,10 @@
             color: #323232;
         }
 
+        /* ダークでは、テーマの色はほんのり(強いと浮いて見える) */
         .dark .editor-exit-bar {
-            background-color: color-mix(in srgb, var(--primary-color-dark) 22%, var(--bg-dark));
-            border-color: color-mix(in srgb, var(--primary-color-dark) 50%, transparent);
+            background-color: color-mix(in srgb, var(--primary-color-dark) 7%, var(--panel-dark));
+            border-color: color-mix(in srgb, var(--primary-color-dark) 18%, transparent);
             color: #e8e8e8;
         }
 
@@ -9244,7 +9245,7 @@
         }
 
         .dark .editor-exit-bar .eeb-label {
-            color: var(--primary-color-dark);
+            color: #e8e8e8;
         }
 
         .editor-exit-bar .eeb-sub {
@@ -9380,7 +9381,7 @@
 
         .dark .editor-hidden-strip .ehs-chip {
             color: #e8e8e8;
-            border-color: color-mix(in srgb, var(--primary-color-dark) 50%, transparent);
+            border-color: rgba(232, 232, 232, 0.16);
         }
 
         .light .editor-hidden-strip .ehs-chip svg {
@@ -9398,7 +9399,7 @@
 
         .dark .editor-hidden-strip .ehs-chip:hover {
             background-color: var(--panel-dark);
-            border-color: var(--primary-color-dark);
+            border-color: rgba(232, 232, 232, 0.3);
         }
 
         .editor-hidden-strip .ehs-chip.is-leaving {
@@ -15005,17 +15006,18 @@
             transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0s;
         }
 
-        /* 下の記録やカードと同じ色だと重なって見分けにくいので、テーマカラーを少し混ぜる */
+        /* 下の記録やカードと見分けやすいよう、エディターモードの帯と同じ色にする(v1.27.8A)
+           ライトはテーマの色を少しまぜ、ダークはテーマの色をほんのりだけ(強いと浮いて見える) */
         .light .undo-bar {
-            background: color-mix(in srgb, var(--primary-color) 14%, var(--bg-light));
+            background: color-mix(in srgb, var(--primary-color) 16%, var(--bg-light));
             color: #323232;
-            border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
+            border: 2px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
         }
 
         .dark .undo-bar {
-            background: color-mix(in srgb, var(--primary-color-dark) 20%, var(--bg-dark));
+            background: color-mix(in srgb, var(--primary-color-dark) 7%, var(--panel-dark));
             color: #e8e8e8;
-            border: 1px solid color-mix(in srgb, var(--primary-color-dark) 40%, transparent);
+            border: 2px solid color-mix(in srgb, var(--primary-color-dark) 18%, transparent);
         }
 
         /* 名前(「プレイリスト 3」など)は途中で折り返さない。長すぎる名前だけ … で切る */
@@ -20378,6 +20380,20 @@
                 padding-left: 12px;
                 padding-right: 28px;
             }
+        }
+
+        /* 大きなカード・帯の角丸を36pxにそろえる(v1.27.8A)。高さが72pxより低いものは、自然にピルの形になる
+           ページごとの強い指定(#musicPage … など)より先に効くよう、:not(#…) で強さを上げている */
+        body:not(#_r1):not(#_r2) :is(.undo-bar, .music-display-panel, .playlist-item, .playlist-empty, .menu-setting-card, .toggle-item,
+            .editor-mode-toggle-section, .group-manage-list, .notify-matrix, .notify-permission, .stats-summary,
+            .year-heatmap-card, #statsGraphContainer, .group-stats-card, .recap-entry, .todo-today, .todo-item,
+            .cal-agenda, .list-search-hints) {
+            border-radius: 36px;
+        }
+
+        /* カードの中に入っている行は、外より一回り小さく(外 36px − 内側の余白) */
+        body:not(#_r1):not(#_r2) #settingsPage :is(.menu-setting-card, .notify-matrix) .toggle-item {
+            border-radius: 24px;
         }
     </style>
     <script>
