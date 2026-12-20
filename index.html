@@ -578,6 +578,28 @@
             object-fit: contain;
         }
 
+        /* 月(真っ黒)と太陽(真っ白)の絵を、となりの歯車と同じくらいの濃さにそろえる */
+        body.light:not(.icons-svg) .theme-toggle img {
+            opacity: 0.45;
+        }
+
+        body.dark:not(.icons-svg) .theme-toggle img {
+            opacity: 0.6;
+        }
+
+        /* 設定ページを開いているあいだは、歯車を「選択中」に(メニューのタブと同じ見せ方) */
+        .light .settings-btn.is-current {
+            background-color: var(--primary-color);
+        }
+
+        .dark .settings-btn.is-current {
+            background-color: var(--primary-color-dark);
+        }
+
+        .settings-btn.is-current img {
+            filter: brightness(0) invert(1);
+        }
+
         button:active {
             transform: scale(0.98);
         }
@@ -1173,7 +1195,7 @@
             flex-direction: column;
             gap: 8px;
             padding: 10px 12px;
-            border-radius: 24px;
+            border-radius: 36px;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -1214,102 +1236,26 @@
             display: none;
         }
 
-        /* PC(マウス): 画面に浮かべず、リストの上の「グループ・並び替え」の行を、その場で選択の操作の行に入れ替える。
-           高さは同じなので、押した記録の位置はずれない。下へスクロールすると、検索欄は上へ流れ、この行だけが画面の上に残る
-           (検索欄の高さ+すき間ぶん、上にはみ出したところで止める)。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
+        /* PC(マウス)でも、スマホと同じく画面の下に浮かべる(v1.27.8: 前はリストの上の行と入れ替えていたが、
+           下へスクロールすると細い帯が記録に重なって押しにくかった)。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
         @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
-            #listPage.list-selecting .list-toolbar {
-                position: sticky;
-                top: calc(var(--list-sticky-top, 0px) - 54px);
-                z-index: 20;
-                transition: top 0.2s ease;
+            .list-selection-bar {
+                width: min(560px, calc(100% - 48px));
+                padding: 10px 12px 10px 14px;
             }
 
-            /* 上に貼りついているあいだ、上へ流れた検索欄は隠す(固定したメニューのすき間から見えないように) */
-            #listPage.list-selecting .list-search-row {
-                transition: opacity 0.15s ease;
+            .list-selection-bar .list-action-btn,
+            .list-selection-bar .trash-btn,
+            .list-selection-bar .list-selection-close {
+                height: 44px;
             }
 
-            #listPage.list-selecting.list-toolbar-stuck .list-search-row {
-                opacity: 0;
-                pointer-events: none;
+            .list-selection-bar .list-selection-close {
+                width: 44px;
             }
 
-            #listPage.list-selecting .list-filter-row {
-                display: none;
-            }
-
-            /* 絞り込みの件数は、入れ替えた行の下に残す(高さを変えないため、選んでいるあいだは見えないだけ) */
-            #listPage.list-selecting .list-search-summary {
-                order: 2;
-                visibility: hidden;
-            }
-
-            #listPage .list-selection-bar,
-            body.has-col-x #listPage .list-selection-bar {
-                position: relative;
-                left: auto;
-                top: auto;
-                bottom: auto;
-                order: 1;
-                width: 100%;
-                height: var(--field-h, 48px);
-                padding: 0 6px 0 6px;
-                border: none;
-                border-radius: 999px;
-                box-shadow: none;
-                transform: none;
-                transition: none;
-            }
-
-            /* 中身を寄せているとき(has-col-x)の指定より弱くならないよう、隠すのは選んでいないときだけにする */
-            #listPage .list-selection-bar:not(.active) {
-                display: none;
-            }
-
-            #listPage .list-selection-bar.active,
-            body.has-col-x #listPage .list-selection-bar.active {
-                display: flex;
-                justify-content: center;
-                opacity: 1;
-                visibility: visible;
-                pointer-events: auto;
-                transform: none;
-                animation: listSelBarIn 0.18s ease both;
-            }
-
-            /* 記録(パネル色)の上に重なっても見分けられるよう、テーマカラーを少し混ぜた色にする */
-            .light #listPage .list-selection-bar {
-                background-color: color-mix(in srgb, var(--primary-color) 18%, var(--bg-light));
-            }
-
-            .dark #listPage .list-selection-bar {
-                background-color: color-mix(in srgb, var(--primary-color-dark) 22%, var(--bg-dark));
-            }
-
-            #listPage .list-selection-bar .list-toolbar-row.selection-row {
-                gap: 6px;
-            }
-
-            #listPage .list-selection-bar .list-action-btn,
-            #listPage .list-selection-bar .list-selection-close,
-            #listPage .list-selection-bar .trash-btn {
-                height: 36px;
-            }
-
-            #listPage .list-selection-bar .list-action-btn {
-                padding: 0 16px;
-            }
-
-            .list-selection-total {
-                display: inline;
-                margin-left: 10px;
-                opacity: 0.65;
-                font-variant-numeric: tabular-nums;
-            }
-
-            #historyList.selecting {
-                padding-bottom: 0;
+            .list-selection-bar .list-action-btn {
+                padding: 0 20px;
             }
         }
 
@@ -4463,7 +4409,7 @@
         }
 
         .custom-confirm-dialog {
-            border-radius: 24px;
+            border-radius: 36px;
             padding: 30px;
             max-width: 420px;
             width: 90%;
@@ -4836,13 +4782,21 @@
             border-color: var(--primary-color);
         }
 
+        /* 矢印は「グループを選択」と同じ細い ∨ にそろえる(中の ▾ の字は隠す) */
         .custom-select .select-arrow {
             position: absolute;
-            right: 12px;
+            right: 16px;
             top: 50%;
-            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            margin-top: -5px;
+            border-right: 1.5px solid currentColor;
+            border-bottom: 1.5px solid currentColor;
+            transform: rotate(45deg);
             pointer-events: none;
-            font-size: 0.78rem;
+            font-size: 0;
+            line-height: 0;
+            overflow: hidden;
             opacity: 0.9;
         }
 
@@ -4868,6 +4822,95 @@
             .custom-select {
                 width: 100%;
             }
+        }
+
+        /* 選ぶ欄は、端末の選択画面ではなくアプリの一覧で選ぶ(v1.27.8)。
+           見た目は下の select のまま、その上に透明なボタンを重ねて、押すと一覧(.cs-pop)を出す */
+        .custom-select .cs-hit {
+            all: unset;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: 24px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .custom-select.is-disabled .cs-hit {
+            cursor: default;
+        }
+
+        .custom-select .select-arrow {
+            z-index: 2;
+            transition: transform 0.2s ease, margin-top 0.2s ease;
+        }
+
+        /* 開いているあいだは矢印を上向きに */
+        .custom-select.is-open .select-arrow {
+            margin-top: -1px;
+            transform: rotate(225deg);
+        }
+
+        .light .custom-select.is-open select {
+            border-color: var(--primary-color);
+        }
+
+        .dark .custom-select.is-open select {
+            border-color: var(--primary-color-dark);
+        }
+
+        .cs-pop {
+            z-index: 10060;
+            min-width: 180px;
+            max-width: min(340px, calc(100vw - 24px));
+            transform-origin: top left;
+            overscroll-behavior: contain;
+        }
+
+        .cs-pop.above {
+            transform-origin: bottom left;
+        }
+
+        .cs-pop .pl-pop-item {
+            min-height: 44px;
+            padding: 10px 14px;
+        }
+
+        .cs-pop .pl-pop-item[aria-selected="true"] {
+            font-weight: 500;
+        }
+
+        /* 選んでいる項目: 文字はふつうの色のまま(読みやすさ優先)、うすい帯とチェックだけテーマカラー */
+        .light .cs-pop .pl-pop-item[aria-selected="true"] {
+            background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+        }
+
+        .dark .cs-pop .pl-pop-item[aria-selected="true"] {
+            background: color-mix(in srgb, var(--primary-color-dark) 20%, transparent);
+        }
+
+        .light .cs-pop .cs-check {
+            color: var(--primary-color);
+        }
+
+        .dark .cs-pop .cs-check {
+            color: var(--primary-color-dark);
+        }
+
+        .cs-pop .pl-pop-item:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        .cs-pop .cs-check {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            opacity: 0;
+        }
+
+        .cs-pop .pl-pop-item[aria-selected="true"] .cs-check {
+            opacity: 1;
         }
 
         /* Aboutモーダル */
@@ -4898,7 +4941,7 @@
             flex-direction: column;
             background: var(--panel-light);
             color: inherit;
-            border-radius: 24px;
+            border-radius: 36px;
             padding: 22px;
             transform: translateY(6px);
             animation: slideUp .18s ease-out;
@@ -5836,7 +5879,7 @@
         .priority-color-dialog {
             width: 100%;
             max-width: min(680px, 100%);
-            border-radius: 24px;
+            border-radius: 36px;
             padding: 20px;
             max-height: min(92dvh, 860px);
             overflow-y: auto;
@@ -8442,7 +8485,7 @@
         }
 
         .calendar-day-dialog {
-            border-radius: 24px;
+            border-radius: 36px;
             padding: 30px;
             max-width: 500px;
             width: 90%;
@@ -8884,9 +8927,7 @@
 
         body.editor-mode [data-editor-target],
         body.editor-mode .menu button[data-feature],
-        body.editor-mode .menu button[data-page="stats"],
-        body.editor-mode .menu button[data-page="timer"],
-        body.editor-mode .menu button[data-page="list"] {
+        body.editor-mode .menu button[data-page] {
             position: relative;
             cursor: pointer;
             outline: 2px dashed color-mix(in srgb, var(--primary-color) 20%, transparent);
@@ -8897,25 +8938,19 @@
 
         body.editor-mode [data-editor-target]:hover,
         body.editor-mode .menu button[data-feature]:hover,
-        body.editor-mode .menu button[data-page="stats"]:hover,
-        body.editor-mode .menu button[data-page="timer"]:hover,
-        body.editor-mode .menu button[data-page="list"]:hover {
+        body.editor-mode .menu button[data-page]:hover {
             outline-color: var(--primary-color);
         }
 
         body.dark.editor-mode [data-editor-target],
         body.dark.editor-mode .menu button[data-feature],
-        body.dark.editor-mode .menu button[data-page="stats"],
-        body.dark.editor-mode .menu button[data-page="timer"],
-        body.dark.editor-mode .menu button[data-page="list"] {
+        body.dark.editor-mode .menu button[data-page] {
             outline-color: color-mix(in srgb, var(--primary-color-dark) 20%, transparent);
         }
 
         body.dark.editor-mode [data-editor-target]:hover,
         body.dark.editor-mode .menu button[data-feature]:hover,
-        body.dark.editor-mode .menu button[data-page="stats"]:hover,
-        body.dark.editor-mode .menu button[data-page="timer"]:hover,
-        body.dark.editor-mode .menu button[data-page="list"]:hover {
+        body.dark.editor-mode .menu button[data-page]:hover {
             outline-color: var(--primary-color-dark);
         }
 
@@ -9148,195 +9183,227 @@
         }
 
         /* エディターモード中であることを示す兼終了ボタン(右下に浮く小さなピル。画面を圧迫しない) */
+        /* エディターモードの帯(v1.27.8 で作り直し)
+           画面の下のまん中に、テーマの色をまぜた帯で出す。左に「エディターモード」と使い方、右に「完了」。
+           前は右下の小さなピルで、PCだと気づきにくく、点がずっと点滅していた */
         .editor-exit-bar {
             position: fixed;
-            right: 20px;
+            left: 50%;
             bottom: max(calc(var(--safe-bottom, 0px) + 16px), calc(20px + env(safe-area-inset-bottom, 0px)));
             z-index: 1001;
             display: none;
             align-items: center;
-            gap: 10px;
-            padding: 8px 8px 8px 18px;
-            font-size: 0.85rem;
+            gap: 14px;
+            width: min(560px, calc(100% - 24px));
+            box-sizing: border-box;
+            padding: 10px 10px 10px 24px;
             border-radius: 999px;
+            border: 2px solid transparent;
+            translate: -50% 0;
             transition: bottom 0.25s ease;
         }
 
         body.editor-mode .editor-exit-bar {
             display: flex;
+            animation: editorBarIn 0.22s ease-out;
         }
 
-        /* 開始したときに少しだけ出る使い方の案内(ピルの上に吹き出しで) */
-        .editor-exit-bar .eeb-hint {
-            position: absolute;
-            right: 0;
-            bottom: calc(100% + 10px);
-            width: max-content;
-            max-width: min(320px, calc(100vw - 40px));
-            padding: 10px 16px;
-            border-radius: 24px;
-            font-size: 0.82rem;
-            line-height: 1.5;
-            pointer-events: none;
-            opacity: 0;
-            transform: translateY(6px);
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        .editor-exit-bar .eeb-hint.show {
-            opacity: 1;
-            transform: none;
-        }
-
-        .light .editor-exit-bar .eeb-hint {
-            background: var(--primary-color);
-            color: #fff;
-        }
-
-        .dark .editor-exit-bar .eeb-hint {
-            background: var(--primary-color-dark);
-            color: #fff;
+        @keyframes editorBarIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: none; }
         }
 
         .light .editor-exit-bar {
-            background: var(--panel-light);
+            background-color: color-mix(in srgb, var(--primary-color) 16%, var(--bg-light));
+            border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
             color: #323232;
         }
 
         .dark .editor-exit-bar {
-            background: var(--panel-dark);
+            background-color: color-mix(in srgb, var(--primary-color-dark) 22%, var(--bg-dark));
+            border-color: color-mix(in srgb, var(--primary-color-dark) 50%, transparent);
             color: #e8e8e8;
         }
 
-        .editor-exit-bar span.eeb-label {
-            opacity: 0.75;
-            white-space: nowrap;
-            line-height: 1;
-        }
-
-        .editor-exit-bar .eeb-dot {
-            width: 8px;
-            height: 8px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            background: var(--primary-color);
-            animation: editorExitDotPulse 1.6s ease-in-out infinite;
-            /* 円は視覚的な重心が幾何中心よりやや上に感じられるため、文字の見た目の中心に合わせて少し下げる */
-            transform: translateY(1px);
-        }
-
-        .dark .editor-exit-bar .eeb-dot {
-            background: var(--primary-color-dark);
-        }
-
-        @keyframes editorExitDotPulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.35;
-            }
-        }
-
-        .editor-exit-bar button {
-            width: 30px;
-            height: 30px;
-            padding: 0;
-            flex-shrink: 0;
+        .editor-exit-bar .eeb-text {
+            flex: 1;
+            min-width: 0;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 9999px;
-            cursor: pointer;
-            transition: all 0.2s;
+            flex-direction: column;
+            gap: 1px;
+            text-align: left;
         }
 
-        .editor-exit-bar button svg {
-            width: 14px;
-            height: 14px;
+        .editor-exit-bar .eeb-label {
+            font-size: 0.95rem;
+            line-height: 1.35;
         }
 
-        .light .editor-exit-bar button.eeb-exit {
-            background: var(--primary-color);
-            color: white;
+        .light .editor-exit-bar .eeb-label {
+            color: var(--primary-color);
         }
 
-        .dark .editor-exit-bar button.eeb-exit {
-            background: var(--primary-color-dark);
-            color: white;
+        .dark .editor-exit-bar .eeb-label {
+            color: var(--primary-color-dark);
         }
 
-        /* 非表示の要素: 斜線の目と「非表示」の文字。隠れているものがあれば数のバッジを添える */
-        .editor-exit-bar button.eeb-add {
-            width: auto;
-            min-width: 30px;
-            padding: 0 6px 0 10px;
-            gap: 5px;
-            background: rgba(128, 128, 128, 0.14);
-            color: inherit;
-            border: none;
-            font: inherit;
+        .editor-exit-bar .eeb-sub {
             font-size: 0.78rem;
+            line-height: 1.4;
+            opacity: 0.75;
         }
 
-        .editor-exit-bar button.eeb-add:has(.eeb-add-count:empty) {
-            padding-right: 10px;
-        }
-
-        .editor-exit-bar button.eeb-add svg {
-            width: 15px;
-            height: 15px;
-        }
-
-        .editor-exit-bar .eeb-add-text {
-            white-space: nowrap;
-        }
-
-        .editor-exit-bar .eeb-add-count {
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            box-sizing: border-box;
+        .editor-exit-bar button.eeb-done {
+            flex-shrink: 0;
+            height: 44px;
+            min-width: 88px;
+            margin: 0;
+            padding: 0 22px;
+            border: none;
             border-radius: 999px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            line-height: 18px;
-            text-align: center;
-            font-variant-numeric: tabular-nums;
-            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: none;
+            transition: filter 0.15s ease, transform 0.15s ease;
         }
 
-        .light .editor-exit-bar .eeb-add-count {
-            background: var(--primary-color);
+        .light .editor-exit-bar button.eeb-done {
+            background-color: var(--primary-color);
+            color: var(--bg-light);
         }
 
-        .dark .editor-exit-bar .eeb-add-count {
-            background: var(--primary-color-dark);
+        .dark .editor-exit-bar button.eeb-done {
+            background-color: var(--primary-color-dark);
+            color: var(--bg-dark);
         }
 
-        .editor-exit-bar .eeb-add-count:empty {
+        .editor-exit-bar button.eeb-done:hover {
+            filter: brightness(1.06);
+        }
+
+        .editor-exit-bar button.eeb-done:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 480px) {
+            .editor-exit-bar {
+                bottom: max(calc(var(--safe-bottom, 0px) + 12px), calc(15px + env(safe-area-inset-bottom, 0px)));
+                padding: 8px 8px 8px 20px;
+                gap: 10px;
+            }
+
+            .editor-exit-bar .eeb-label {
+                font-size: 0.9rem;
+            }
+
+            .editor-exit-bar .eeb-sub {
+                font-size: 0.72rem;
+            }
+
+            .editor-exit-bar button.eeb-done {
+                height: 42px;
+                min-width: 76px;
+                padding: 0 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.editor-mode .editor-exit-bar {
+                animation: none;
+            }
+        }
+
+        /* 長いページでは、いちばん下が下の帯に隠れないよう、すき間をあける(短いページは位置を動かさない) */
+        body.editor-room .container::after {
+            content: '';
+            display: block;
+            height: 88px;
+        }
+
+        /* エディターモードのあいだ、タイマーの開始・終了ボタンは押しても動かない(並び替えのためにつかむだけ) */
+        body.editor-mode #timerPage .controls button {
+            pointer-events: none;
+        }
+
+        /* エディターモードのあいだは、リストの選択中のバーを出さない(下の帯と重なるため。入るときに選択も外す) */
+        body.editor-mode .list-selection-bar {
             display: none;
         }
 
-        .editor-exit-bar button.eeb-add:hover,
-        .editor-exit-bar button.eeb-add.open {
-            background: rgba(128, 128, 128, 0.24);
+        /* 非表示にした部品: メニューのすぐ下に並べ、押すとその場に戻る(前は右下の帯の「非表示」から開いていた) */
+        .editor-hidden-strip {
+            display: none;
         }
 
-        .editor-exit-bar button:hover {
-            transform: scale(1.08);
+        body.editor-mode .editor-hidden-strip:not(:empty) {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 4px auto 18px;
         }
 
-        @media (max-width: 768px) {
-            .editor-exit-bar {
-                right: 15px;
-                bottom: 15px;
-                padding: 7px 7px 7px 14px;
-            }
+        .editor-hidden-strip .ehs-label {
+            width: 100%;
+            text-align: center;
+            font-size: 0.78rem;
+            opacity: 0.65;
+        }
+
+        .editor-hidden-strip .ehs-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            margin: 0;
+            padding: 0 16px 0 12px;
+            border-radius: 999px;
+            border: 2px dashed transparent;
+            background: transparent;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .editor-hidden-strip .ehs-chip svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .light .editor-hidden-strip .ehs-chip {
+            color: #323232;
+            border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
+        }
+
+        .dark .editor-hidden-strip .ehs-chip {
+            color: #e8e8e8;
+            border-color: color-mix(in srgb, var(--primary-color-dark) 50%, transparent);
+        }
+
+        .light .editor-hidden-strip .ehs-chip svg {
+            color: var(--primary-color);
+        }
+
+        .dark .editor-hidden-strip .ehs-chip svg {
+            color: var(--primary-color-dark);
+        }
+
+        .light .editor-hidden-strip .ehs-chip:hover {
+            background-color: var(--panel-light);
+            border-color: var(--primary-color);
+        }
+
+        .dark .editor-hidden-strip .ehs-chip:hover {
+            background-color: var(--panel-dark);
+            border-color: var(--primary-color-dark);
+        }
+
+        .editor-hidden-strip .ehs-chip.is-leaving {
+            opacity: 0;
+            transform: scale(0.94);
         }
 
         .editor-add-dropdown {
@@ -10596,6 +10663,131 @@
             color: #e8e8e8;
         }
 
+        /* 積み木・今週・教材・自己ベストは、画面いっぱいではなく小窓で出す(v1.27.8)
+           about や Q&A と同じ作り: まわりを暗くぼかし、パネルの色の箱(角丸36px)、見出しは左で × は右 */
+        .tsumiki-overlay.tsumiki-pop {
+            justify-content: center;
+            padding: 20px;
+            padding-bottom: calc(20px + max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+            overflow: hidden;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            /* 小窓の色は、ここで決めたパネルの色(中の箱の色は小窓の中で入れかえる) */
+            --sheet-bg: var(--panel-light);
+        }
+
+        .dark .tsumiki-overlay.tsumiki-pop {
+            --sheet-bg: var(--panel-dark);
+        }
+
+        body.light .tsumiki-overlay.tsumiki-pop,
+        body.dark .tsumiki-overlay.tsumiki-pop {
+            background-color: rgba(0, 0, 0, 0.45);
+        }
+
+        .tsumiki-sheet {
+            width: min(520px, 100%);
+            max-height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 22px 22px;
+            border-radius: 36px;
+            box-sizing: border-box;
+            background-color: var(--sheet-bg);
+            /* 小窓がパネルの色なので、中の箱(数字・ベストの行など)は地の色にして見分ける */
+            --panel-light: var(--bg-light);
+            --panel-dark: var(--bg-dark);
+            animation: slideUp 0.18s ease-out;
+        }
+
+        .light .tsumiki-sheet {
+            color: #323232;
+        }
+
+        .dark .tsumiki-sheet {
+            color: #e8e8e8;
+        }
+
+        /* 見出しは about と同じく左に小さく、× は右 */
+        .tsumiki-sheet > .tsumiki-header {
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tsumiki-sheet > .tsumiki-header h2 {
+            font-size: 1.05rem;
+            font-weight: 400;
+            letter-spacing: normal;
+            line-height: 1.4;
+            opacity: 0.8;
+            text-align: left;
+        }
+
+        .light .tsumiki-sheet > .tsumiki-header h2,
+        .dark .tsumiki-sheet > .tsumiki-header h2 {
+            color: inherit;
+        }
+
+        .tsumiki-sheet > .tsumiki-header .tsumiki-close {
+            position: static;
+            transform: none;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border: none;
+            opacity: 0.7;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .tsumiki-sheet > .tsumiki-header .tsumiki-close:hover {
+            opacity: 1;
+            background: rgba(128, 128, 128, 0.14);
+        }
+
+        .tsumiki-sheet > .tsumiki-header .tsumiki-close:active {
+            transform: scale(0.98);
+        }
+
+        .tsumiki-sheet .best-body,
+        .tsumiki-sheet .books-body {
+            margin-top: 0;
+            padding-bottom: 0;
+        }
+
+        /* せまい画面: 小窓の余白を少しへらし、数字の箱は名前の下に数字を置いて折り返さないように */
+        @media (max-width: 480px) {
+            .tsumiki-overlay.tsumiki-pop {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .tsumiki-sheet {
+                padding: 16px 16px 20px;
+            }
+
+            .tsumiki-sheet .tsumiki-stat {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+
+            .tsumiki-sheet .tsumiki-stat-label,
+            .tsumiki-sheet .tsumiki-stat-value {
+                white-space: nowrap;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tsumiki-sheet {
+                animation: none;
+            }
+        }
+
         .tsumiki-header {
             width: 100%;
             max-width: 640px;
@@ -11155,7 +11347,7 @@
 
         .flashcard-modal {
             background: var(--panel-light);
-            border-radius: 24px;
+            border-radius: 36px;
             width: 92vw;
             max-width: 480px;
             max-height: 85vh;
@@ -14762,6 +14954,25 @@
                 position: relative;
                 left: calc(var(--col-x) - 50vw);
             }
+
+            /* 暗記カード(デッキの一覧・勉強中のカード)、ほかの小窓、ツミキ・今週の画面も、中身の列の上に出す(v1.27.8)。
+               画面の端からはみ出さないよう、ずらす量は中身の幅の半分ぶんまでにおさえる。
+               translate を使うので、開くときの動き(transform)とはぶつからない */
+            body.has-col-x .flashcard-overlay > .flashcard-modal,
+            body.has-col-x .about-overlay > .about-dialog,
+            body.has-col-x .calendar-day-dialog-overlay > .calendar-day-dialog,
+            body.has-col-x .priority-color-overlay > .priority-color-dialog,
+            body.has-col-x .language-selector-overlay > .language-selector {
+                translate: clamp(calc(260px - 50vw), calc(var(--col-x) - 50vw), calc(50vw - 260px)) 0;
+            }
+
+            body.has-col-x .fc-viewer-overlay > :not(.fc-viewer-header) {
+                translate: clamp(calc(240px - 50vw), calc(var(--col-x) - 50vw), calc(50vw - 240px)) 0;
+            }
+
+            body.has-col-x .tsumiki-overlay > * {
+                translate: clamp(calc(340px - 50vw), calc(var(--col-x) - 50vw), calc(50vw - 340px)) 0;
+            }
         }
 
         /* ── 元に戻す: 削除やインポートのあと、下に出る小さなバー ── */
@@ -14794,16 +15005,35 @@
             transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0s;
         }
 
+        /* 下の記録やカードと同じ色だと重なって見分けにくいので、テーマカラーを少し混ぜる */
         .light .undo-bar {
-            background: var(--bg-light);
+            background: color-mix(in srgb, var(--primary-color) 14%, var(--bg-light));
             color: #323232;
-            border: 1px solid rgba(0, 0, 0, 0.08);
+            border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
         }
 
         .dark .undo-bar {
-            background: var(--panel-dark-2);
+            background: color-mix(in srgb, var(--primary-color-dark) 20%, var(--bg-dark));
             color: #e8e8e8;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid color-mix(in srgb, var(--primary-color-dark) 40%, transparent);
+        }
+
+        /* 名前(「プレイリスト 3」など)は途中で折り返さない。長すぎる名前だけ … で切る */
+        .undo-bar-unit {
+            display: inline-flex;
+            max-width: 100%;
+            white-space: nowrap;
+            vertical-align: bottom;
+        }
+
+        .undo-bar-name {
+            display: inline-block;
+            min-width: 0;
+            max-width: 12em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: bottom;
         }
 
         /* 文は省略せず、長いときは折り返して全部読めるようにする(v1.27.7: 前は途中で…と切れていた) */
@@ -15971,6 +16201,101 @@
             order: 2;
         }
 
+        /* ═══ タイマー画面の部品の並び(v1.27.8) ═══
+           台(数字)・通常/フォーカス・グループ・自動停止・開始のボタンを、1つの折り返す列に並べる。
+           並びは order で決める(JS の applyTimerBlockOrder)。エディターモードでドラッグして入れ替えられる */
+        body:not(.timer-classic) #timerPage.active {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 8px;
+            margin-top: -8px;
+            margin-bottom: -8px;
+        }
+
+        body:not(.timer-classic) #timerPage > .timer-tray {
+            display: contents;
+        }
+
+        body:not(.timer-classic) #timerPage.active > .timer-stage,
+        body:not(.timer-classic) #timerPage.active > .controls {
+            flex: 0 0 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        body:not(.timer-classic) #timerPage > .tsumiki-drop-wrap,
+        body:not(.timer-classic) #timerPage > .recap-pill-wrap {
+            flex: 0 0 100%;
+            min-width: 0;
+            order: 1000;
+        }
+
+        body:not(.timer-classic) #timerPage > .tsumiki-drop-wrap:empty {
+            display: none;
+        }
+
+        /* エディターモード: 設定のない部品(自動停止・開始のボタン)にも点線を付けて、つかめることが分かるように */
+        body.editor-mode:not(.timer-classic) #timerPage .tb-block:not([data-editor-target]):not(.timer-stage) {
+            outline: 2px dashed color-mix(in srgb, var(--primary-color) 20%, transparent);
+            outline-offset: 4px;
+            border-radius: 24px;
+        }
+
+        body.dark.editor-mode:not(.timer-classic) #timerPage .tb-block:not([data-editor-target]):not(.timer-stage) {
+            outline-color: color-mix(in srgb, var(--primary-color-dark) 25%, transparent);
+        }
+
+        body.editor-mode:not(.timer-classic) #timerPage .controls.tb-block {
+            border-radius: 999px;
+        }
+
+        /* エディターモード: つかめることが分かるように */
+        body.editor-mode:not(.timer-classic) #timerPage .tb-block {
+            cursor: grab;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* つかんでいる部品は、少し浮かせて指(マウス)についてくる。影は使わず、テーマ色の枠で示す */
+        #timerPage .tb-block.tb-dragging {
+            position: relative;
+            z-index: 60;
+            cursor: grabbing;
+            scale: 1.03;
+            opacity: 0.94;
+            outline: 2px solid var(--primary-color);
+            outline-offset: 3px;
+            border-radius: 24px;
+            transition: scale 0.15s ease, opacity 0.15s ease;
+        }
+
+        body.dark #timerPage .tb-block.tb-dragging {
+            outline-color: var(--primary-color-dark);
+        }
+
+        /* 指で長押ししているあいだ(つかむ直前)に、少しだけ沈ませて合図する */
+        #timerPage .tb-block.tb-pressing {
+            scale: 0.98;
+            transition: scale 0.25s ease;
+        }
+
+        body.tb-drag-active,
+        body.tb-drag-active * {
+            cursor: grabbing !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #timerPage .tb-block.tb-dragging,
+            #timerPage .tb-block.tb-pressing {
+                transition: none;
+            }
+        }
+
         /* 開始は横いっぱい。計測中は「一時停止」と「終了」を横に並べる */
         body:not(.timer-classic) #timerPage .controls {
             flex-direction: row;
@@ -16602,6 +16927,78 @@
 
         #manualRecordOverlay .manual-pause-editor {
             padding: 8px 10px;
+        }
+
+        /* メモの欄(2行。ほかの欄と同じ色･角丸) */
+        .manual-record-memo {
+            width: 100%;
+            min-height: 72px;
+            padding: 12px 18px;
+            border: 2px solid transparent;
+            border-radius: 24px;
+            background: var(--panel-light);
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease;
+        }
+
+        .dark .manual-record-memo {
+            background: var(--panel-dark-2);
+            color-scheme: dark;
+        }
+
+        .manual-record-memo:focus {
+            border-color: var(--primary-color);
+        }
+
+        .dark .manual-record-memo:focus {
+            border-color: var(--primary-color-dark);
+        }
+
+        /* 指で触る画面: 時刻のドラムを横いっぱいに広げ、1行を高くして、前後の数字も押しやすくする。
+           「一時停止を追加」とグループの欄も、指で押しやすい高さに */
+        @media (pointer: coarse) {
+            #manualRecordOverlay .manual-range {
+                gap: 6px;
+            }
+
+            #manualRecordOverlay .manual-range > .time-drum {
+                --drum-row: 40px;
+                flex: 1 1 0;
+                min-width: 0;
+                justify-content: center;
+                padding: 4px 6px;
+            }
+
+            #manualRecordOverlay .manual-range > .time-drum .time-drum-col {
+                flex: 1 1 0;
+                width: auto;
+                min-width: 0;
+            }
+
+            #manualRecordOverlay .manual-range > .time-drum .time-drum-col input.time-drum-num {
+                font-size: 1.3rem;
+            }
+
+            #manualRecordOverlay .manual-range > .time-drum .time-drum-col .time-drum-adj {
+                font-size: 1rem;
+                opacity: 0.45;
+            }
+
+            #manualRecordOverlay .manual-pause-add {
+                width: 100%;
+                height: 48px;
+                font-size: 0.95rem;
+            }
+
+            #manualRecordOverlay .manual-group-btn {
+                height: 52px;
+            }
         }
 
         /* ＋ グループを追加 */
@@ -19063,10 +19460,12 @@
         }
 
         @media (hover: hover) {
+            .light #listPage .list-filter-selects .custom-select:hover select,
             .light #listPage .list-filter-selects .custom-select select:hover {
                 background: var(--panel-light-hover);
             }
 
+            .dark #listPage .list-filter-selects .custom-select:hover select,
             .dark #listPage .list-filter-selects .custom-select select:hover {
                 background: var(--panel-dark-2);
             }
@@ -19130,6 +19529,16 @@
             padding: 18px 20px;
             margin-bottom: 15px;
             cursor: pointer;
+        }
+
+        /* 記録のカードは角を大きく丸める(1行のカードはピルの形に近くなる) */
+        #historyList .history-item {
+            border-radius: 36px;
+        }
+
+        #historyList .history-item.hrec {
+            padding-left: 24px;
+            padding-right: 24px;
         }
 
         .history-item.hrec .history-item-date {
@@ -19479,13 +19888,6 @@
             }
         }
 
-        /* 最初の案内は、下の帯の上にのせる(小さな設定と重ならないように) */
-        body.editor-mode .editor-mini-menu.visible ~ .editor-exit-bar .eeb-hint,
-        body.editor-mode:has(.editor-mini-menu.visible) .eeb-hint,
-        body.editor-mode:has(.editor-add-dropdown.visible) .eeb-hint {
-            opacity: 0;
-            pointer-events: none;
-        }
 
         /* 何も書かれていないセッション情報は、ふだんは場所を取らない(エディターモードでは押せるように残す) */
         body:not(.editor-mode) .timer-stage-foot .session-info-wrap:has(.session-info:empty) {
@@ -20321,6 +20723,12 @@
                         placeholder="グループ名(任意)" data-i18n-placeholder="groupPlaceholder"
                         aria-label="グループ" data-i18n-aria="group">
                 </div>
+                <!-- メモ: 終えるときに書いた一言メモも、ここで直せる -->
+                <div class="manual-record-block">
+                    <label class="manual-record-label" for="manualRecordMemo" data-i18n="manualMemo">メモ</label>
+                    <textarea id="manualRecordMemo" class="manual-record-memo" maxlength="200" rows="2"
+                        placeholder="例: 英単語 50個、数学の問題集 p.20〜" data-i18n-placeholder="sessionMemoPlaceholder"></textarea>
+                </div>
             </div>
             <div class="manual-record-preview" id="manualRecordPreview" aria-live="polite"></div>
             <div class="custom-confirm-buttons">
@@ -20632,29 +21040,12 @@
         </button>
     </div>
 
-    <div class="editor-exit-bar" id="editorExitBar">
-        <div class="eeb-hint" id="editorModeHint" data-i18n="editorModeHint">点線で囲まれた部分を押すと、その場で設定できます</div>
-        <span class="eeb-dot" aria-hidden="true"></span>
-        <span class="eeb-label" data-i18n="editorModeActive">エディターモード</span>
-        <button type="button" class="eeb-add" id="editorAddBtn" onclick="toggleEditorAddDropdown()" aria-label="非表示の要素を再表示"
-            data-i18n-aria="editorAddHiddenAria" data-i18n-title="editorAddHiddenTitle" title="非表示の要素">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1" />
-                <path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
-                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-                <line x1="2" y1="2" x2="22" y2="22" />
-            </svg>
-            <span class="eeb-add-text" data-i18n="editorAddHiddenBtn">非表示</span>
-            <span class="eeb-add-count" id="editorAddCount"></span>
-        </button>
-        <button type="button" class="eeb-exit" onclick="exitEditorMode()" aria-label="終了" data-i18n-aria="editorModeExit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-        </button>
+    <div class="editor-exit-bar" id="editorExitBar" role="region" aria-labelledby="editorBarLabel">
+        <div class="eeb-text">
+            <span class="eeb-label" id="editorBarLabel" data-i18n="editorModeActive">エディターモード</span>
+            <span class="eeb-sub" id="editorModeHint"></span>
+        </div>
+        <button type="button" class="eeb-done" onclick="exitEditorMode()" data-i18n="editorModeDone">完了</button>
     </div>
     <div class="editor-add-dropdown" id="editorAddDropdown"></div>
     <div class="editor-mini-menu-backdrop" id="editorMiniMenuBackdrop" onclick="closeEditorMiniMenu()"></div>
@@ -20828,6 +21219,8 @@
             </div>
         </div>
 
+        <div class="editor-hidden-strip" id="editorHiddenStrip"></div>
+
         <div id="timerPage" class="page active">
             <!-- 数字と今日の進み具合をひとまとまりに見せる台 -->
             <div class="timer-stage" id="timerStage">
@@ -20888,7 +21281,7 @@
             <div class="timer-options-row" id="timerOptionsRow">
             <!-- 自動停止: 三点メニューをやめ、今の状態を表示するボタン+その場で開くパネルにする -->
             <div class="auto-stop-control" id="timerAutoStopControl">
-                <button type="button" class="auto-stop-pill" id="timerAutoStopPill" aria-expanded="false"
+                <button type="button" class="auto-stop-pill" id="timerAutoStopPill" data-editor-target="autoStop" aria-expanded="false"
                     aria-controls="timerAutoStopPanelWrap" onclick="toggleAutoStopPanel('timer')">
                     <svg class="auto-stop-pill-icon" data-dot="autostop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5" /><path d="M9.5 2.5h5" /><path d="M19 5.5l1.5 1.5" /></svg><span id="timerAutoStopPillText">自動停止</span>
                 </button>
@@ -21088,6 +21481,8 @@
                     <span class="list-selection-count"><span id="listSelectionCount"></span><span class="list-selection-total" id="listSelectionTotal"></span></span>
                     <button type="button" class="secondary list-action-btn" id="editRecordBtn" hidden
                         onclick="editSelectedRecord()" data-i18n="manualEditButton">編集</button>
+                    <button type="button" class="secondary list-action-btn" id="memoRecordBtn" hidden
+                        onclick="editSelectedRecordMemo()" data-i18n="manualMemo">メモ</button>
                     <button type="button" class="secondary list-action-btn" id="selectAllBtn" onclick="toggleSelectAll()"
                         data-i18n="selectAll">すべて選択</button>
                     <button type="button" class="trash-btn" id="deleteBtn" onclick="deleteSelected()"
@@ -21265,7 +21660,7 @@
         </div>
         <div id="todoPage" class="page">
             <!-- ビュー切り替えメニュー -->
-            <div class="todo-view-menu" data-editor-target="todoPage">
+            <div class="todo-view-menu">
                 <button class="todo-view-btn active" onclick="switchTodoView('list')" id="todoViewList"
                     data-i18n="todoViewList">ToDoリスト</button>
                 <button class="todo-view-btn" onclick="switchTodoView('calendar')" id="todoViewCalendar"
@@ -21273,7 +21668,7 @@
             </div>
 
             <!-- ToDoリストビュー -->
-            <div id="todoListView" class="todo-list">
+            <div id="todoListView" class="todo-list" data-editor-target="todoPage">
                 <!-- 今日の残りのタスク(件数と進み具合) -->
                 <div class="todo-today" id="todoToday" aria-live="polite"></div>
 
@@ -21641,7 +22036,7 @@
             <div class="settings-section">
                 <h2 data-i18n="fontSettings">フォント設定</h2>
                 <div style="margin-bottom: 15px;">
-                    <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                    <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px; text-align: left; padding-left: 8px;"
                         data-i18n="fontJapanese">日本語フォント</label>
                     <div class="custom-select" style="width: 100%;">
                         <select id="fontJaSelect" onchange="saveFontSettings()">
@@ -21662,7 +22057,7 @@
                     </div>
                 </div>
                 <div style="margin-bottom: 15px;">
-                    <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                    <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px; text-align: left; padding-left: 8px;"
                         data-i18n="fontEnglish">英語フォント</label>
                     <div class="custom-select" style="width: 100%;">
                         <select id="fontEnSelect" onchange="saveFontSettings()">
@@ -21681,7 +22076,7 @@
             <div class="settings-section">
                 <h2 data-i18n="settingsScreenDisplay">画面の表示</h2>
                 <div style="margin-bottom: 15px;">
-                    <label for="iconStyleSelect" style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                    <label for="iconStyleSelect" style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px; text-align: left; padding-left: 8px;"
                         data-i18n="iconStyleSetting">アイコン</label>
                     <div class="custom-select" style="width: 100%;">
                         <select id="iconStyleSelect" onchange="setIconStyle(this.value)">
@@ -21759,7 +22154,7 @@
                 </div>
                 <div style="margin-top: 15px;">
                     <div style="margin-bottom: 15px;">
-                        <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                        <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px; text-align: left; padding-left: 8px;"
                             data-i18n="focusDuration">集中時間</label>
                         <!-- 5〜180分。±(長押しで連続)か、数字を押して直接入力 -->
                         <div class="focus-stepper" id="focusDurationStepper" data-key="focus_duration">
@@ -21769,7 +22164,7 @@
                         </div>
                     </div>
                     <div>
-                        <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px;"
+                        <label style="font-size: 0.9rem; opacity: 0.8; display: block; margin-bottom: 8px; text-align: left; padding-left: 8px;"
                             data-i18n="breakDuration">休憩時間</label>
                         <!-- 1〜60分。±(長押しで連続)か、数字を押して直接入力 -->
                         <div class="focus-stepper" id="breakDurationStepper" data-key="break_duration">
@@ -22999,10 +23394,15 @@
                     editorModeEnter: '開始',
                     editorModeExit: '終了',
                     editorModeActive: 'エディターモード',
+                    editorModeDone: '完了',
+                    editorBarHintMouse: '点線の部品を押すと設定、タイマーの部品はドラッグで並び替え',
+                    editorBarHintTouch: '点線の部品を押すと設定、長押しで並び替え',
+                    editorHiddenStripLabel: '非表示の部品(押すと戻ります)',
                     editorAddHiddenAria: '非表示の要素を再表示',
                     editorAddHiddenBtn: '非表示',
                     editorAddHiddenTitle: '非表示の要素',
-                    editorModeHint: '点線で囲まれた部分を押すと、その部分の設定が出ます。消した部分は「非表示」から戻せます',
+                    editorModeHint: '点線で囲まれた部分を押すと、その部分の設定が出ます。消した部分は「非表示」から戻せます。タイマーの部品は、ドラッグ(スマホは長押し)で並び替えられます',
+                    timerOrderReset: 'タイマーの並びを元に戻す',
                     editorAddHiddenEmpty: 'すべて表示されています',
                     editorModeLockSettings: '設定を固定',
                     editorModeLoadingAnim: 'ローディングアニメ',
@@ -23091,6 +23491,7 @@
                     manualErrFuture: '終わりがいまより先になっています',
                     manualPauses: '一時停止',
                     manualPauseAdd: '一時停止を追加',
+                    manualMemo: 'メモ',
                     manualPauseStart: '止めた時刻',
                     manualPauseEnd: '再開した時刻',
                     manualPauseDelete: 'この一時停止を消す',
@@ -24232,10 +24633,15 @@
                     editorModeEnter: 'Start',
                     editorModeExit: 'Exit',
                     editorModeActive: 'Editor Mode',
+                    editorModeDone: 'Done',
+                    editorBarHintMouse: 'Click an outlined part for its settings. Drag timer parts to reorder.',
+                    editorBarHintTouch: 'Tap a part for settings. Long-press to reorder.',
+                    editorHiddenStripLabel: 'Hidden parts (tap to bring back)',
                     editorAddHiddenAria: 'Show hidden elements',
                     editorAddHiddenBtn: 'Hidden',
                     editorAddHiddenTitle: 'Hidden elements',
-                    editorModeHint: 'Tap an outlined part to see its settings. Bring hidden parts back from “Hidden”.',
+                    editorModeHint: 'Tap an outlined part to see its settings. Bring hidden parts back from “Hidden”. Drag timer parts (long-press on phones) to reorder them.',
+                    timerOrderReset: 'Reset timer layout order',
                     editorAddHiddenEmpty: 'Everything is already shown',
                     editorModeLockSettings: 'Lock Settings',
                     editorModeLoadingAnim: 'Loading Animation',
@@ -24324,6 +24730,7 @@
                     manualErrFuture: 'The end time is in the future',
                     manualPauses: 'Pauses',
                     manualPauseAdd: 'Add pause',
+                    manualMemo: 'Memo',
                     manualPauseStart: 'Paused at',
                     manualPauseEnd: 'Resumed at',
                     manualPauseDelete: 'Remove this pause',
@@ -25231,8 +25638,8 @@
                 undoDelTodo: 'ToDoを削除しました',
                 undoClearTodos: '完了したToDoを{n}件削除しました',
                 undoDelMusic: '{n}曲を削除しました',
-                undoDelPlaylist: 'プレイリスト「{name}」を削除しました',
-                undoDelDeck: 'デッキ「{name}」を削除しました',
+                undoDelPlaylist: '「{name}」を削除しました',
+                undoDelDeck: '「{name}」を削除しました',
                 undoDelCard: 'カードを削除しました',
                 undoDelBook: '「{name}」を削除しました',
                 todoPeekOpen: 'ToDoを開く',
@@ -28278,8 +28685,22 @@
                 }, 0);
             });
 
+            // 右上の歯車を、設定ページを開いているあいだだけ「選択中」にする
+            function markSettingsBtnCurrent(on) {
+                const btn = document.getElementById('settingsBtn');
+                if (!btn) return;
+                btn.classList.toggle('is-current', on);
+                if (on) btn.setAttribute('aria-current', 'page');
+                else btn.removeAttribute('aria-current');
+            }
+
             function showPage(pageName) {
                 closeTimerBurst(true);
+                // エディターモード: 開いていた小さな設定は閉じ、新しいページの長さに合わせて下のすき間を直す
+                if (typeof editorModeActive !== 'undefined' && editorModeActive) {
+                    closeEditorMiniMenu();
+                    requestAnimationFrame(updateEditorBottomRoom);
+                }
                 if (pageName !== 'timer') hideTsumikiDrop(true);
                 if (pageName === 'settings') {
                     const isTimerRunning = startTime !== null && !isPaused;
@@ -28289,10 +28710,12 @@
                     document.querySelectorAll('.container .page').forEach(page => page.classList.remove('active'));
                     document.querySelectorAll('.menu button').forEach(btn => btn.classList.remove('active'));
                     document.getElementById('settingsPage').classList.add('active');
+                    markSettingsBtnCurrent(true);
                     trackPageView('settings');
                     return;
                 }
 
+                markSettingsBtnCurrent(false);
                 document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
                 document.querySelectorAll('.menu button').forEach(btn => btn.classList.remove('active'));
                 const pages = { 'timer': 'timerPage', 'stats': 'statsPage', 'list': 'listPage', 'music': 'musicPage', 'todo': 'todoPage', 'calendar': 'calendarPage', 'settings': 'settingsPage' };
@@ -29302,9 +29725,8 @@
                         const isBreak = running && fc.currentState === 'break';
                         let label;
                         if (!running) {
-                            label = getText('focusPhaseIdle')
-                                .replace('{f}', String(Math.round(getFocusDurationMs() / 60000)))
-                                .replace('{b}', String(Math.round(getBreakDurationMs() / 60000)));
+                            // タイマーを動かしていないあいだは出さない(空にすると :empty で隠れる)
+                            label = '';
                         } else {
                             const phase = getText(isBreak ? 'focusPhaseBreak' : 'focusPhaseFocus');
                             const cycle = getText('focusPhaseCycle').replace('{n}', String(fc.completedCycles + 1));
@@ -29832,6 +30254,432 @@
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlaylistPopover(); });
             window.addEventListener('resize', closePlaylistPopover);
             window.addEventListener('scroll', closePlaylistPopover, true);
+
+            // ── タイマー画面の部品の並び(エディターモードでドラッグして入れ替える。v1.27.8) ──
+            // 並びは CSS の order で決めるだけで、部品の場所(DOM)は動かさない(ほかの処理が部品の親を前提にしているため)。
+            // 「すべて同じ1つの折り返す列」に並べるので、通常/フォーカス・グループ・自動停止は、となり合えば今までどおり1行にまとまる
+            const TIMER_BLOCK_KEYS = ['stage', 'focus', 'group', 'autostop', 'controls'];
+            const TIMER_BLOCK_INLINE = { focus: true, group: true, autostop: true };
+
+            function getTimerBlockEl(key) {
+                switch (key) {
+                    case 'stage': return document.getElementById('timerStage');
+                    case 'focus': return document.getElementById('focusModeToggleContainer');
+                    case 'group': return document.getElementById('timerGroupInputWrapper');
+                    case 'autostop': return document.getElementById('timerAutoStopPill');
+                    case 'controls': return document.querySelector('#timerPage > .controls');
+                }
+                return null;
+            }
+
+            function getTimerBlockOrder() {
+                let saved = null;
+                try { saved = JSON.parse(getData('timer_block_order') || 'null'); } catch (e) { saved = null; }
+                const order = Array.isArray(saved) ? saved.filter((k, i) => TIMER_BLOCK_KEYS.includes(k) && saved.indexOf(k) === i) : [];
+                // 知らない部品や、あとで増えた部品は、元の位置の近くに足す
+                TIMER_BLOCK_KEYS.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); });
+                return order;
+            }
+
+            function hasCustomTimerBlockOrder() {
+                return getTimerBlockOrder().join() !== TIMER_BLOCK_KEYS.join();
+            }
+
+            function applyTimerBlockOrder(order) {
+                order = order || getTimerBlockOrder();
+                const classic = document.body.classList.contains('timer-classic');
+                TIMER_BLOCK_KEYS.forEach(k => {
+                    const el = getTimerBlockEl(k);
+                    if (!el) return;
+                    el.classList.add('tb-block');
+                    el.dataset.tbKey = k;
+                    el.style.order = classic ? '' : String((order.indexOf(k) + 1) * 10);
+                });
+                // 自動停止の開いたパネルは、自動停止のボタンがある行のすぐ下に出す(となりに並ぶ部品のうしろ)
+                const panel = document.getElementById('timerAutoStopPanelWrap');
+                if (panel) {
+                    if (classic) { panel.style.order = ''; return; }
+                    let at = order.indexOf('autostop');
+                    while (at + 1 < order.length && TIMER_BLOCK_INLINE[order[at + 1]]) at++;
+                    panel.style.order = String((at + 1) * 10 + 5);
+                }
+            }
+
+            function saveTimerBlockOrder(order) {
+                saveData('timer_block_order', JSON.stringify(order));
+            }
+
+            function resetTimerBlockOrder() {
+                saveTimerBlockOrder(TIMER_BLOCK_KEYS.slice());
+                animateTimerBlocks(() => applyTimerBlockOrder());
+            }
+
+            // 並びを変える前と後の位置の差を、なめらかに動かして見せる(FLIP)
+            function animateTimerBlocks(change, skipEl) {
+                const els = TIMER_BLOCK_KEYS.map(getTimerBlockEl).filter(Boolean);
+                const before = new Map(els.map(el => [el, el.getBoundingClientRect()]));
+                change();
+                if (prefersReducedMotion()) return;
+                els.forEach(el => {
+                    if (el === skipEl) return;
+                    const a = before.get(el), b = el.getBoundingClientRect();
+                    const dx = a.left - b.left, dy = a.top - b.top;
+                    if ((!dx && !dy) || !b.width) return;
+                    el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }],
+                        { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+                });
+            }
+
+            (function initTimerBlockDrag() {
+                const page = document.getElementById('timerPage');
+                if (!page) return;
+                applyTimerBlockOrder();
+                // 「クラシック」の切り替えで並べ方が変わるので、body の class を見張る
+                new MutationObserver(() => applyTimerBlockOrder())
+                    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+                let pend = null;   // 押した直後(まだつかんでいない)
+                let drag = null;   // つかんでいるあいだ
+                // 長押しで出る設定のメニュー(document で受けている)が、つかもうとしているあいだに出ないように
+                window.isTimerBlockDragBusy = () => !!(pend || drag);
+                let suppressClick = false;
+                const HOLD_MS = 320;
+
+                const canDrag = () => editorModeActive && page.classList.contains('active') && !document.body.classList.contains('timer-classic');
+
+                function blockFrom(target) {
+                    const el = target.closest && target.closest('.tb-block');
+                    if (!el || !page.contains(el)) return null;
+                    // 文字を入れる所や、開いている一覧・パネルの中では、つかまない
+                    if (target.closest('input, textarea, select, .timer-group-dropdown-menu, .auto-stop-panel-wrap, .session-info-editor')) return null;
+                    return el;
+                }
+
+                function clearPend() {
+                    if (!pend) return;
+                    clearTimeout(pend.timer);
+                    pend.el.classList.remove('tb-pressing');
+                    pend = null;
+                }
+
+                function startDrag(p) {
+                    const el = p.el;
+                    el.classList.remove('tb-pressing');
+                    const r = el.getBoundingClientRect();
+                    drag = { el, key: el.dataset.tbKey, id: p.id, offX: p.x - r.left, offY: p.y - r.top, x: p.x, y: p.y, order: getTimerBlockOrder() };
+                    pend = null;
+                    el.classList.add('tb-dragging');
+                    document.body.classList.add('tb-drag-active');
+                    if (typeof closeEditorMiniMenu === 'function') closeEditorMiniMenu();
+                    if (typeof closeAllGroupDropdowns === 'function') closeAllGroupDropdowns();
+                    if (navigator.vibrate && p.type !== 'mouse' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(8); } catch (e) { } }
+                    follow();
+                }
+
+                // つかんだ部品を指の下に置く(並びが変わって元の場所が動いても、指からずれないように毎回はかり直す)
+                function follow() {
+                    if (!drag) return;
+                    const el = drag.el;
+                    el.style.translate = '0 0';
+                    const r = el.getBoundingClientRect();
+                    el.style.translate = `${drag.x - drag.offX - r.left}px ${drag.y - drag.offY - r.top}px`;
+                }
+
+                // 指の位置から、どこへ入れるかを決める。重なった部品の前半なら前、後半ならうしろ
+                function reorderAt(x, y) {
+                    const others = drag.order.filter(k => k !== drag.key)
+                        .map(k => ({ k, el: getTimerBlockEl(k) }))
+                        .filter(o => o.el && o.el.offsetParent !== null);
+                    let hit = null;
+                    for (const o of others) {
+                        const r = o.el.getBoundingClientRect();
+                        if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) { hit = { ...o, r }; break; }
+                    }
+                    if (!hit) return;
+                    const wide = hit.r.width > page.getBoundingClientRect().width * 0.8;
+                    const after = wide ? y > hit.r.top + hit.r.height / 2 : x > hit.r.left + hit.r.width / 2;
+                    const next = drag.order.filter(k => k !== drag.key);
+                    next.splice(next.indexOf(hit.k) + (after ? 1 : 0), 0, drag.key);
+                    if (next.join() === drag.order.join()) return;
+                    drag.order = next;
+                    animateTimerBlocks(() => { applyTimerBlockOrder(next); follow(); }, drag.el);
+                }
+
+                function endDrag(cancel) {
+                    if (!drag) return;
+                    const d = drag;
+                    drag = null;
+                    document.body.classList.remove('tb-drag-active');
+                    if (cancel) applyTimerBlockOrder();
+                    else saveTimerBlockOrder(d.order);
+                    // 指を離したら、入った場所へすっと戻す
+                    const from = d.el.style.translate || '0 0';
+                    d.el.style.translate = '';
+                    d.el.classList.remove('tb-dragging');
+                    if (!prefersReducedMotion()) {
+                        d.el.animate([{ translate: from }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+                    }
+                    suppressClick = true;
+                    setTimeout(() => { suppressClick = false; }, 350);
+                }
+
+                page.addEventListener('pointerdown', (e) => {
+                    if (!canDrag() || drag || e.button > 0) return;
+                    const el = blockFrom(e.target);
+                    if (!el) return;
+                    clearPend();
+                    pend = { el, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, type: e.pointerType };
+                    // 指: 少し押しつづけたらつかむ(すぐ動かしたときは、ふつうにスクロール)
+                    if (e.pointerType !== 'mouse') {
+                        el.classList.add('tb-pressing');
+                        pend.timer = setTimeout(() => { if (pend && pend.el === el) startDrag(pend); }, HOLD_MS);
+                    }
+                }, true);
+
+                window.addEventListener('pointermove', (e) => {
+                    if (pend && e.pointerId === pend.id) {
+                        pend.x = e.clientX; pend.y = e.clientY;
+                        const moved = Math.hypot(e.clientX - pend.sx, e.clientY - pend.sy);
+                        if (pend.type === 'mouse') { if (moved > 6) startDrag(pend); }
+                        else if (moved > 10) clearPend();
+                    }
+                    if (drag && e.pointerId === drag.id) {
+                        drag.x = e.clientX; drag.y = e.clientY;
+                        follow();
+                        reorderAt(e.clientX, e.clientY);
+                    }
+                }, { passive: true });
+
+                window.addEventListener('pointerup', (e) => {
+                    if (pend && e.pointerId === pend.id) clearPend();
+                    if (drag && e.pointerId === drag.id) endDrag(false);
+                });
+                window.addEventListener('pointercancel', (e) => {
+                    if (pend && e.pointerId === pend.id) clearPend();
+                    if (drag && e.pointerId === drag.id) endDrag(false);
+                });
+                window.addEventListener('keydown', (e) => {
+                    if (drag && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); endDrag(true); }
+                }, true);
+                // つかんでいるあいだは、画面をスクロールさせない
+                document.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+                // 長押しで出るメニュー(クイック設定)は、つかもうとしているあいだは出さない
+                page.addEventListener('contextmenu', (e) => {
+                    if (drag || pend) { e.preventDefault(); e.stopPropagation(); }
+                }, true);
+                // ドラッグを終えた直後の click で、設定の小さなメニューやボタンが動かないように
+                window.addEventListener('click', (e) => {
+                    if (!suppressClick) return;
+                    suppressClick = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, true);
+                window.addEventListener('blur', () => { clearPend(); endDrag(false); });
+            })();
+
+            // ── 選ぶ欄(.custom-select の select)を、アプリの一覧で選べるようにする(v1.27.8) ──
+            // select はそのまま残して見た目と値を持たせ、上に透明なボタンを重ねる。選んだら select の値を変えて change を送る
+            // (onchange="..." はそのまま動く)。あとから作られる欄(ToDo やエディターの小さなメニュー)にも、見張って付ける
+            (function initCustomSelects() {
+                const CHECK = '<svg class="cs-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+                let pop = null;
+                let cur = null; // { wrap, sel, btn }
+
+                function getPop() {
+                    if (pop) return pop;
+                    pop = document.createElement('div');
+                    pop.id = 'customSelectPopover';
+                    pop.className = 'pl-pop cs-pop';
+                    pop.setAttribute('role', 'listbox');
+                    document.body.appendChild(pop);
+                    pop.addEventListener('click', (e) => {
+                        const item = e.target.closest('.pl-pop-item');
+                        if (!item || item.disabled) return;
+                        e.stopPropagation();
+                        choose(parseInt(item.dataset.i, 10));
+                    });
+                    pop.addEventListener('keydown', onPopKey);
+                    pop.addEventListener('pointerdown', () => { if (cur) cur.byPointer = true; });
+                    return pop;
+                }
+
+                function selLabel(sel) {
+                    const own = sel.getAttribute('aria-label');
+                    if (own) return own;
+                    const row = sel.closest('.toggle-item, .setting-item, .emm-row, .todo-editor-row');
+                    const lab = row && row.querySelector('span, label');
+                    return lab ? lab.textContent.trim() : '';
+                }
+
+                function syncState(wrap, sel, btn) {
+                    wrap.classList.toggle('is-disabled', !!sel.disabled);
+                    const opt = sel.options[sel.selectedIndex];
+                    const label = selLabel(sel);
+                    const text = opt ? opt.textContent.trim() : '';
+                    btn.setAttribute('aria-label', label ? `${label}: ${text}` : text);
+                }
+
+                function enhance(wrap) {
+                    const sel = wrap.querySelector(':scope > select');
+                    if (!sel || wrap.querySelector(':scope > .cs-hit')) return;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cs-hit';
+                    btn.setAttribute('aria-haspopup', 'listbox');
+                    btn.setAttribute('aria-expanded', 'false');
+                    sel.tabIndex = -1;
+                    sel.setAttribute('aria-hidden', 'true');
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (cur && cur.sel === sel) { close(); return; }
+                        open(wrap, sel, btn);
+                    });
+                    btn.addEventListener('keydown', (e) => {
+                        if (sel.disabled) return;
+                        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            open(wrap, sel, btn, true);
+                        }
+                    });
+                    btn.addEventListener('focus', () => syncState(wrap, sel, btn));
+                    wrap.appendChild(btn);
+                    syncState(wrap, sel, btn);
+                }
+
+                function open(wrap, sel, btn, byKey) {
+                    if (sel.disabled) return;
+                    close();
+                    const p = getPop();
+                    let html = '';
+                    const addOpt = (opt) => {
+                        if (opt.hidden) return;
+                        const i = opt.index;
+                        const on = i === sel.selectedIndex;
+                        html += `<button type="button" role="option" class="pl-pop-item" data-i="${i}" aria-selected="${on}"${opt.disabled ? ' disabled' : ''} tabindex="-1">`
+                            + `<span class="pl-pop-label">${escapeHtml(opt.textContent.trim())}</span>${CHECK}</button>`;
+                    };
+                    Array.from(sel.children).forEach(ch => {
+                        if (ch.tagName === 'OPTGROUP') {
+                            html += `<div class="pl-pop-head">${escapeHtml(ch.label || '')}</div>`;
+                            Array.from(ch.children).forEach(addOpt);
+                        } else if (ch.tagName === 'OPTION') addOpt(ch);
+                    });
+                    p.innerHTML = html;
+                    p.setAttribute('aria-label', selLabel(sel));
+                    cur = { wrap, sel, btn };
+                    wrap.classList.add('is-open');
+                    btn.setAttribute('aria-expanded', 'true');
+                    // 位置: 欄のすぐ下(入らなければ上)。幅は欄と同じか、それより広く
+                    p.classList.remove('show', 'above');
+                    p.style.transition = 'none';
+                    p.style.maxHeight = '';
+                    const r = wrap.getBoundingClientRect();
+                    const vw = window.innerWidth, vh = window.innerHeight, edge = 12, gap = 6;
+                    p.style.minWidth = Math.max(180, Math.round(r.width)) + 'px';
+                    const w = p.offsetWidth, h = p.offsetHeight;
+                    const below = vh - r.bottom - gap - edge, above = r.top - gap - edge;
+                    const up = h > below && above > below;
+                    const room = Math.max(120, Math.min(360, up ? above : below));
+                    p.style.maxHeight = room + 'px';
+                    const hh = Math.min(h, room);
+                    p.style.left = Math.min(vw - w - edge, Math.max(edge, r.left)) + 'px';
+                    p.style.top = (up ? Math.max(edge, r.top - gap - hh) : r.bottom + gap) + 'px';
+                    p.classList.toggle('above', up);
+                    const selItem = p.querySelector('.pl-pop-item[aria-selected="true"]');
+                    if (selItem) p.scrollTop = Math.max(0, selItem.offsetTop - room / 2 + selItem.offsetHeight / 2);
+                    void p.offsetWidth;
+                    p.style.transition = '';
+                    p.classList.add('show');
+                    // キーで開いたときは、選んでいる項目へ。開いた直後はまだ見えない扱いなので、見えてから移す
+                    if (byKey) {
+                        const target = selItem || p.querySelector('.pl-pop-item:not(:disabled)');
+                        let tries = 0;
+                        const go = () => {
+                            if (!target || !cur || !target.isConnected) return;
+                            target.focus({ preventScroll: true });
+                            if (document.activeElement !== target && ++tries < 20) requestAnimationFrame(go);
+                        };
+                        go();
+                    }
+                }
+
+                function close(refocus) {
+                    if (!cur) return;
+                    const { wrap, btn } = cur;
+                    cur = null;
+                    wrap.classList.remove('is-open');
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (pop) pop.classList.remove('show');
+                    if (refocus && btn.isConnected) btn.focus({ preventScroll: true });
+                }
+
+                function choose(i) {
+                    if (!cur) return;
+                    const { wrap, sel, btn, byPointer } = cur;
+                    // 指やマウスで選んだときは、欄に枠を残さない(キーで選んだときは欄に戻る)
+                    close(!byPointer);
+                    if (byPointer && document.activeElement && pop.contains(document.activeElement)) document.activeElement.blur();
+                    if (Number.isInteger(i) && sel.selectedIndex !== i) {
+                        sel.selectedIndex = i;
+                        sel.dispatchEvent(new Event('input', { bubbles: true }));
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    if (btn.isConnected) syncState(wrap, sel, btn);
+                }
+
+                function onPopKey(e) {
+                    if (!cur) return;
+                    const items = Array.from(pop.querySelectorAll('.pl-pop-item:not(:disabled)'));
+                    const at = items.indexOf(document.activeElement);
+                    let next = -1;
+                    if (e.key === 'ArrowDown') next = Math.min(items.length - 1, at + 1);
+                    else if (e.key === 'ArrowUp') next = Math.max(0, at < 0 ? 0 : at - 1);
+                    else if (e.key === 'Home') next = 0;
+                    else if (e.key === 'End') next = items.length - 1;
+                    else if (e.key === 'Tab') { close(); return; }
+                    if (next >= 0 && items[next]) { e.preventDefault(); items[next].focus(); }
+                }
+
+                // 外を押したら閉じる(欄そのものを押したときは、ボタンの click にまかせる)
+                document.addEventListener('pointerdown', (e) => {
+                    if (!cur) return;
+                    if ((pop && pop.contains(e.target)) || cur.wrap.contains(e.target)) return;
+                    close();
+                }, true);
+                // Esc はここで止めて、うしろの小窓やメニューまで閉じないようにする
+                window.addEventListener('keydown', (e) => {
+                    if (cur && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); }
+                }, true);
+                window.addEventListener('resize', () => close());
+                window.addEventListener('scroll', (e) => {
+                    if (!cur || (pop && (e.target === pop || pop.contains(e.target)))) return;
+                    close();
+                }, true);
+
+                const scan = (root) => {
+                    if (root.nodeType !== 1) return;
+                    if (root.matches && root.matches('.custom-select')) enhance(root);
+                    root.querySelectorAll && root.querySelectorAll('.custom-select').forEach(enhance);
+                };
+                scan(document.body);
+                new MutationObserver((list) => {
+                    for (const m of list) {
+                        m.addedNodes.forEach(scan);
+                        // 選んでいる欄が消えたら(作り直されたときなど)、一覧も閉じる
+                        if (cur && !cur.wrap.isConnected) close();
+                    }
+                }).observe(document.body, { childList: true, subtree: true });
+                // 中身(値や言語)が変わったら、読み上げの名前も合わせる
+                document.addEventListener('change', (e) => {
+                    const sel = e.target;
+                    if (!(sel instanceof HTMLSelectElement)) return;
+                    const wrap = sel.closest('.custom-select');
+                    const btn = wrap && wrap.querySelector(':scope > .cs-hit');
+                    if (btn) syncState(wrap, sel, btn);
+                }, true);
+            })();
 
             const PL_ICON = (d) => `<svg class="pl-pop-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
@@ -30696,10 +31544,11 @@
                 const input = document.getElementById('textPromptInput');
                 const value = getTextPromptValue();
                 let error = '';
-                if (!value) error = touched ? getText('textPromptRequired') : '';
+                if (!value) error = (touched && !opts.allowEmpty) ? getText('textPromptRequired') : '';
                 else if (opts.validate) error = opts.validate(value) || '';
                 const unchanged = !!opts.original && value === opts.original.trim();
-                const ok = !!value && !error && !unchanged;
+                // allowEmpty: 空にして保存できる(メモを消すときなど)。そのときは元と同じなら押せない
+                const ok = opts.allowEmpty ? (!error && value !== String(opts.value || '').trim()) : (!!value && !error && !unchanged);
                 const msg = document.getElementById('textPromptMessage');
                 const hint = !error && value && opts.hint ? (opts.hint(value) || '') : '';
                 msg.textContent = error || hint;
@@ -34964,7 +35813,18 @@
                 if (cancelBtn) cancelBtn.classList.toggle('dim', !hasSelection);
                 // 編集は、手動入力をオンにしていて、1つだけ選んでいるときに出す
                 const editBtn = document.getElementById('editRecordBtn');
-                if (editBtn) editBtn.hidden = !(selectedCount === 1 && typeof isManualRecordEnabled === 'function' && isManualRecordEnabled());
+                const manualOn = typeof isManualRecordEnabled === 'function' && isManualRecordEnabled();
+                if (editBtn) editBtn.hidden = !(selectedCount === 1 && manualOn);
+                // 手動入力がオフでも、メモだけは直せる(メモをオンにしているか、メモのある記録のとき)
+                const memoBtn = document.getElementById('memoRecordBtn');
+                if (memoBtn) {
+                    let show = false;
+                    if (selectedCount === 1 && !manualOn) {
+                        const it = allHistoryItems[getVisibleSelectedHistoryIndices()[0]];
+                        show = (typeof isSessionMemoEnabled === 'function' && isSessionMemoEnabled()) || !!(it && typeof it.memo === 'string' && it.memo.trim());
+                    }
+                    memoBtn.hidden = !show;
+                }
                 const countEl = document.getElementById('listSelectionCount');
                 if (countEl) countEl.textContent = hasSelection ? getText('historySelectedCount').replace('{n}', selectedCount) : '';
                 // 全部選んでいるときは「選択解除」に変える
@@ -35440,6 +36300,8 @@
                 setTimeDrum('manualRecordEnd', `${end.getHours()}:${end.getMinutes()}`);
                 const text = document.getElementById('manualRecordGroupText');
                 if (text) text.value = groups.join(', ');
+                const memoEl = document.getElementById('manualRecordMemo');
+                if (memoEl) memoEl.value = (orig && typeof orig.memo === 'string') ? orig.memo : '';
                 renderManualRecordGroups();
                 renderManualPauses();
                 updateManualRecordPreview();
@@ -35724,7 +36586,10 @@
                         pauses: sorted.map(p => ({ start: new Date(p.at).toISOString(), end: new Date(p.at + p.len).toISOString() }))
                     };
                 }
-                if (orig && orig.memo) record.memo = orig.memo;
+                // メモは欄の中身で決める(空にしたら消す)
+                const memoEl = document.getElementById('manualRecordMemo');
+                const memo = memoEl ? memoEl.value.trim().slice(0, 200) : (orig && orig.memo) || '';
+                if (memo) record.memo = memo;
                 if (end.getTime() > Date.now() + 60000) return { error: getText('manualErrFuture'), start, end, record };
                 return { record, start, end, pauseMs };
             }
@@ -36030,6 +36895,34 @@
                 history[i].memo = memo;
                 saveData('studyHistory', JSON.stringify(history));
                 if (lastEndedRecord && lastEndedRecord.start === key.start) lastEndedRecord.end = history[i].end;
+                loadHistory();
+            }
+
+            // 選んだ1件の記録のメモを直す(空にして保存すると消える)
+            async function editSelectedRecordMemo() {
+                const targets = getVisibleSelectedHistoryIndices();
+                if (targets.length !== 1) return;
+                const history = safeJsonParse(getData('studyHistory') || '[]', []);
+                if (!Array.isArray(history)) return;
+                const target = history[targets[0]];
+                if (!target) return;
+                const key = target.start;
+                const before = typeof target.memo === 'string' ? target.memo : '';
+                const memo = await openTextPrompt({
+                    title: getText('manualMemo'),
+                    placeholder: getText('sessionMemoPlaceholder'),
+                    value: before,
+                    maxLength: 200,
+                    allowEmpty: true
+                });
+                if (memo === null) return;
+                const fresh = safeJsonParse(getData('studyHistory') || '[]', []);
+                if (!Array.isArray(fresh)) return;
+                const i = fresh.findIndex(it => it && it.start === key);
+                if (i < 0) return;
+                if (memo) fresh[i].memo = memo;
+                else delete fresh[i].memo;
+                saveData('studyHistory', JSON.stringify(fresh));
                 loadHistory();
             }
 
@@ -37591,7 +38484,16 @@
                     // 1枚のカードに並べ、いちばん長いグループを基準にした棒で比べられるようにする
                     const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
                     const maxDuration = entries[0][1] || 1;
-                    groupStats.innerHTML = `<div class="group-stats-card">${entries.map(([group, duration]) => `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span><span class="group-stat-time">${formatChartHours(duration / 3600000)}<span class="group-stat-pct">${Math.round(duration / (gsTotal || 1) * 100)}%</span></span></div><div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%"></span></div></div>`).join('')}</div>`;
+                    // 積み木や今日の帯と同じく、グループの色で棒を塗る(色分けをオフにしているときはテーマの色)
+                    const gsUncat = getUncategorizedLabel();
+                    let gsColors = null;
+                    try { if (isGroupColorEnabled()) gsColors = ensureGroupColors(entries.map(([g]) => g).filter(g => g !== gsUncat)); } catch (e) { gsColors = null; }
+                    const gsBarColor = (group) => {
+                        if (!gsColors) return '';
+                        const c = group === gsUncat ? getUngroupedColor() : gsColors[group];
+                        return c ? `background:${c};` : '';
+                    };
+                    groupStats.innerHTML = `<div class="group-stats-card">${entries.map(([group, duration]) => `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span><span class="group-stat-time">${formatChartHours(duration / 3600000)}<span class="group-stat-pct">${Math.round(duration / (gsTotal || 1) * 100)}%</span></span></div><div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%;${gsBarColor(group)}"></span></div></div>`).join('')}</div>`;
                 } else {
                     if (groupStatsSelector) groupStatsSelector.innerHTML = '';
                     if (groupStats) groupStats.innerHTML = '';
@@ -38029,7 +38931,26 @@
                 const bar = document.getElementById('undoBar');
                 if (!bar) return;
                 undoBarEntryId = entry.id;
-                document.getElementById('undoBarText').textContent = undoEntryText(entry);
+                // 名前は1つのかたまりにして、途中で折り返さないようにする
+                const textEl = document.getElementById('undoBarText');
+                const tpl = getText(entry.label).replace('{n}', entry.n ?? '');
+                if (tpl.includes('{name}') && entry.name) {
+                    let [before, after = ''] = tpl.split('{name}');
+                    // かっこ(「」や "")も名前といっしょにして、かっこだけが次の行に行かないようにする
+                    const open = /[「『"“]$/.exec(before), close = /^[」』"”]/.exec(after);
+                    if (open) before = before.slice(0, -1);
+                    if (close) after = after.slice(1);
+                    const unit = document.createElement('span');
+                    unit.className = 'undo-bar-unit';
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'undo-bar-name';
+                    nameEl.textContent = entry.name;
+                    nameEl.title = entry.name;
+                    unit.append(open ? open[0] : '', nameEl, close ? close[0] : '');
+                    textEl.replaceChildren(before, unit, after);
+                } else {
+                    textEl.textContent = undoEntryText(entry);
+                }
                 const btn = document.getElementById('undoBarBtn');
                 btn.textContent = getText('undoButton');
                 btn.hidden = false;
@@ -38178,6 +39099,7 @@
                 'menu_fit',
                 'menu_order',
                 'menu_visibility',
+                'timer_block_order',
                 'topbar_autohide'
             ];
 
@@ -40908,6 +41830,9 @@
                     for (const el of stack) {
                         if (!el) continue;
                         if (menu.contains(el)) return true;
+                        // エディターモードの小さな設定のうしろの透明な幕は、画面をおおっても見えないので飛ばす
+                        // (前はこれを全画面の画面とみなし、右下の「エディターモード」が画面の下へ落ちていた)
+                        if (el.classList && el.classList.contains('editor-mini-menu-backdrop')) continue;
                         const box = coverOf(el);
                         if (box && box.getBoundingClientRect().height < vh * 0.5) continue; // 小さな浮いた部品
                         return false;
@@ -43370,27 +44295,35 @@
             function enterEditorMode() {
                 editorModeActive = true;
                 document.body.classList.add('editor-mode');
+                // 記録を選んでいたら外す(選択中のバーと右下の表示が重ならないように)
+                try { if (selectedItems && selectedItems.size) cancelSelection(); } catch (e) { }
                 attachEditorTargets();
                 showPage('timer');
                 updateEditorAddCount();
                 requestAnimationFrame(syncBottomMenuPadding);
-                // 何をすればいいかを最初に少しだけ案内する
+                // 帯の使い方の文: 指で使う端末は長押し、マウスはドラッグ
                 const hint = document.getElementById('editorModeHint');
                 if (hint) {
-                    clearTimeout(editorHintTimer);
-                    requestAnimationFrame(() => hint.classList.add('show'));
-                    editorHintTimer = setTimeout(() => hint.classList.remove('show'), 4500);
+                    const touch = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+                    hint.textContent = getText(touch ? 'editorBarHintTouch' : 'editorBarHintMouse');
                 }
+                updateEditorBottomRoom();
+            }
+
+            // 右下の「エディターモード」のピルに、ページのいちばん下が隠れないよう、長いページだけ下にすき間をあける
+            function updateEditorBottomRoom() {
+                // すき間を足しているときは、その分を引いて「中身だけで画面をこえるか」で決める
+                const extra = document.body.classList.contains('editor-room') ? 88 : 0;
+                const on = editorModeActive && document.documentElement.scrollHeight - extra > window.innerHeight + 4;
+                document.body.classList.toggle('editor-room', on);
             }
 
             function exitEditorMode() {
                 editorModeActive = false;
-                document.body.classList.remove('editor-mode');
+                document.body.classList.remove('editor-mode', 'editor-room');
                 closeEditorMiniMenu();
                 closeEditorAddDropdown();
-                clearTimeout(editorHintTimer);
-                const hint = document.getElementById('editorModeHint');
-                if (hint) hint.classList.remove('show');
+                renderEditorHiddenStrip();
                 requestAnimationFrame(syncBottomMenuPadding);
             }
 
@@ -43398,72 +44331,72 @@
                 // セッション限定の設定なので保存しない
             }
 
+            // エディターモードの「押したら設定」(v1.27.8 で作り直し)
+            // 前は部品ごと・メニューのボタンごとに付けていたので、メニューを作り直したり部品が増えたりすると効かなくなっていた。
+            // いまは document で1回だけ受けて、押された場所から部品を探す。
+            //  - 点線の部品を押すと、中のボタンは動かさずに、その部品の設定を押した場所のそばに出す
+            //    (前は「通常/フォーカス」などのボタンが動いてしまい、設定が開けなかった)
+            //  - メニューのボタンは、いま開いているページのボタンだけ設定を出す。ほかのページのボタンは、そのページへ移るだけ
+            //  - タイマーの開始・終了ボタンは、エディターモードのあいだは押しても動かない(並び替えのときの押しまちがいを防ぐ)
+            let editorDelegated = false;
+            const EDITOR_UI_SEL = '.editor-mini-menu, .editor-mini-menu-backdrop, .editor-exit-bar, .editor-add-dropdown, .cs-pop, .custom-confirm-overlay, .about-overlay, .tsumiki-overlay, .flashcard-overlay, .fc-viewer-overlay, .date-picker-dropdown, .date-picker-overlay';
+
+            function editorMenuButtonPage(btn) {
+                return btn.dataset.page || btn.dataset.feature || '';
+            }
+
+            function editorTargetFromEvent(e) {
+                const t = e.target;
+                if (!t || !t.closest || t.closest(EDITOR_UI_SEL)) return null;
+                const tab = t.closest('.menu button[data-page], .menu button[data-feature]');
+                if (tab) {
+                    const key = editorMenuButtonPage(tab);
+                    return editorMiniMenuDefs[key] ? { el: tab, key, tab: true } : null;
+                }
+                const el = t.closest('[data-editor-target]');
+                if (!el || !editorMiniMenuDefs[el.dataset.editorTarget]) return null;
+                return { el, key: el.dataset.editorTarget, tab: false };
+            }
+
             function attachEditorTargets() {
-                document.querySelectorAll('[data-editor-target]').forEach(el => {
-                    if (el._editorBound) return;
-                    el._editorBound = true;
-                    // 右クリック(タッチでは長押し)でエディターモード外でもクイック設定を開く
-                    el.addEventListener('contextmenu', function (e) {
-                        if (e.target.closest('input, textarea, select')) return;
-                        var closestTarget = e.target.closest('[data-editor-target]');
-                        if (closestTarget && closestTarget !== this) return;
-                        if (!editorMiniMenuDefs[this.dataset.editorTarget]) return;
+                if (editorDelegated) return;
+                editorDelegated = true;
+
+                document.addEventListener('click', function (e) {
+                    if (!editorModeActive) return;
+                    const t = e.target;
+                    if (!t || !t.closest || t.closest(EDITOR_UI_SEL)) return;
+                    // 開始・一時停止・終了は動かさない
+                    if (t.closest('#timerPage .controls')) {
                         e.preventDefault();
                         e.stopPropagation();
-                        openEditorMiniMenu(this, this.dataset.editorTarget, e);
-                    });
-                    el.addEventListener('click', function (e) {
-                        if (!editorModeActive) return;
-                        var t = e.target;
-                        if (t.closest('.toggle-switch') && !t.closest('.editor-mini-menu')) return;
-                        if (t.closest('input, select, textarea') && this.dataset.editorTarget !== 'groupInput') return;
-                        var closestTarget = t.closest('[data-editor-target]');
-                        if (closestTarget && closestTarget !== this) return;
-                        var passthrough = t !== this && t.closest('.history-item, .todo-item, .playlist-item');
-                        if (!passthrough && t !== this && t.closest('button, a, .daily-timeline-nav-btn, .daily-timeline-cal-btn, .daily-timeline-date, .player-btn, .control-btn')) return;
-                        if (passthrough) {
-                            var self = this;
-                            var target = this.dataset.editorTarget;
-                            setTimeout(function () { openEditorMiniMenu(self, target); }, 80);
-                            return;
-                        }
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openEditorMiniMenu(this, this.dataset.editorTarget);
-                    }, true);
-                });
-                document.querySelectorAll('.menu button[data-feature]').forEach(btn => {
-                    if (btn._editorBound) return;
-                    btn._editorBound = true;
-                    btn.addEventListener('contextmenu', function (e) {
-                        if (!editorMiniMenuDefs[this.dataset.feature]) return;
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openEditorMiniMenu(this, this.dataset.feature, e);
-                    });
-                    btn.addEventListener('click', function (e) {
-                        if (!editorModeActive) return;
-                        var self = this;
-                        var feature = this.dataset.feature;
-                        setTimeout(function () { openEditorMiniMenu(self, feature); }, 50);
-                    }, false);
-                });
-                document.querySelectorAll('.menu button[data-page]').forEach(btn => {
-                    if (btn._editorBound) return;
-                    var page = btn.dataset.page;
-                    if (!editorMiniMenuDefs[page]) return;
-                    btn._editorBound = true;
-                    btn.addEventListener('contextmenu', function (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openEditorMiniMenu(this, page, e);
-                    });
-                    btn.addEventListener('click', function (e) {
-                        if (!editorModeActive) return;
-                        var self = this;
-                        setTimeout(function () { openEditorMiniMenu(self, page); }, 50);
-                    }, false);
-                });
+                        return;
+                    }
+                    const hit = editorTargetFromEvent(e);
+                    if (!hit) return;
+                    if (hit.tab) {
+                        // ほかのページのボタン: ふつうに移る(設定は出さない)
+                        const page = document.getElementById(hit.key + 'Page');
+                        if (!page || !page.classList.contains('active')) return;
+                    }
+                    // 部品の中のボタン・チェック・入力欄は、どれも動かさずに設定を出す
+                    // (前は記録の丸いチェックだけは押せてしまい、エディターモードのまま記録が選ばれていた)
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openEditorMiniMenu(hit.el, hit.key, e);
+                }, true);
+
+                // 右クリック(タッチでは長押し)は、エディターモードの外でもその部品の設定を出す
+                document.addEventListener('contextmenu', function (e) {
+                    const t = e.target;
+                    if (window.isTimerBlockDragBusy && window.isTimerBlockDragBusy()) { e.preventDefault(); return; }
+                    if (t && t.closest && t.closest('input, textarea, select')) return;
+                    const hit = editorTargetFromEvent(e);
+                    if (!hit) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openEditorMiniMenu(hit.el, hit.key, e);
+                }, true);
             }
 
             const STEPPER_MINUS_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg>';
@@ -43500,7 +44433,9 @@
             const editorMiniMenuDefs = {
                 // タイマーの数字
                 timer: function () {
-                    return { title: getText('menuTimer'), settingsTab: 'timer', rows: [emmRows.titleTime(), emmRows.clock(), emmRows.todoLine()] };
+                    const rows = [emmRows.titleTime(), emmRows.clock(), emmRows.todoLine()];
+                    if (hasCustomTimerBlockOrder()) rows.push({ type: 'button', label: getText('timerOrderReset'), onClick: function () { closeEditorMiniMenu(); resetTimerBlockOrder(); } });
+                    return { title: getText('menuTimer'), settingsTab: 'timer', rows: rows };
                 },
                 focusMode: function () {
                     return {
@@ -43511,6 +44446,9 @@
                             { type: 'stepper', label: getText('editorModeBreakDuration'), key: 'break_duration' }
                         ]
                     };
+                },
+                autoStop: function () {
+                    return { title: getText('autoStopMenuBtnSetting'), settingsTab: 'timer', rows: [{ type: 'toggle', label: getText('emShow'), id: 'toggleAutoStopMenuBtn', key: 'feature_auto_stop_menu_btn', onToggle: function () { toggleAutoStopMenuBtnSetting(); } }] };
                 },
                 groupInput: function () {
                     return { title: getText('editorModeGroupInput'), settingsTab: 'records', rows: [{ type: 'toggle', label: getText('emShow'), id: 'toggleGroupInput', key: 'group_input_visible', onToggle: function () { toggleGroupInputVisible(); } }] };
@@ -43642,26 +44580,27 @@
                     }
                     html += '</div>';
                 });
-                if (config.settingsTab) {
-                    html += '<button type="button" class="emm-more" onclick="openSettingsFromEditor(\'' + config.settingsTab + '\')"><span>' + getText('emOpenSettings') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>';
-                }
+                // 「設定でくわしく」の行は v1.27.8 でなくした(小さな設定はこの中だけで完結させる)
 
                 menu.innerHTML = html;
                 menu._config = config;
+                menu._anchor = anchorEl;
                 markEditorEditing(anchorEl);
 
                 menu.style.top = '0px';
                 menu.style.left = '-9999px';
+                // 前に開いたときの高さの制限が残っていると、大きさを測りまちがえるので消してから測る
+                menu.style.maxHeight = '';
+                menu.style.overflowY = '';
                 menu.style.visibility = 'hidden';
                 menu.classList.add('visible');
 
                 requestAnimationFrame(function () {
-                    // 右クリック起点ならカーソル位置、それ以外は要素基準で配置
-                    var rect;
-                    if (ev && typeof ev.clientX === 'number' && (ev.clientX || ev.clientY)) {
+                    // 押した場所(右クリック・タップ)のそばに出す。キーで開いたときや、部品が小さいときは部品の下に
+                    var rect = anchorEl.getBoundingClientRect();
+                    var big = rect.height > 160 || rect.width > 420;
+                    if (ev && typeof ev.clientX === 'number' && (ev.clientX || ev.clientY) && (big || ev.type === 'contextmenu')) {
                         rect = { top: ev.clientY, bottom: ev.clientY + 4, left: ev.clientX, width: 0 };
-                    } else {
-                        rect = anchorEl.getBoundingClientRect();
                     }
                     var mw = menu.offsetWidth || 240;
                     var mh = menu.offsetHeight || 200;
@@ -43680,6 +44619,10 @@
                     if (top + mh > vh - exitBarH) {
                         top = rect.top - mh - 8;
                     }
+                    // 押したものが右下の表示より下(下に置いたメニューのボタンなど)なら、表示にかぶらないよう、その上に出す
+                    if (barRect && barRect.height && top + mh > barRect.top - 8) {
+                        top = barRect.top - mh - 8;
+                    }
                     if (top < 8) top = 8;
 
                     if (top + mh > vh - exitBarH) {
@@ -43697,7 +44640,23 @@
                 });
 
                 backdrop.classList.add('visible');
+                menu._openedAt = Date.now();
             }
+
+            // 開いたまま画面が動いたら(スクロール・大きさが変わる)、部品から離れてしまうので閉じる。小さな設定の中のスクロールは別
+            window.addEventListener('scroll', function (e) {
+                const menu = document.getElementById('editorMiniMenu');
+                if (!menu || !menu.classList.contains('visible')) return;
+                if (e.target === menu || (e.target.nodeType === 1 && menu.contains(e.target))) return;
+                if (Date.now() - (menu._openedAt || 0) < 300) return; // 開いた直後のスクロールのなごり
+                closeEditorMiniMenu();
+            }, true);
+            window.addEventListener('resize', function () {
+                const menu = document.getElementById('editorMiniMenu');
+                // 小さな設定の中で文字を入れているとき(スマホのキーボードが出て大きさが変わる)は閉じない
+                if (menu && menu.contains(document.activeElement)) return;
+                closeEditorMiniMenu();
+            });
 
             function editorMiniMenuToggle(index) {
                 const menu = document.getElementById('editorMiniMenu');
@@ -43708,6 +44667,11 @@
                 if (toggleEl) toggleEl.classList.toggle('active');
                 if (row.onToggle) row.onToggle(toggleEl && toggleEl.classList.contains('active'));
                 updateEditorAddCount();
+                // 「表示する」を切って部品が消えたら、その部品の小さな設定も閉じる(「非表示」から戻せる)
+                const a = menu._anchor;
+                if (a && (!a.isConnected || (a.offsetParent === null && getComputedStyle(a).position !== 'fixed'))) {
+                    setTimeout(closeEditorMiniMenu, 180);
+                }
             }
 
             function editorMiniMenuSeg(index, btn) {
@@ -43893,7 +44857,7 @@
                 if (key === 'feature_todo_timer_line') return isTodoTimerLineEnabled();
                 if (key === 'manual_record_enabled') return isManualRecordEnabled();
                 var val = getData(key);
-                var defaultOnKeys = ['feature_title_time', 'feature_clock', 'feature_theme_toggle_btn', 'feature_history_timeline', 'feature_loading_anim', 'feature_focus_mode_display', 'feature_stop_music_on_timer_end', 'feature_music_resume_on_tap_after_reload', 'mini_player_enabled', 'mini_player_fullscreen_free', 'session_info_visible', 'group_input_visible', 'history_list_visible'];
+                var defaultOnKeys = ['feature_title_time', 'feature_clock', 'feature_theme_toggle_btn', 'feature_history_timeline', 'feature_loading_anim', 'feature_focus_mode_display', 'feature_stop_music_on_timer_end', 'feature_music_resume_on_tap_after_reload', 'mini_player_enabled', 'mini_player_fullscreen_free', 'session_info_visible', 'group_input_visible', 'history_list_visible', 'feature_auto_stop_menu_btn'];
                 if (val === null || val === undefined) return defaultOnKeys.indexOf(key) !== -1;
                 return val === 'true';
             }
@@ -43909,6 +44873,7 @@
                     { label: getText('todoList'), key: 'menu_todo_visible', toggleFn: function () { toggleFeature('todo'); } },
                     { label: getText('editorModeFocusToggle'), key: 'feature_focus_mode_display', toggleFn: function () { toggleFocusDisplaySetting(); } },
                     { label: getText('editorModeGroupInput'), key: 'group_input_visible', toggleFn: function () { toggleGroupInputVisible(); } },
+                    { label: getText('autoStopMenuBtnSetting'), key: 'feature_auto_stop_menu_btn', toggleFn: function () { toggleAutoStopMenuBtnSetting(); } },
                     { label: getText('editorModeSessionInfo'), key: 'session_info_visible', toggleFn: function () { toggleSessionInfoVisible(); } },
                     { label: getText('emTodoLine'), key: 'feature_todo_timer_line', toggleFn: function () { toggleTodoTimerLine(); } },
                     { label: getText('showClock'), key: 'feature_clock', toggleFn: function () { toggleClockSetting(); } },
@@ -43921,12 +44886,39 @@
                 return allItems.filter(function (item) { return !isSettingActive(item.key); });
             }
 
+            // 前は帯の「非表示」の数を出していた。いまは非表示の部品をメニューの下に並べなおす
             function updateEditorAddCount() {
-                const el = document.getElementById('editorAddCount');
-                if (!el) return;
-                const n = getEditorHiddenItems().length;
-                el.textContent = n > 0 ? String(n) : '';
+                renderEditorHiddenStrip();
             }
+
+            const EHS_PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+            function renderEditorHiddenStrip() {
+                const strip = document.getElementById('editorHiddenStrip');
+                if (!strip) return;
+                if (!editorModeActive) { strip.innerHTML = ''; return; }
+                const items = getEditorHiddenItems();
+                strip._items = items;
+                if (!items.length) { strip.innerHTML = ''; updateEditorBottomRoom(); return; }
+                strip.innerHTML = '<div class="ehs-label">' + escapeHtml(getText('editorHiddenStripLabel')) + '</div>'
+                    + items.map(function (item, i) {
+                        return '<button type="button" class="ehs-chip" data-ehs-index="' + i + '">' + EHS_PLUS_SVG + '<span>' + escapeHtml(item.label) + '</span></button>';
+                    }).join('');
+                updateEditorBottomRoom();
+            }
+
+            document.addEventListener('click', function (e) {
+                const chip = e.target && e.target.closest ? e.target.closest('#editorHiddenStrip .ehs-chip') : null;
+                if (!chip || !editorModeActive) return;
+                const strip = document.getElementById('editorHiddenStrip');
+                const item = strip._items && strip._items[+chip.dataset.ehsIndex];
+                if (!item || chip.classList.contains('is-leaving')) return;
+                chip.classList.add('is-leaving');
+                setTimeout(function () {
+                    item.toggleFn();
+                    renderEditorHiddenStrip();
+                }, 160);
+            });
 
             function toggleEditorAddDropdown() {
                 const dropdown = document.getElementById('editorAddDropdown');
@@ -45144,7 +46136,8 @@
                     hasGroups: historyHasGroups(history),
                     goalBlocks: goalOn ? goalMs / TSUMIKI_UNIT_MS : 0,
                     daysEl,
-                    maxW: Math.min(window.innerWidth - 32, 520),
+                    // 小窓の中に収める(小窓の内側の幅から、左右の余白を引く)
+                    maxW: Math.min(tsumikiSheetInnerW('weekOverlay'), 520),
                     maxH: Math.max(160, window.innerHeight - 430)
                 });
                 if (en) daysEl.lang = 'en'; else daysEl.removeAttribute('lang');
@@ -45461,19 +46454,31 @@
                     animate,
                     colors: blockGroups ? blockColorsFor(blockGroups) : null,
                     settledCount: renderCount - todayGained,
-                    maxW: Math.min(window.innerWidth - 32, 560),
+                    maxW: Math.min(tsumikiSheetInnerW('tsumikiOverlay'), 560),
                     maxH: tsumikiStageMaxH(canvas)
                 });
             }
 
             // 山に使える高さ: 画面の残り(数字や凡例を除いた分)。狭い画面では縦を少しはみ出してでも横幅を優先する
+            // 小窓(.tsumiki-sheet)の内側の幅。小窓がまだ並んでいないときは画面の幅から出す
+            function tsumikiSheetInnerW(id) {
+                const sheet = document.querySelector('#' + id + ' .tsumiki-sheet');
+                if (!sheet || !sheet.clientWidth) return window.innerWidth - 32;
+                const cs = getComputedStyle(sheet);
+                return sheet.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            }
+
             function tsumikiStageMaxH(canvas) {
                 const overlay = document.getElementById('tsumikiOverlay');
+                const sheet = overlay && overlay.querySelector('.tsumiki-sheet');
                 const stage = canvas.parentElement;
-                const floor = Math.min(window.innerWidth - 32, 340);
-                if (!overlay || !stage || !overlay.clientHeight) return Math.max(floor, window.innerHeight - 400);
-                const others = overlay.scrollHeight - stage.offsetHeight;
-                return Math.max(floor, overlay.clientHeight - others - 28);
+                const floor = Math.min(tsumikiSheetInnerW('tsumikiOverlay'), 340);
+                if (!overlay || !sheet || !stage || !overlay.clientHeight) return Math.max(floor, window.innerHeight - 400);
+                // 小窓がのびられる高さ(暗いところの内側)から、山のほかの部分を引いた残り
+                const ocs = getComputedStyle(overlay);
+                const room = overlay.clientHeight - parseFloat(ocs.paddingTop) - parseFloat(ocs.paddingBottom);
+                const others = sheet.scrollHeight - stage.offsetHeight;
+                return Math.max(floor, room - others - 28);
             }
 
             // ── 積み木の山を回す: 左右にずらすと360°回り、離すと近い90°の向き(いつものドット絵)にもどる ──
@@ -46135,6 +47140,7 @@
                     const overlay = document.getElementById('tsumikiOverlay');
                     if (overlay && overlay.classList.contains('show')) closeTsumikiPage();
                     closeWeekPage();
+                    closeBestPage();
                 }
             });
 
@@ -47800,6 +48806,22 @@
                 overlay.classList.add('show');
                 renderBestPage();
             }
+
+            // 小窓のまわり(暗いところ)を押したら閉じる。小窓のHTMLはこのスクリプトより後ろにあるので、document で受ける
+            (function () {
+                let downOn = null;
+                document.addEventListener('pointerdown', function (e) {
+                    downOn = (e.target && e.target.classList && e.target.classList.contains('tsumiki-pop')) ? e.target : null;
+                }, true);
+                document.addEventListener('click', function (e) {
+                    const t = e.target;
+                    if (!t || t !== downOn) return;
+                    if (t.id === 'weekOverlay') closeWeekPage();
+                    else if (t.id === 'bestOverlay') closeBestPage();
+                    else if (t.id === 'tsumikiOverlay') closeTsumikiPage();
+                    else if (t.id === 'booksOverlay') closeBooksPage();
+                });
+            })();
 
             function closeBestPage() {
                 const overlay = document.getElementById('bestOverlay');
@@ -51873,28 +52895,30 @@
         </div>
 
         <!-- 積み木ページ: 総勉強時間を2.5Dドット積み木として表示 -->
-        <div id="tsumikiOverlay" class="tsumiki-overlay">
-            <div class="tsumiki-header">
-                <h2 data-i18n="tsumikiPageTitle">積み木</h2>
-                <button type="button" class="tsumiki-close" onclick="closeTsumikiPage()" aria-label="閉じる">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
-            </div>
-            <div id="tsumikiInfo"></div>
-            <div class="tsumiki-stage">
-                <canvas id="tsumikiCanvas" width="10" height="10" tabindex="0" role="img"
-                    aria-label="積み木の山。左右にずらすと回せます" data-i18n-aria="tsumikiRotateAria"></canvas>
-            </div>
-            <div id="tsumikiDetails" class="tsumiki-details"></div>
-            <div class="tsumiki-footer">
-                <button type="button" class="secondary" onclick="renderTsumikiPage(true)"
-                    data-i18n="tsumikiRebuild">もういちど積む</button>
-                <button type="button" class="secondary" id="tsumikiShareBtn" onclick="openTsumikiShare()"
-                    data-i18n="tsumikiShare" hidden>共有</button>
+        <div id="tsumikiOverlay" class="tsumiki-overlay tsumiki-pop" role="dialog" aria-modal="true">
+            <div class="tsumiki-sheet">
+                <div class="tsumiki-header">
+                    <h2 data-i18n="tsumikiPageTitle">積み木</h2>
+                    <button type="button" class="tsumiki-close" onclick="closeTsumikiPage()" aria-label="閉じる">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="tsumikiInfo"></div>
+                <div class="tsumiki-stage">
+                    <canvas id="tsumikiCanvas" width="10" height="10" tabindex="0" role="img"
+                        aria-label="積み木の山。左右にずらすと回せます" data-i18n-aria="tsumikiRotateAria"></canvas>
+                </div>
+                <div id="tsumikiDetails" class="tsumiki-details"></div>
+                <div class="tsumiki-footer">
+                    <button type="button" class="secondary" onclick="renderTsumikiPage(true)"
+                        data-i18n="tsumikiRebuild">もういちど積む</button>
+                    <button type="button" class="secondary" id="tsumikiShareBtn" onclick="openTsumikiShare()"
+                        data-i18n="tsumikiShare" hidden>共有</button>
+                </div>
             </div>
         </div>
 
@@ -51934,69 +52958,75 @@
         </div>
 
         <!-- 今週: 1日ごとの積み木の塔(積み木の画面と同じ作り) -->
-        <div id="weekOverlay" class="tsumiki-overlay" role="dialog" aria-modal="true" aria-labelledby="weekTitle">
-            <div class="tsumiki-header">
-                <h2 id="weekTitle" data-i18n="weekThis">今週</h2>
-                <button type="button" class="tsumiki-close" onclick="closeWeekPage()" aria-label="閉じる"
-                    data-i18n-aria="closeButton">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
+        <div id="weekOverlay" class="tsumiki-overlay tsumiki-pop" role="dialog" aria-modal="true" aria-labelledby="weekTitle">
+            <div class="tsumiki-sheet">
+                <div class="tsumiki-header">
+                    <h2 id="weekTitle" data-i18n="weekThis">今週</h2>
+                    <button type="button" class="tsumiki-close" onclick="closeWeekPage()" aria-label="閉じる"
+                        data-i18n-aria="closeButton">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="week-nav">
+                    <button type="button" class="week-nav-btn" id="weekPrevBtn" onclick="changeWeekPage(1)"
+                        aria-label="前の週" data-i18n-aria="weekPrev">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                    </button>
+                    <span id="weekRange"></span>
+                    <button type="button" class="week-nav-btn" id="weekNextBtn" onclick="changeWeekPage(-1)"
+                        aria-label="次の週" data-i18n-aria="weekNext">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                    </button>
+                </div>
+                <div id="weekHero"></div>
+                <div class="week-stage">
+                    <canvas id="weekCanvas" width="10" height="10"></canvas>
+                    <div class="week-days" id="weekDays"></div>
+                </div>
+                <div id="weekDetails" class="tsumiki-details"></div>
             </div>
-            <div class="week-nav">
-                <button type="button" class="week-nav-btn" id="weekPrevBtn" onclick="changeWeekPage(1)"
-                    aria-label="前の週" data-i18n-aria="weekPrev">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                </button>
-                <span id="weekRange"></span>
-                <button type="button" class="week-nav-btn" id="weekNextBtn" onclick="changeWeekPage(-1)"
-                    aria-label="次の週" data-i18n-aria="weekNext">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-                </button>
-            </div>
-            <div id="weekHero"></div>
-            <div class="week-stage">
-                <canvas id="weekCanvas" width="10" height="10"></canvas>
-                <div class="week-days" id="weekDays"></div>
-            </div>
-            <div id="weekDetails" class="tsumiki-details"></div>
         </div>
 
         <!-- 教材: 参考書や問題集の進み具合(積み木の画面と同じ作り) -->
-        <div id="booksOverlay" class="tsumiki-overlay" role="dialog" aria-modal="true" aria-labelledby="booksTitle">
-            <div class="tsumiki-header">
-                <h2 id="booksTitle" data-i18n="books">教材</h2>
-                <button type="button" class="tsumiki-close" onclick="closeBooksPage()" aria-label="閉じる"
-                    data-i18n-aria="closeButton">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
+        <div id="booksOverlay" class="tsumiki-overlay tsumiki-pop" role="dialog" aria-modal="true" aria-labelledby="booksTitle">
+            <div class="tsumiki-sheet">
+                <div class="tsumiki-header">
+                    <h2 id="booksTitle" data-i18n="books">教材</h2>
+                    <button type="button" class="tsumiki-close" onclick="closeBooksPage()" aria-label="閉じる"
+                        data-i18n-aria="closeButton">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="books-body" id="booksBody"></div>
             </div>
-            <div class="books-body" id="booksBody"></div>
         </div>
 
         <!-- 自己ベスト: 記録から出した、いちばんの日・回・続けた日数・週・月(積み木の画面と同じ作り。v1.27.5) -->
-        <div id="bestOverlay" class="tsumiki-overlay" role="dialog" aria-modal="true" aria-labelledby="bestTitle">
-            <div class="tsumiki-header">
-                <h2 id="bestTitle" data-i18n="bestTitle">自己ベスト</h2>
-                <button type="button" class="tsumiki-close" onclick="closeBestPage()" aria-label="閉じる"
-                    data-i18n-aria="closeButton">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                </button>
+        <div id="bestOverlay" class="tsumiki-overlay tsumiki-pop" role="dialog" aria-modal="true" aria-labelledby="bestTitle">
+            <div class="tsumiki-sheet">
+                <div class="tsumiki-header">
+                    <h2 id="bestTitle" data-i18n="bestTitle">自己ベスト</h2>
+                    <button type="button" class="tsumiki-close" onclick="closeBestPage()" aria-label="閉じる"
+                        data-i18n-aria="closeButton">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="best-body" id="bestBody"></div>
             </div>
-            <div class="best-body" id="bestBody"></div>
         </div>
 
         <script>
