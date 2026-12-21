@@ -9510,22 +9510,26 @@
 
         /* ── 暗記カード ── */
 
+        /* 暗記カードも、ほかの小窓と同じく「出すときだけ並べる」(v1.27.9)。
+           前は見えないまま置いておき、薄さだけで出し入れしていたので、開くたびの動きがほかとちがっていた */
         .flashcard-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.5);
             z-index: 10000;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
         }
 
-        .flashcard-overlay.show {
-            opacity: 1;
-            pointer-events: auto;
+        .flashcard-overlay.show,
+        .flashcard-overlay.is-closing {
+            display: flex;
+        }
+
+        .flashcard-overlay.is-closing {
+            pointer-events: none;
+            animation: overlayFadeOut 0.18s ease-in forwards;
         }
 
         /* ── フォーカスモード時間ステッパー ── */
@@ -20387,13 +20391,304 @@
         body:not(#_r1):not(#_r2) :is(.undo-bar, .music-display-panel, .playlist-item, .playlist-empty, .menu-setting-card, .toggle-item,
             .editor-mode-toggle-section, .group-manage-list, .notify-matrix, .notify-permission, .stats-summary,
             .year-heatmap-card, #statsGraphContainer, .group-stats-card, .recap-entry, .todo-today, .todo-item,
-            .cal-agenda, .list-search-hints) {
+            .cal-agenda, .list-search-hints, .daily-timeline-track-wrapper, .book-card) {
             border-radius: 36px;
         }
 
         /* カードの中に入っている行は、外より一回り小さく(外 36px − 内側の余白) */
         body:not(#_r1):not(#_r2) #settingsPage :is(.menu-setting-card, .notify-matrix) .toggle-item {
             border-radius: 24px;
+        }
+
+        /* ===== 小窓の形をそろえる(v1.27.9) =====
+           about・Q&A・暗記カード・積み木/今週/教材/自己ベストは、どれもこの形:
+           まわりは暗くぼかし、パネルの色の箱(幅520px・角丸36px)、見出しは左に小さく、× は右 */
+        .flashcard-overlay {
+            padding: 20px;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+            width: min(520px, 100%);
+            max-width: 520px;
+            max-height: 100%;
+            box-sizing: border-box;
+            padding: 18px 22px 22px;
+            border-radius: 36px;
+            transform: none;
+            animation: slideUp 0.18s ease-out;
+        }
+
+        body.light:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx) {
+            background: var(--panel-light);
+            color: #323232;
+        }
+
+        body.dark:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx) {
+            background: var(--panel-dark);
+            color: #e8e8e8;
+        }
+
+        /* 見出しの行 */
+        body:not(#_p1):not(#_p2) :is(.about-head, .tsumiki-sheet > .tsumiki-header, #flashcardModal .fcx-head) {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            max-width: none;
+            margin: 0 0 10px;
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-head h2, .tsumiki-sheet > .tsumiki-header h2, #flashcardModal .fcx-title) {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 400;
+            line-height: 1.4;
+            letter-spacing: normal;
+            text-align: left;
+            color: inherit;
+            opacity: 0.8;
+        }
+
+        /* 閉じるボタン */
+        body:not(#_p1):not(#_p2) :is(.about-close, .tsumiki-sheet > .tsumiki-header .tsumiki-close, #flashcardModal .fcx-close) {
+            position: static;
+            transform: none;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            margin: 0;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: inherit;
+            box-shadow: none;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-close, .tsumiki-sheet > .tsumiki-header .tsumiki-close, #flashcardModal .fcx-close) svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-close, .tsumiki-sheet > .tsumiki-header .tsumiki-close, #flashcardModal .fcx-close):hover {
+            opacity: 1;
+            background: rgba(128, 128, 128, 0.14);
+        }
+
+        /* 暗記カードの「戻る」は、使うときだけ見出しの左に出す */
+        #flashcardModal .fcx-back[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .flashcard-overlay,
+            .about-overlay {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            body:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+                padding: 16px 16px 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+                animation: none;
+            }
+        }
+
+        /* 小窓の中の「保存」「キャンセル」「OK」「閉じる」などのボタンの角丸を36pxに(v1.27.9)
+           高さが72pxより低いので、見た目はピルと同じになる */
+        body:not(#_b1):not(#_b2) :is(.custom-confirm-dialog, .about-dialog, .flashcard-modal, .tsumiki-sheet,
+            .calendar-day-dialog, .priority-color-dialog, .date-picker-dropdown)
+            :is(.custom-confirm-ok, .custom-confirm-cancel, .custom-confirm-delete, button.primary, button.secondary, button.danger, .book-delete) {
+            border-radius: 36px;
+        }
+
+        /* ===== 教材(v1.27.9 で見直し) ===== */
+        /* 小窓の中は箱の色が入れかわるので、ボタンと数字の欄は小窓の色(--sheet-bg)にして、カードの上で見えるように */
+        .tsumiki-sheet .book-step,
+        .tsumiki-sheet .book-done-input {
+            background: var(--sheet-bg);
+        }
+
+        .books-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .books-summary .tsumiki-stat {
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .books-summary .tsumiki-stat-label,
+        .books-summary .tsumiki-stat-value {
+            white-space: nowrap;
+        }
+
+        .book-card {
+            padding: 16px 18px 16px;
+        }
+
+        .book-pct {
+            font-size: 1.2rem;
+        }
+
+        .book-bar {
+            height: 10px;
+            margin: 10px 0 6px;
+        }
+
+        .book-sub {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.78rem;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.7;
+        }
+
+        .book-today {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+        }
+
+        .light .book-today {
+            background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+        }
+
+        .dark .book-today {
+            background: color-mix(in srgb, var(--primary-color-dark) 16%, transparent);
+        }
+
+        .book-today:empty {
+            display: none;
+        }
+
+        .book-pace {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            opacity: 1;
+        }
+
+        .book-pace-text {
+            flex: 1;
+            min-width: 0;
+            opacity: 0.7;
+        }
+
+        .book-pace .book-strip {
+            margin-left: 0;
+        }
+
+        .book-steps {
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .book-step {
+            height: 42px;
+            font-size: 0.92rem;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .book-step:active {
+            transform: scale(0.97);
+        }
+
+        .book-step.is-back {
+            flex: 0 0 56px;
+        }
+
+        /* 終わった教材は、1行の小さなカードにまとめる */
+        .book-card.is-finished {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 12px 12px 20px;
+        }
+
+        .book-card.is-finished .book-done-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .book-card.is-finished .book-name {
+            font-size: 0.95rem;
+            opacity: 0.75;
+        }
+
+        .book-card.is-finished .book-meta {
+            margin-top: 2px;
+            font-size: 0.78rem;
+            opacity: 0.6;
+        }
+
+        .book-card.is-finished .book-check {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+        }
+
+        .light .book-card.is-finished .book-check {
+            color: var(--primary-color);
+        }
+
+        .dark .book-card.is-finished .book-check {
+            color: var(--primary-color-dark);
+        }
+
+        /* ===== 小窓の開け閉めの動きをそろえる(v1.27.9) =====
+           開く: まわりの暗いところが0.18秒でふわっと出て、箱が下から上がる
+           閉じる: まわりが薄くなりながら、箱は少しだけ下へ沈む(about・Q&A と同じ)
+           箱の動きは transform と opacity だけにして、重い描画(積み木を積むなど)は開き終わってから始める */
+        @keyframes overlayFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-overlay, .flashcard-overlay, .tsumiki-overlay.tsumiki-pop).show {
+            animation: overlayFadeIn 0.18s ease-out;
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+            will-change: transform, opacity;
+        }
+
+        body:not(#_p1):not(#_p2) :is(.about-overlay, .flashcard-overlay, .tsumiki-overlay).is-closing
+            :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+            animation: popupSinkOut 0.18s ease-in forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body:not(#_p1):not(#_p2) :is(.about-overlay, .flashcard-overlay, .tsumiki-overlay.tsumiki-pop).show,
+            body:not(#_p1):not(#_p2) :is(.about-overlay, .flashcard-overlay, .tsumiki-overlay).is-closing
+                :is(.about-dialog.about-dialog-narrow, #flashcardModal.fcx, .tsumiki-sheet) {
+                animation: none;
+            }
         }
     </style>
     <script>
@@ -22899,11 +23194,11 @@
         <div class="flashcard-overlay" id="flashcardOverlay" onclick="if(event.target===this)closeFlashcardModal()">
             <div class="flashcard-modal fcx" id="flashcardModal" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
                 <div class="fcx-head">
-                    <button type="button" class="fcx-back" id="fcBackBtn" onclick="fcGoHome()" style="visibility:hidden;">
+                    <button type="button" class="fcx-back" id="fcBackBtn" onclick="fcGoHome()" hidden>
                         <span aria-hidden="true">‹</span><span data-i18n="fcBackHome">戻る</span></button>
                     <h2 class="fcx-title" id="fcTitle">暗記カード</h2>
                     <button type="button" class="fcx-close" onclick="closeFlashcardModal()" aria-label="閉じる"
-                        data-i18n-aria="closeButton">&times;</button>
+                        data-i18n-aria="closeButton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
                 <div id="fcBody"></div>
             </div>
@@ -25710,6 +26005,13 @@
                 bookDelete: 'この教材を削除',
                 bookDeleteConfirm: '「{name}」を削除しますか?進み具合の記録も消えます。',
                 bookToday: '今日 +{n}',
+                bookLeft: '残り {n} {u}',
+                bookPaceStart: '進めると、終わる日の目安が出ます',
+                bookStripTitle: '最近14日の進み(右が今日)',
+                booksStatActive: '進めている',
+                booksStatToday: '今日進めた',
+                booksStatDone: '終わった',
+                booksCountValue: '{n}冊',
                 bookDone: '完了',
                 bookFinishedOn: '{d} に完了',
                 bookStepBack: '1つ戻す',
@@ -25829,6 +26131,13 @@
                 bookDelete: 'Delete this book',
                 bookDeleteConfirm: 'Delete "{name}"? Its progress will be lost.',
                 bookToday: '+{n} today',
+                bookLeft: '{n} {u} left',
+                bookPaceStart: 'Log progress to see when you will finish',
+                bookStripTitle: 'Last 14 days (today on the right)',
+                booksStatActive: 'In progress',
+                booksStatToday: 'Today',
+                booksStatDone: 'Finished',
+                booksCountValue: '{n}',
                 bookDone: 'Done',
                 bookFinishedOn: 'Finished {d}',
                 bookStepBack: 'Back one',
@@ -27440,7 +27749,7 @@
             // 0.18秒だけ残し、薄くしてから消す。閉じている途中でまた開いたら、すぐやめる
             (function initOverlayCloseFade() {
                 if (!('MutationObserver' in window)) return;
-                const SEL = '.custom-confirm-overlay, .about-overlay, .tsumiki-overlay, .recap-overlay, .calendar-day-dialog-overlay, .priority-color-overlay, .date-picker-overlay';
+                const SEL = '.custom-confirm-overlay, .about-overlay, .tsumiki-overlay, .flashcard-overlay, .recap-overlay, .calendar-day-dialog-overlay, .priority-color-overlay, .date-picker-overlay';
                 const timers = new WeakMap();
                 const finish = (el) => {
                     clearTimeout(timers.get(el));
@@ -46001,8 +46310,15 @@
             const TSUMIKI_UNIT_MS = 30 * 60 * 1000;
             const TSUMIKI_MAX_RENDER = 2500; // 描画性能のための上限(表示カウントは実数のまま)
 
+            // 小窓が開く動き(0.18秒)のあいだは、積み木を積む重い描画を始めない(v1.27.9: 同時に動かすとカクッとしていた)
+            let popupOpenedAt = -Infinity;
+            function popupSettleDelay() {
+                return Math.max(0, Math.round(200 - (performance.now() - popupOpenedAt)));
+            }
+
             // 開いているときにもう一度呼ばれても(キーボードで裏のボタンを押したときなど)、スクロールの止めを重ねない
             function openTsumikiPage() {
+                popupOpenedAt = performance.now();
                 const overlay = document.getElementById('tsumikiOverlay');
                 if (!overlay.classList.contains('show')) lockBodyScroll();
                 overlay.classList.add('show');
@@ -46022,6 +46338,7 @@
             let weekOffset = 0; // 0 = 今週、1 = 先週 …
 
             function openWeekPage() {
+                popupOpenedAt = performance.now();
                 weekOffset = 0;
                 const overlay = document.getElementById('weekOverlay');
                 if (!overlay.classList.contains('show')) lockBodyScroll();
@@ -46148,6 +46465,7 @@
 
                 drawWeekTowers(document.getElementById('weekCanvas'), week.days, {
                     animate,
+                    delay: popupSettleDelay(),
                     colorOn,
                     hasGroups: historyHasGroups(history),
                     goalBlocks: goalOn ? goalMs / TSUMIKI_UNIT_MS : 0,
@@ -46245,7 +46563,7 @@
                 const maxCount = Math.max(1, ...counts);
                 const step = Math.min(70, 900 / maxCount);
                 const dropDur = 220;
-                const start = performance.now();
+                const start = performance.now() + (opts.animate ? (opts.delay || 0) : 0);
                 function frame(now) {
                     const elapsed = opts.animate ? now - start : Infinity;
                     drawStatic();
@@ -46470,6 +46788,7 @@
                     animate,
                     colors: blockGroups ? blockColorsFor(blockGroups) : null,
                     settledCount: renderCount - todayGained,
+                    delay: popupSettleDelay(),
                     maxW: Math.min(tsumikiSheetInnerW('tsumikiOverlay'), 560),
                     maxH: tsumikiStageMaxH(canvas)
                 });
@@ -46754,7 +47073,7 @@
 
                 const dropDur = 260; // 1個の落下時間
                 const totalDur = animate ? Math.min(1800, 350 + renderCount * 10) : 0;
-                const start = performance.now();
+                const start = performance.now() + (animate ? (opts.delay || 0) : 0);
                 // settledCount があるときは、それより前の積み木は最初から置いておき、残り(今日の分)だけを1個ずつ落とす
                 const settled = Math.max(0, Math.min(renderCount, opts.settledCount || 0));
                 const fresh = renderCount - settled;
@@ -48525,6 +48844,7 @@
             }
 
             // prevPct: 描き直す前の進み具合(%)。棒をそこから伸び縮みさせる
+            // v1.27.9: 残りの量を棒の下に、今日の分はバッジに、ペースの文の横に最近14日のグラフ。ボタンははっきり押せる形に
             function bookCardHtml(book, prevPct) {
                 const pace = getBookPace(book);
                 const pct = book.done / book.total * 100;
@@ -48532,29 +48852,32 @@
                 const unit = escapeHtml(bookUnitText(book.unit));
                 const finished = book.done >= book.total;
                 const id = book.id;
-                const head = `<div class="book-head"><h3 class="book-name">${escapeHtml(book.name)}</h3>`
-                    + `<span class="book-pct">${finished ? getText('bookDone') : Math.floor(pct) + '%'}</span>`
-                    + `<button type="button" class="todo-icon-btn" title="${getText('todoEditButton')}" aria-label="${getText('todoEditButton')}" onclick="openBookEdit('${id}')">${getEditIconSvg()}</button></div>`
-                    + `<div class="book-bar"><span class="book-bar-fill" style="width: ${from.toFixed(2)}%" data-to="${pct.toFixed(2)}%"></span></div>`;
+                const editBtn = `<button type="button" class="todo-icon-btn" title="${getText('todoEditButton')}" aria-label="${getText('todoEditButton')}" onclick="openBookEdit('${id}')">${getEditIconSvg()}</button>`;
                 if (finished) {
                     const when = book.finishedAt && !isNaN(new Date(book.finishedAt).getTime())
                         ? getText('bookFinishedOn').replace('{d}', formatBookDate(new Date(book.finishedAt))) : '';
-                    return `<article class="book-card is-finished" data-id="${id}" data-pct="${pct.toFixed(2)}">${head}`
-                        + `<div class="book-meta"><span>${book.total} ${unit}</span><span class="book-finished-on">${escapeHtml(when)}</span></div></article>`;
+                    const check = '<svg class="book-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>';
+                    return `<article class="book-card is-finished" data-id="${id}" data-pct="${pct.toFixed(2)}">${check}`
+                        + `<div class="book-done-text"><h3 class="book-name">${escapeHtml(book.name)}</h3>`
+                        + `<div class="book-meta"><span>${book.total} ${unit}</span>${when ? `<span>${escapeHtml(when)}</span>` : ''}</div></div>${editBtn}</article>`;
                 }
+                const head = `<div class="book-head"><h3 class="book-name">${escapeHtml(book.name)}</h3>`
+                    + `<span class="book-pct">${Math.floor(pct)}%</span>${editBtn}</div>`
+                    + `<div class="book-bar"><span class="book-bar-fill" style="width: ${from.toFixed(2)}%" data-to="${pct.toFixed(2)}%"></span></div>`
+                    + `<div class="book-sub"><span>${getText('bookLeft').replace('{n}', pace.remaining).replace('{u}', unit)}</span></div>`;
                 const max = Math.max(1, ...pace.days);
                 const strip = pace.days.map((v, i) =>
                     `<span class="${v ? '' : 'is-zero'}${i === 13 ? ' is-today' : ''}" style="height: ${v ? Math.max(24, Math.round(v / max * 100)) : 14}%"></span>`
                 ).join('');
-                const paceText = getBookPaceText(book, pace);
+                const paceText = getBookPaceText(book, pace) || getText('bookPaceStart');
                 const step = n => `<button type="button" class="book-step${n < 0 ? ' is-back' : ''}" onclick="addBookProgress('${id}', ${n})"${n < 0 ? ` aria-label="${getText('bookStepBack')}"` : ''}>${n < 0 ? '−' : '+'}${Math.abs(n)}</button>`;
                 return `<article class="book-card" data-id="${id}" data-pct="${pct.toFixed(2)}">${head}`
                     + `<div class="book-meta"><span class="book-count">`
                     + `<input type="text" class="book-done-input" inputmode="numeric" maxlength="5" autocomplete="off" value="${book.done}" data-id="${id}" aria-label="${getText('bookDoneInputLabel')}" onfocus="this.select()" oninput="this.value = this.value.replace(/\\D/g, '')" onchange="setBookDoneFromInput(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }">`
                     + `<span>/ ${book.total} ${unit}</span></span>`
-                    + `<span class="book-today">${pace.todayDone ? getText('bookToday').replace('{n}', pace.todayDone) : ''}</span>`
-                    + `<span class="book-strip" aria-hidden="true">${strip}</span></div>`
-                    + (paceText ? `<div class="book-pace">${escapeHtml(paceText)}</div>` : '')
+                    + `<span class="book-today">${pace.todayDone ? getText('bookToday').replace('{n}', pace.todayDone) : ''}</span></div>`
+                    + `<div class="book-pace"><span class="book-pace-text">${escapeHtml(paceText)}</span>`
+                    + `<span class="book-strip" title="${getText('bookStripTitle')}" aria-hidden="true">${strip}</span></div>`
                     + `<div class="book-steps">${step(-1)}${step(1)}${step(5)}${step(10)}</div></article>`;
             }
 
@@ -48568,7 +48891,14 @@
                 const prev = {};
                 body.querySelectorAll('.book-card').forEach(el => { prev[el.dataset.id] = el.dataset.pct; });
                 const plus = '<svg class="fm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-                body.innerHTML = (books.length ? '' : `<p class="books-empty">${getText('booksEmpty')}</p>`)
+                // 上のまとめ: 進めている・今日進めた・終わった(単位がちがうので量は足さず、冊数で)
+                const todayKey = toLocalDateKey(new Date());
+                const movedToday = active.filter(b => (Number(b.log[todayKey]) || 0) > 0).length;
+                const stat = (label, n) => `<div class="tsumiki-stat"><span class="tsumiki-stat-label">${escapeHtml(label)}</span><span class="tsumiki-stat-value">${escapeHtml(getText('booksCountValue').replace('{n}', n))}</span></div>`;
+                const summary = books.length
+                    ? `<div class="books-summary">${stat(getText('booksStatActive'), active.length)}${stat(getText('booksStatToday'), movedToday)}${stat(getText('booksStatDone'), finished.length)}</div>`
+                    : '';
+                body.innerHTML = (books.length ? summary : `<p class="books-empty">${getText('booksEmpty')}</p>`)
                     + active.map(b => bookCardHtml(b, prev[b.id])).join('')
                     + `<button type="button" class="books-add" onclick="openBookEdit()">${plus}<span>${getText('bookAdd')}</span></button>`
                     + (finished.length ? `<div class="books-finished-title">${getText('booksFinished')}</div>` + finished.map(b => bookCardHtml(b, prev[b.id])).join('') : '');
@@ -48953,7 +49283,7 @@
 
             function fcSetHeader(title, showBack) {
                 document.getElementById('fcTitle').textContent = title;
-                document.getElementById('fcBackBtn').style.visibility = showBack ? 'visible' : 'hidden';
+                document.getElementById('fcBackBtn').hidden = !showBack;
             }
 
             // after: 中身を入れた直後に呼ぶ処理(カード一覧など)。高さのアニメーションに含めるため同じ中で行う
