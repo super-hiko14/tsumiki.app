@@ -20690,6 +20690,238 @@
                 animation: none;
             }
         }
+
+        /* ===== 広い画面(PC)の使い方(v1.28.0) =====
+           これまではどのページも幅520pxの1列で、PCでは左右が大きく空いていた。
+           統計は2列に、設定はカテゴリを左に縦に並べる。背景画像を左右に飾る設定・帯の設定のときは、これまでどおり1列 */
+        @media (min-width: 1180px) {
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#statsPage.active) .container {
+                max-width: 1148px;
+            }
+
+            /* 中身の列が広がっても、メニューの折り返しはほかのページと同じにする(ページを移るたびに形が変わらないように) */
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):not(.menu-mode-bottom):not(.menu-wide-overflow) .menu {
+                max-width: 520px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #statsPage.active {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                column-gap: 28px;
+                align-items: start;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #statsPage.active .stats-col {
+                min-width: 0;
+            }
+
+            /* カレンダー: マスを大きくして予定の名前を読みやすく、「今日 / これから」は右に置いて、いつも見えるように */
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#calendarPage.active) .container {
+                max-width: 1060px;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 300px;
+                column-gap: 28px;
+                align-items: start;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active > #calendarPageSlot {
+                grid-column: 1;
+                grid-row: 1;
+                min-width: 0;
+            }
+
+            /* マスは少し横長に(正方形のままだと6週分が画面に入りきらない) */
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active .calendar-day {
+                aspect-ratio: 6 / 5;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active > .cal-agenda {
+                grid-column: 2;
+                grid-row: 1;
+                position: sticky;
+                top: calc(var(--list-sticky-top, 0px) + 20px);
+                margin: 0;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#settingsPage.active) .container {
+                max-width: 880px;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active {
+                display: grid;
+                grid-template-columns: 196px minmax(0, 1fr);
+                column-gap: 24px;
+                align-items: start;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active > * {
+                grid-column: 2;
+                min-width: 0;
+            }
+
+            /* カテゴリ: 左に縦に並べ、下へスクロールしても見えたまま */
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active > .settings-tabs {
+                grid-column: 1;
+                grid-row: 1 / span 40;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                position: sticky;
+                top: calc(var(--list-sticky-top, 0px) + 20px);
+                margin-bottom: 0;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage .settings-tab {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 12px;
+                padding: 12px 18px;
+                font-size: 0.92rem;
+                text-align: left;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage .settings-tab svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            /* 検索しているあいだもカテゴリは残す(どれも選んでいない見た目にして、押すと検索をやめてそのカテゴリへ) */
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active.is-searching .settings-tabs {
+                display: flex;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column).light #settingsPage.is-searching .settings-tab.active {
+                background: var(--panel-light);
+                color: inherit;
+            }
+
+            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column).dark #settingsPage.is-searching .settings-tab.active {
+                background: var(--panel-dark);
+                color: inherit;
+            }
+        }
+
+        /* ===== 確認・入力の小窓をそろえる(v1.28.0) =====
+           - 見出しは太字(700)ではなく 500 に(ほかの小窓と同じ強さ)
+           - 「キャンセル」は枠線だけの透明なボタンではなく、2番手のボタンと同じパネル色に
+           - スマホでも「キャンセル」「OK」を横に並べる。入りきらないときだけ、OK を上にして2段に */
+        body:not(#_c1):not(#_c2) .custom-confirm-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-dialog {
+            animation-duration: 0.2s;
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-buttons:not(.tsumiki-share-actions) {
+            flex-direction: row;
+            flex-wrap: wrap-reverse;
+            gap: 10px;
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-buttons:not(.tsumiki-share-actions) button {
+            flex: 1 1 128px;
+            width: auto;
+            min-height: 50px;
+            padding: 12px 20px;
+            transition: background-color 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-buttons button:hover {
+            transform: none;
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-buttons button:active {
+            transform: scale(0.98);
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-cancel {
+            border: none;
+        }
+
+        body.light:not(#_c1):not(#_c2) .custom-confirm-cancel {
+            background-color: var(--panel-light);
+            color: #323232;
+        }
+
+        body.dark:not(#_c1):not(#_c2) .custom-confirm-cancel {
+            background-color: var(--panel-dark-2);
+            color: #e8e8e8;
+        }
+
+        @media (hover: hover) {
+            body.light:not(#_c1):not(#_c2) .custom-confirm-cancel:hover {
+                background-color: var(--panel-light-hover);
+            }
+
+            body.dark:not(#_c1):not(#_c2) .custom-confirm-cancel:hover {
+                filter: brightness(1.12);
+            }
+        }
+
+        body:not(#_c1):not(#_c2) .custom-confirm-ok:disabled {
+            cursor: default;
+            opacity: 0.45;
+            filter: none;
+        }
+
+        /* せまいスマホ(幅320〜360px)で、統計の数字が仕切りにかかったり2行に割れたりしないように(v1.28.0) */
+        @media (max-width: 360px) {
+            .stats-summary {
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+
+            .stats-summary-item {
+                padding: 0 3px;
+            }
+
+            .stats-summary .stat-label,
+            .year-heatmap-summary .stat-label {
+                font-size: 0.68rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .stats-summary .stat-value {
+                font-size: clamp(0.88rem, 4.6vw, 1.5rem);
+            }
+
+            .year-heatmap-summary .stat-value {
+                font-size: 0.95rem;
+                white-space: nowrap;
+            }
+        }
+
+        /* リストの記録: グループのチップを時刻と同じ行に(v1.28.0) */
+        .hrec-compact .hrec-row .hrec-tags-inline {
+            margin-top: 0;
+            align-self: center;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .hrec-compact .hrec-row {
+            row-gap: 6px;
+        }
+
+        .history-item.hrec.hrec-compact .hrec-memo {
+            margin-top: 6px;
+        }
+
+        /* 何もないときの一文は、どのページでも真ん中に(ToDoだけ左に寄っていた。v1.28.0) */
+        .empty-state {
+            text-align: center;
+            line-height: 1.7;
+        }
     </style>
     <script>
         // カスタムCSS(v1.27.1A)。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
@@ -21667,6 +21899,8 @@
         </div>
 
         <div id="statsPage" class="page">
+            <!-- 広い画面では、この2つを左右に並べる(せまい画面ではこれまでどおり上から順に) -->
+            <div class="stats-col stats-col-main">
             <div id="dailyTimelineSection" class="daily-timeline-section" data-editor-target="dailyTimeline">
                 <div class="daily-timeline-header">
                     <button class="daily-timeline-nav-btn" onclick="changeDailyTimelineDate(-1)" aria-label="前の日">
@@ -21700,6 +21934,8 @@
             </div>
             <div class="stats-container" id="statsContainer"></div>
             <div class="year-heatmap-section" id="yearHeatmapSection" hidden></div>
+            </div>
+            <div class="stats-col stats-col-side">
             <div id="statsGraphContainer" style="display: none; margin-bottom: 30px;" data-editor-target="graph">
                 <div class="chart-head">
                     <h2 data-i18n="graphTitle">勉強時間グラフ</h2>
@@ -21719,6 +21955,7 @@
             </div>
             <div class="group-selector" id="groupStatsSelector"></div>
             <div id="groupStats"></div>
+            </div>
         </div>
 
         <div id="listPage" class="page">
@@ -27942,7 +28179,19 @@
                 if (!SETTINGS_TABS.some(t => t.key === key)) return;
                 currentSettingsTab = key;
                 suppressAutoHeight();
+                // 広い画面では検索中もカテゴリが見えている。押したら検索をやめて、そのカテゴリを出す
+                const page = document.getElementById('settingsPage');
+                const input = document.getElementById('settingsSearchInput');
+                if (page && page.classList.contains('is-searching') && input) {
+                    input.value = '';
+                    filterSettings('');
+                }
                 renderSettingsTabs();
+                // 左のカテゴリから選んだとき、下までスクロールしていたら、新しいカテゴリの頭に戻す
+                if (page && page.classList.contains('active') && getComputedStyle(page).display === 'grid') {
+                    const top = page.getBoundingClientRect().top;
+                    if (top < 0) window.scrollTo({ top: window.scrollY + top - 16, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+                }
             }
 
             // チュートリアルなどで設定内の要素を指すとき、その要素があるタブへ切り替える
@@ -29019,7 +29268,28 @@
                 else btn.removeAttribute('aria-current');
             }
 
+            // ページごとのスクロール位置(v1.28.0)。前は切り替えても前のページの位置のままで、
+            // リストを下まで見てから統計に移ると、統計の途中から始まっていた。
+            // 移るときに今の位置を覚え、移った先は前に見ていた位置(初めてなら一番上)から始める
+            const pageScrollMemory = {};
+
+            function getActivePageId() {
+                const el = document.querySelector('.container .page.active');
+                return el ? el.id : '';
+            }
+
+            function restorePageScroll(fromId) {
+                const toId = getActivePageId();
+                if (!toId || toId === fromId) return;
+                if (document.body.classList.contains('no-scroll') || document.body.style.position === 'fixed') return;
+                window.scrollTo(0, pageScrollMemory[toId] || 0);
+            }
+
             function showPage(pageName) {
+                const fromPageId = getActivePageId();
+                if (fromPageId && !document.body.classList.contains('no-scroll') && document.body.style.position !== 'fixed') {
+                    pageScrollMemory[fromPageId] = window.scrollY;
+                }
                 closeTimerBurst(true);
                 // エディターモード: 開いていた小さな設定は閉じ、新しいページの長さに合わせて下のすき間を直す
                 if (typeof editorModeActive !== 'undefined' && editorModeActive) {
@@ -29037,6 +29307,7 @@
                     document.getElementById('settingsPage').classList.add('active');
                     markSettingsBtnCurrent(true);
                     trackPageView('settings');
+                    restorePageScroll(fromPageId);
                     return;
                 }
 
@@ -29067,6 +29338,7 @@
                     }
                     if (pageName === 'calendar') openCalendarPage();
                 }
+                restorePageScroll(fromPageId);
             }
 
             // フォーカスモード変数
@@ -31869,7 +32141,8 @@
                 const input = document.getElementById('textPromptInput');
                 const value = getTextPromptValue();
                 let error = '';
-                if (!value) error = (touched && !opts.allowEmpty) ? getText('textPromptRequired') : '';
+                // requiredText: 空のときの注意。名前以外(メモなど)では、出さないか別の言葉にする
+                if (!value) error = (touched && !opts.allowEmpty) ? (opts.requiredText !== undefined ? opts.requiredText : getText('textPromptRequired')) : '';
                 else if (opts.validate) error = opts.validate(value) || '';
                 const unchanged = !!opts.original && value === opts.original.trim();
                 // allowEmpty: 空にして保存できる(メモを消すときなど)。そのときは元と同じなら押せない
@@ -34535,6 +34808,7 @@
 
                 function updateFocus() {
                     const f = getFocusDate();
+                    sc.viewDate = f; // 幅が変わったとき、この月に戻すために覚えておく
                     const key = `${f.getFullYear()}-${f.getMonth()}`;
                     if (key === sc.focusKey) return;
                     sc.focusKey = key;
@@ -34624,7 +34898,9 @@
                 scrollToDate(sc.pendingDate, false);
                 if (window.ResizeObserver) {
                     new ResizeObserver(() => {
-                        const f = sc.sized ? getFocusDate() : sc.pendingDate;
+                        // 幅が変わるとマスの大きさが変わり、同じスクロール位置でも別の週が真ん中に来る。
+                        // いまの位置から月を数え直すとずれるので、変わる前に見ていた月を使う(v1.28.0)
+                        const f = sc.sized ? (sc.viewDate || getFocusDate()) : sc.pendingDate;
                         if (measure() && f) scrollToDate(f, false);
                     }).observe(host);
                 }
@@ -35921,10 +36197,11 @@
                         html += `<div class="history-item hrec hrec-compact ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})" ondblclick="editHistoryRecord(event, ${actualIndex})">`
                             + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
                             + editBtn(actualIndex)
+                            // v1.28.0: グループと休憩のチップは、時刻と同じ行に並べる(前は2行目に分かれていて、1件ごとに縦に場所を取っていた)
                             + `<div class="hrec-row"><div class="hrec-time history-item-time">${formatDateTime(start)}<span class="hrec-dash">–</span>${endText}</div>`
-                            + `<div class="hrec-dur history-item-duration">${buildRecordDurationHtml(item.duration)}</div></div>`
+                            + `<div class="hrec-dur history-item-duration">${buildRecordDurationHtml(item.duration)}</div>`
+                            + (tags ? tags.replace('class="hrec-tags"', 'class="hrec-tags hrec-tags-inline"') : '') + `</div>`
                             + buildHistoryTimelineHtml(item, start, end)
-                            + tags
                             + buildHistoryMemoHtml(item)
                             + pause.detail
                             + `</div>`;
@@ -37209,6 +37486,7 @@
                     placeholder: getText('sessionMemoPlaceholder'),
                     value: record.memo || '',
                     cancelLabel: getText('sessionMemoSkip'),
+                    requiredText: '', // 空なら「保存」が押せないだけ。「名前を入力してください」は出さない
                     maxLength: 200
                 });
                 if (!memo) return;
@@ -37304,7 +37582,8 @@
                     const year = String(new Date().getFullYear());
                     const best = Math.max(...keys.filter(k => k.startsWith(year)).map(k => byDate[k]));
                     const days = keys.filter(k => k.startsWith(year)).length;
-                    facts.push(days >= 5 && todayMs >= best ? fill(L.todayBest, { t: t(todayMs) }) : fill(L.today, { t: t(todayMs) }));
+                    // 「今日 ◯分」はタイマーの下の行にもう出ているので、同じことは言わない(今年いちばんの日だけ伝える)
+                    if (days >= 5 && todayMs >= best) facts.push(fill(L.todayBest, { t: t(todayMs) }));
                 } else if (yMs >= 60000) {
                     facts.push(fill(L.yesterday, { t: t(yMs) }));
                 }
@@ -38128,6 +38407,8 @@
 
             function formatGroupDuration(ms) {
                 const totalMin = Math.round(ms / 60000);
+                // 数秒だけの記録が「0分」に見えないように(v1.28.0)
+                if (ms > 0 && totalMin === 0) return currentLanguage === 'ja' ? '1分未満' : '<1m';
                 const h = Math.floor(totalMin / 60);
                 const m = totalMin % 60;
                 if (currentLanguage === 'ja') return h > 0 ? `${h}時間${m}分` : `${m}分`;
@@ -42815,8 +43096,9 @@
                 }
                 if (selector) selector.classList.remove('show');
 
-                applyTranslations();
-                applyFonts();
+                // 設定から言語を変えたときと同じく、JSで作る部分(設定のカテゴリ名・統計など)も描き直す。
+                // 前は文字の付いた部分だけ訳し直していて、English を選んでも設定のカテゴリ名などが日本語のまま残っていた(v1.28.0)
+                changeLanguage(lang);
                 applyTodoPriorityColors();
                 updateGroupFilter();
                 setTimeout(() => {
@@ -46305,6 +46587,50 @@
                 if (switches.length !== 1 || !switches[0].offsetParent) return;
                 switches[0].click();
             });
+
+            // ── スイッチをキーボードでも使えるように(v1.28.0) ──
+            // スイッチは div なので、Tab で止まらず、Enter・スペースでも切り替えられなかった。
+            // tabindex と role="switch" を付け、フォーカスしたときに名前(行の文字)とオン/オフを読み上げ用に合わせる
+            (function initToggleKeyboard() {
+                const enhance = () => {
+                    document.querySelectorAll('.toggle-switch:not([tabindex])').forEach(sw => {
+                        sw.setAttribute('tabindex', '0');
+                        if (!sw.hasAttribute('role')) sw.setAttribute('role', 'switch');
+                    });
+                };
+                const sync = (sw) => {
+                    sw.setAttribute('aria-checked', sw.classList.contains('active') ? 'true' : 'false');
+                    if (!sw.hasAttribute('aria-label')) {
+                        const row = sw.closest('.toggle-item, .menu-order-item');
+                        const label = row && row.querySelector('span:not(.toggle-slider), .menu-order-label');
+                        if (label && label.textContent.trim()) sw.setAttribute('aria-label', label.textContent.trim());
+                    }
+                };
+                let queued = false;
+                const queue = () => {
+                    if (queued) return;
+                    queued = true;
+                    requestAnimationFrame(() => { queued = false; enhance(); });
+                };
+                enhance();
+                if ('MutationObserver' in window) new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+                document.addEventListener('focusin', (e) => {
+                    const sw = e.target.closest && e.target.closest('.toggle-switch');
+                    if (sw) sync(sw);
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    const sw = e.target.closest && e.target.closest('.toggle-switch');
+                    if (!sw || sw.hasAttribute('onkeydown')) return;
+                    e.preventDefault();
+                    sw.click();
+                    setTimeout(() => sync(sw), 0);
+                });
+                document.addEventListener('click', (e) => {
+                    const sw = e.target.closest && e.target.closest('.toggle-switch[role="switch"]');
+                    if (sw) setTimeout(() => sync(sw), 0);
+                }, true);
+            })();
 
             // ── 積み木ページ: 総勉強時間30分ごとに1個の積み木を2.5Dドット絵で積み上げる ──
             const TSUMIKI_UNIT_MS = 30 * 60 * 1000;
