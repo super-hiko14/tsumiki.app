@@ -23809,7 +23809,7 @@
             let todoPickerState = { h: 0, s: 100, v: 100 };
 
             // 多言語対応システム
-            let currentLanguage = 'ja'; // デフォルトは日本語
+            let currentLanguage = 'ja';
 
             const translations = {
                 ja: {
@@ -26340,7 +26340,6 @@
                 bookPaceOverdue: 'Past the target date',
             });
 
-            // 翻訳テキストを取得
             function getText(key) {
                 const currentDict = translations[currentLanguage] || {};
                 if (Object.prototype.hasOwnProperty.call(currentDict, key)) {
@@ -26364,7 +26363,6 @@
                 return key;
             }
 
-            // 言語を変更
             function changeLanguage(lang) {
                 suppressAutoHeight(600);
                 currentLanguage = lang;
@@ -26420,9 +26418,7 @@
                 if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
             }
 
-            // すべての翻訳を適用
             function applyTranslations() {
-                // data-i18n属性を持つ要素を更新
                 document.querySelectorAll('[data-i18n]').forEach(element => {
                     const key = element.getAttribute('data-i18n');
                     const text = getText(key);
@@ -26445,43 +26441,36 @@
                     element.title = getText(element.getAttribute('data-i18n-title'));
                 });
 
-                // data-i18n-placeholder属性を持つ入力欄のプレースホルダーを更新
                 document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
                     element.placeholder = getText(element.getAttribute('data-i18n-placeholder'));
                 });
 
-                // data-i18n-html属性を持つ要素を更新(HTML含む)
                 document.querySelectorAll('[data-i18n-html]').forEach(element => {
                     const key = element.getAttribute('data-i18n-html');
                     element.innerHTML = getText(key);
                 });
 
-                // meta description を更新
                 const metaDesc = document.querySelector('meta[name="description"]');
                 if (metaDesc) metaDesc.setAttribute('content', getText('description'));
                 const ogDesc = document.querySelector('meta[property="og:description"]');
                 if (ogDesc) ogDesc.setAttribute('content', getText('description'));
 
-                // data-i18n-alt を持つ要素は alt 属性を更新
                 document.querySelectorAll('[data-i18n-alt]').forEach(el => {
                     const key = el.getAttribute('data-i18n-alt');
                     el.alt = getText(key);
                 });
 
-                // data-i18n-aria を持つ要素は aria-label を更新
                 document.querySelectorAll('[data-i18n-aria]').forEach(el => {
                     const key = el.getAttribute('data-i18n-aria');
                     el.setAttribute('aria-label', getText(key));
                 });
 
-                // 言語切り替えボタンの状態を更新
                 document.querySelectorAll('.language-option').forEach(btn => {
                     const on = btn.dataset.lang === currentLanguage;
                     btn.classList.toggle('active', on);
                     btn.setAttribute('aria-checked', String(on));
                 });
 
-                // ページタイトルも更新
                 if (!startTime) {
                     document.title = getText('title');
                 }
@@ -26505,7 +26494,6 @@
                     renderAboutPage(aboutPageIndex);
                 }
 
-                // HTML lang属性を更新
                 document.documentElement.lang = currentLanguage;
 
                 updateTsumikiLogoSources();
@@ -26538,7 +26526,6 @@
                     titleEl.textContent = title || getText('confirmDefaultTitle');
                     messageEl.textContent = message;
 
-                    // キャンセルボタンのテキスト更新
                     const cancelBtn = document.getElementById('confirmCancel');
                     if (cancelBtn) cancelBtn.textContent = getText('cancelButton');
 
@@ -26573,7 +26560,6 @@
             document.getElementById('confirmOk').addEventListener('click', () => finishCustomConfirm(true));
             document.getElementById('confirmCancel').addEventListener('click', () => finishCustomConfirm(false));
 
-            // オーバーレイクリックで閉じる
             document.getElementById('customConfirmOverlay').addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) finishCustomConfirm(false);
             });
@@ -26692,7 +26678,6 @@
             document.getElementById('aboutCloseBtn')?.addEventListener('click', hideAboutModal);
             document.getElementById('qaCloseBtn')?.addEventListener('click', hideQAModal);
 
-            // Esc キーで閉じる
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     hideAboutModal();
@@ -28242,7 +28227,6 @@
                 const fsClock = document.getElementById('fullscreenClock');
                 if (clock) clock.style.display = enabled ? 'flex' : 'none';
                 if (fsClock) fsClock.style.display = enabled ? 'block' : 'none';
-                // エディターモードの[+]ボタン位置調整用(時計と同じ左上固定のため)
                 document.body.classList.toggle('clock-on', enabled);
                 if (enabled) {
                     updateClockDisplay();
@@ -28291,11 +28275,10 @@
                 if (isActive) {
                     toggle.classList.remove('active');
                     saveData('feature_title_time', 'false');
-                    document.title = getText('studyTimeManagement'); // 即座に反映
+                    document.title = getText('studyTimeManagement');
                 } else {
                     toggle.classList.add('active');
                     saveData('feature_title_time', 'true');
-                    // タイマー動作中なら次の updateTimer で更新されるのでここでは何もしない、または強制更新
                     updateTimer();
                 }
             }
@@ -28343,7 +28326,7 @@
                 updateTodoLine();
             }
 
-            // ── ToDoのページに出すもの(v1.27.0A)。どれもはじめはこれまでどおり(シンプルな日付の画面だけオフ) ──
+            // ── ToDoのページに出すもの(はじめは、シンプルな日付の画面だけオフ) ──
             const TODO_FEATURE_DEFAULTS = { todo_calendar_tab: true, todo_today_box: true, calendar_day_simple: false, todo_filter_bar: true };
             const TODO_FEATURE_TOGGLE_IDS = { todo_calendar_tab: 'toggleTodoCalendarTab', todo_today_box: 'toggleTodoTodayBox', calendar_day_simple: 'toggleCalendarDaySimple', todo_filter_bar: 'toggleTodoFilterBar' };
 
@@ -28679,7 +28662,7 @@
                 return getText(key).replace('{name}', c.name).replace('{n}', c.days);
             }
 
-            // ── 今週・今月の目標(v1.28.1) ──
+            // ── 今週・今月の目標 ──
             // 目標は「どの週・どの月のものか」といっしょに保存し、週や月が変わったら空としてあつかう
             function goalBoardPeriodKey(kind, date = new Date()) {
                 if (kind === 'month') return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -29322,8 +29305,7 @@
                 else btn.removeAttribute('aria-current');
             }
 
-            // ページごとのスクロール位置(v1.28.0)。前は切り替えても前のページの位置のままで、
-            // リストを下まで見てから統計に移ると、統計の途中から始まっていた。
+            // ページごとのスクロール位置。
             // 移るときに今の位置を覚え、移った先は前に見ていた位置(初めてなら一番上)から始める
             const pageScrollMemory = {};
 
@@ -29418,7 +29400,6 @@
                 return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
             }
 
-            // 開発者モード関数
             function toggleDevMode() {
                 const toggle = document.getElementById('toggleDevMode');
                 if (!toggle) return;
@@ -30454,7 +30435,7 @@
                     updateTimerAutoStopDisplays();
                 }
 
-                updateTimer(); // 初回更新
+                updateTimer();
 
             }
 
@@ -30895,7 +30876,7 @@
             window.addEventListener('resize', closePlaylistPopover);
             window.addEventListener('scroll', closePlaylistPopover, true);
 
-            // ── タイマー画面の部品の並び(エディターモードでドラッグして入れ替える。v1.27.8) ──
+            // ── タイマー画面の部品の並び(エディターモードでドラッグして入れ替える) ──
             // 並びは CSS の order で決めるだけで、部品の場所(DOM)は動かさない(ほかの処理が部品の親を前提にしているため)。
             // 「すべて同じ1つの折り返す列」に並べるので、通常/フォーカス・グループ・自動停止は、となり合えば今までどおり1行にまとまる
             const TIMER_BLOCK_KEYS = ['goals', 'stage', 'focus', 'group', 'autostop', 'controls'];
@@ -31118,7 +31099,7 @@
                 window.addEventListener('blur', () => { clearPend(); endDrag(false); });
             })();
 
-            // ── 選ぶ欄(.custom-select の select)を、アプリの一覧で選べるようにする(v1.27.8) ──
+            // ── 選ぶ欄(.custom-select の select)を、アプリの一覧で選べるようにする ──
             // select はそのまま残して見た目と値を持たせ、上に透明なボタンを重ねる。選んだら select の値を変えて change を送る
             // (onchange="..." はそのまま動く)。あとから作られる欄(ToDo やエディターの小さなメニュー)にも、見張って付ける
             (function initCustomSelects() {
@@ -31404,7 +31385,6 @@
                 persistPlaylists();
             }
 
-            // 新しいプレイリスト描画(handle と data-index を付与)
             function loadPlaylist() {
                 const playlistDiv = document.getElementById('playlist');
                 const playlistCount = document.getElementById('playlistCount');
@@ -31461,7 +31441,6 @@
                 return `<span class="pl-lead${isCurrent ? ' is-current' : ''}${hasThumb ? ' has-thumb' : ''}" aria-hidden="true">${thumb}${icon}${eq}</span>`;
             }
 
-            // エスケープ用(簡易)
             function escapeHtml(s) {
                 return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
             }
@@ -32378,7 +32357,7 @@
                 }
                 loadPlaylist();
                 updateMusicTitleDisplay();
-                updateMediaSession(); // Media Session API更新
+                updateMediaSession();
             }
 
             function updateMusicTitleDisplay() {
@@ -32438,7 +32417,6 @@
                 if (typeof repositionYtPlayer === 'function') repositionYtPlayer();
             }
 
-            // Media Session API 更新
             function updateMediaSession() {
                 if (!('mediaSession' in navigator) || currentMusicIndex < 0 || !musicFiles[currentMusicIndex]) return;
 
@@ -32494,8 +32472,6 @@
                 }
                 // 曲の並びの「3本の棒」は、鳴っているあいだだけ動かす
                 document.body.classList.toggle('music-is-playing', !!isPlaying);
-                // リスト上のplayingクラスは再生中も一時停止中もactiveで良いならそのままだが、
-                // 一時停止中にスタイルを変えたい場合はここで制御。今回は変更なし。
             }
 
             function togglePlay() {
@@ -33139,13 +33115,13 @@
                 return 'open';
             }
 
-            // その日の印: 期限切れが1件でもあれば 'missed'、未完了があれば 'pending'、すべて完了なら 'done'
             // カレンダーに出すかどうか。完了を判定できない過去の回(記録を始める前の繰り返しなど)は予定として出さない
             function isTodoShownOnCalendarDate(todo, date) {
                 if (!todoAppearsOnDate(todo, date)) return false;
                 return getTodoDayStatus(todo, date, startOfLocalDay(new Date())) !== 'neutral';
             }
 
+            // その日の印: 期限切れが1件でもあれば 'missed'、未完了があれば 'pending'、すべて完了なら 'done'
             function getCalendarDayStatus(dayTodos, date) {
                 const today = startOfLocalDay(new Date());
                 const statuses = dayTodos.map(todo => getTodoDayStatus(todo, date, today));
@@ -33187,7 +33163,7 @@
 
             const TODO_BADGE_BELL_SVG = '<svg class="todo-badge-bell" data-dot="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
-            // ToDoの時刻(v1.27.0B から「時刻」と「通知」を分けた)。
+            // ToDoの時刻。通知するかどうかは別に持つ。
             // 時刻は repeatSchedule.time に入れ、通知しないときだけ todo.notify = false を持つ(前のデータは時刻があれば通知する)
             function getTodoTime(todo) {
                 const s = todo && todo.repeatSchedule;
@@ -33335,7 +33311,6 @@
                 return html;
             }
 
-            // 通知の時刻: 決めていないあいだはボタン1つ。決めると時刻のドラムと「通知しない」が出る
             // 時刻: ドラムで決める。決めていないときは「時刻を決める」だけ
             function buildTimeEditorHtml(ctx) {
                 const st = todoEditors[ctx];
@@ -34059,7 +34034,6 @@
                 const repeat = editor.repeat;
                 const priority = editor.priority;
 
-                // Ver.2: 期間設定を取得
                 const periodStart = document.getElementById('todoPeriodStart').value;
                 const periodEnd = document.getElementById('todoPeriodEnd').value;
                 const periodMulti = Array.isArray(selectedDate.multi) ? selectedDate.multi : [];
@@ -34085,7 +34059,6 @@
                     priority: priority,
                     createdAt: new Date().toISOString(),
                     order: getNextTodoOrder(todos),
-                    // Ver.2: 期間設定
                     period: {
                         start: periodStart || null,
                         end: periodEnd || null,
@@ -34123,7 +34096,7 @@
                 const today = now.toDateString();
                 let changed = false;
                 todos.forEach(todo => {
-                    // Ver.2データ構造への互換性対応: 期間設定がない場合は追加
+                    // 古いデータへの対応: 期間設定がない場合は追加
                     if (!todo.period) {
                         todo.period = { start: null, end: null, dates: [] };
                         changed = true;
@@ -34931,7 +34904,7 @@
                 if (window.ResizeObserver) {
                     new ResizeObserver(() => {
                         // 幅が変わるとマスの大きさが変わり、同じスクロール位置でも別の週が真ん中に来る。
-                        // いまの位置から月を数え直すとずれるので、変わる前に見ていた月を使う(v1.28.0)
+                        // いまの位置から月を数え直すとずれるので、変わる前に見ていた月を使う
                         const f = sc.sized ? (sc.viewDate || getFocusDate()) : sc.pendingDate;
                         if (measure() && f) scrollToDate(f, false);
                     }).observe(host);
@@ -35070,7 +35043,7 @@
                 const data = todoCalendarData;
                 const dateStr = toLocalDateKey(date);
                 const allDayTodos = data.todos.filter(todo => isTodoShownOnCalendarDate(todo, date));
-                // 1回きりのToDoは「予定」として名前の線で出す。○などの印は、それ以外(繰り返し)のToDoだけ(v1.27.0B: 線と印が両方つかないように)
+                // 1回きりのToDoは「予定」として名前の線で出す。○などの印は、それ以外(繰り返し)のToDoだけ(線と印が両方つかないように)
                 const dayEvents = getDayPlanTodos(allDayTodos, date);
                 const dayTodos = allDayTodos.filter(todo => !isOneTimeTodo(todo));
                 const dayStatus = dayTodos.length ? getCalendarDayStatus(dayTodos, date) : null;
@@ -35135,12 +35108,12 @@
                 renderCalendarAgenda();
             }
 
-            // ── 予定は ToDo にまとめた(v1.27.0A) ──
+            // ── 予定は ToDo にまとめている ──
             // 日付のある1回きりのToDo(繰り返しでないもの)が「予定」の役目をする: マスに名前が出て、カレンダーのページの「今日 / これから」にも出る。
-            // v1.27.0 で入れた予定(calendar_events)は、同じ日･時刻のToDoへ移してから消す
+            // 前のデータの予定(calendar_events)は、同じ日･時刻のToDoへ移してから消す
             const CAL_EVENTS_KEY = 'calendar_events';
 
-            // ── カレンダーの一言メモ(v1.27.0G) ──
+            // ── カレンダーの一言メモ ──
             // 日付ごとに1つ。{ 'YYYY-MM-DD': 'テキスト' } で持つ。日付の画面で打つと、少し待ってから(閉じたときはすぐ)残す
             const CAL_MEMOS_KEY = 'calendar_memos';
             const CAL_MEMO_MAX = 100;
@@ -35385,7 +35358,6 @@
                 const dropdown = document.getElementById('commonDatePicker');
                 const overlay = document.getElementById('datePickerOverlay');
 
-                // トグル表示
                 overlay.classList.add('show');
                 dropdown.classList.add('show');
 
@@ -35559,7 +35531,6 @@
                     memoInput.value = getCalendarMemo(memoInput.dataset.date);
                 }
 
-                // その日のToDo(予定)を表示
                 renderCalendarDayTodos(date);
 
                 // 開いている間は、裏のページが指で動かないようにする(前後の日へ移るときは、もう止めてある)
@@ -35893,8 +35864,7 @@
                 });
             }
 
-            // 記録1件の帯: 始まりから終わりまでのうち、勉強していたところだけ色がつく(休んだところはすきまになる)
-            // ── リストを前の表示にする(設定 → 記録)。1.22 までのカード: 開始･一時停止･終了を1行ずつ、学習時間は 00:00:00 の形 ──
+            // ── リストを前の表示にする(設定 → 記録): 開始･一時停止･終了を1行ずつ、学習時間は 00:00:00 の形 ──
             function isListClassic() {
                 return getData('list_layout_classic') === 'true';
             }
@@ -35954,6 +35924,7 @@
                     + `</div>`;
             }
 
+            // 記録1件の帯: 始まりから終わりまでのうち、勉強していたところだけ色がつく(休んだところはすきまになる)
             function buildHistoryTimelineHtml(item, start, end) {
                 if (!isHistoryTimelineEnabled() || !hasPauseMetadata(item)) return '';
 
@@ -36140,7 +36111,6 @@
                 updateHistoryTimelineLegacyNotice(allHistoryItems);
                 if (selectedGroup) history = history.filter(item => getItemGroups(item).includes(selectedGroup));
                 history = filterBySearch(history, searchTerm);
-                // ソート処理
                 if (currentSort === 'date-desc') {
                     history.sort((a, b) => new Date(b.start) - new Date(a.start));
                 } else if (currentSort === 'date-asc') {
@@ -36223,7 +36193,7 @@
                         html += `<div class="history-item hrec hrec-compact ${isSelected ? 'selected' : ''}" onclick="toggleSelection(event, ${actualIndex})" ondblclick="editHistoryRecord(event, ${actualIndex})">`
                             + `<input type="checkbox" class="history-item-checkbox" data-index="${actualIndex}" ${isSelected ? 'checked' : ''} aria-label="${getText('historySelectLabel')}" onclick="toggleSelection(event, ${actualIndex})">`
                             + editBtn(actualIndex)
-                            // v1.28.0: グループと休憩のチップは、時刻と同じ行に並べる(前は2行目に分かれていて、1件ごとに縦に場所を取っていた)
+                            // グループと休憩のチップは、時刻と同じ行に並べる(1件ごとに縦に場所を取らないように)
                             + `<div class="hrec-row"><div class="hrec-time history-item-time">${formatDateTime(start)}<span class="hrec-dash">–</span>${endText}</div>`
                             + `<div class="hrec-dur history-item-duration">${buildRecordDurationHtml(item.duration)}</div>`
                             + (tags ? tags.replace('class="hrec-tags"', 'class="hrec-tags hrec-tags-inline"') : '') + `</div>`
@@ -36976,7 +36946,7 @@
                 updateManualRecordPreview();
             }
 
-            // グループ: 設定の「グループの入力方式」が「選択」なら、ボタンを押して出る一覧で選ぶ(タイマーのグループ選択と同じ形。v1.27.3C)
+            // グループ: 設定の「グループの入力方式」が「選択」なら、ボタンを押して出る一覧で選ぶ(タイマーのグループ選択と同じ形)
             // 「テキスト入力」なら、タイマーと同じく「数学, 英語」のように文字で入れる
             // グループが多いときは、一覧の上の欄で探せる(探した名前がなければ、そのまま「〇〇を追加」で新しく作れる)
             const MANUAL_GROUP_SEARCH_MIN = 8;
@@ -37387,7 +37357,7 @@
                 if (!info || !startTime || Number.isNaN(startMs)) return;
                 info.classList.remove('custom-text');
                 const startHtml = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(new Date(startMs), new Date())}${timeFixButtonHtml('start')}`;
-                // 自分で書いた文を、計測中も開始時刻の上に出す(設定でONのとき。v1.28.1)
+                // 自分で書いた文を、計測中も開始時刻の上に出す(設定でONのとき)
                 const custom = isSessionCustomRunning() ? (getData('session_info_custom_text') || '') : '';
                 info.innerHTML = custom
                     ? `<span class="session-run-custom">${escapeHtml(custom)}</span><span class="session-run-start">${startHtml}</span>`
@@ -38095,7 +38065,6 @@
                 refreshTodoPriorityColorTargets();
             }
 
-            // アプリの落ち着いた色合いに合わせた候補
             // 候補はどれも淡い色(色あいを変えた10色と、灰色2つ)
             const PRIORITY_COLOR_PRESETS = [0, 22, 45, 95, 150, 185, 210, 235, 270, 325].map(h => paleHex(h, 55).toUpperCase())
                 .concat(['#C2C6CC', '#A3A9B0']);
@@ -38431,7 +38400,7 @@
 
             function formatGroupDuration(ms) {
                 const totalMin = Math.round(ms / 60000);
-                // 数秒だけの記録が「0分」に見えないように(v1.28.0)
+                // 数秒だけの記録が「0分」に見えないように
                 if (ms > 0 && totalMin === 0) return currentLanguage === 'ja' ? '1分未満' : '<1m';
                 const h = Math.floor(totalMin / 60);
                 const m = totalMin % 60;
@@ -39453,7 +39422,7 @@
                 }
             }
 
-            // ── 切り替えとメニューの字が入りきらないときの並べかえ(v1.27.7) ──
+            // ── 切り替えとメニューの字が入りきらないときの並べかえ ──
             // 切り替え(.todo-seg)は、1行に入れば1行。入らなければ同じ幅のマス目にする(4つ以上は2列、3つ以下は縦1列)。
             // 1段に詰めたメニューは、名前が切れるときだけ字を一段小さくする(.menu-tight)
             function segOverflows(el) {
@@ -41579,7 +41548,6 @@
                 saveData('tutorial_completed', 'true');
                 saveData('tutorial_welcome_dismissed', 'true');
 
-                // アプリ初期化を実行
                 initializeRemainingApp();
             }
 
@@ -41596,7 +41564,6 @@
                 currentTutorialStep = 0;
                 saveData('tutorial_welcome_dismissed', 'true');
 
-                // アプリ初期化してからチュートリアル開始
                 initializeRemainingApp().then(() => {
                     setTimeout(() => {
                         showTutorialStep();
@@ -42177,7 +42144,7 @@
                                 list: o.list !== false,
                                 music: isPageFeatureOn('music') && !!o.music,
                                 todo: isPageFeatureOn('todo') && !!o.todo,
-                                // カレンダーは v1.27.0 で増えたページ。はじめはメニューに出さない(「基本 → メニュー」で出す)
+                                // カレンダーは、はじめはメニューに出さない(「基本 → メニュー」で出す)
                                 calendar: !!o.calendar
                             };
                         }
@@ -42267,7 +42234,6 @@
                 const vis = getMenuVisibility();
                 const displayMode = getData('menu_display') || 'text';
 
-                // 現在アクティブなページキーを取得
                 const activePageEl = document.querySelector('.page.active');
                 // 設定を開いている間は、どのボタンも選ばれていない形のままにする
                 let currentKey = activePageEl && activePageEl.id === 'settingsPage' ? null : 'timer';
@@ -42328,7 +42294,6 @@
                     if (fallback) setTimeout(() => showPage(fallback), 0);
                 }
 
-                // body の表示モードクラスを更新
                 document.body.classList.remove('menu-display-text', 'menu-display-icon', 'menu-display-icon_text');
                 if (displayMode === 'icon') document.body.classList.add('menu-display-icon');
                 else if (displayMode === 'icon_text') document.body.classList.add('menu-display-icon_text');
@@ -42415,7 +42380,7 @@
                 document.body.style.paddingBottom = menuH + 'px';
             }
 
-            // ===== 画面の上と下の「よける範囲」(v1.27.3B) =====
+            // ===== 画面の上と下の「よける範囲」 =====
             // 上に出ているもの(時計･右上のボタン･上に固定したメニュー)と、下に固定したメニューが画面の上下をどれだけ使っているかを、
             // ここ1か所で測って --safe-top / --safe-bottom に入れる。画面の上や下に浮かせる部品は、自分でメニューを探さずにこれを使う。
             //   CSS: bottom: max(calc(var(--safe-bottom, 0px) + 16px), calc(16px + env(safe-area-inset-bottom, 0px)));
@@ -42445,7 +42410,6 @@
                 const y = Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 22));
                 // メニューを「隠す」と見るのは、画面の半分以上をおおう画面(積み木･教材･記録の編集など)だけ。
                 // 音楽のバーやリストの選択中のバーのような小さな浮いた部品は飛ばして下を見る
-                // (v1.27.7: 編集を開いているあいだに下りた選択中のバーが、閉じたあともメニューを「隠している」と見られ、メニューに重なったままになっていた)
                 const vh = window.innerHeight;
                 const coverOf = (el) => {
                     for (let n = el; n && n !== document.body; n = n.parentElement) {
@@ -42461,7 +42425,6 @@
                         if (!el) continue;
                         if (menu.contains(el)) return true;
                         // エディターモードの小さな設定のうしろの透明な幕は、画面をおおっても見えないので飛ばす
-                        // (前はこれを全画面の画面とみなし、右下の「エディターモード」が画面の下へ落ちていた)
                         if (el.classList && el.classList.contains('editor-mini-menu-backdrop')) continue;
                         const box = coverOf(el);
                         if (box && box.getBoundingClientRect().height < vh * 0.5) continue; // 小さな浮いた部品
@@ -42493,12 +42456,12 @@
                     const r = edgeRect(menu);
                     if (r && r.top < vh && r.top > vh * 0.5) {
                         dockH = Math.round(vh - r.top);
-                        // 全画面の画面(積み木･今週･教材･ふりかえり･フルスクリーンなど)の下に隠れているときは、下はあいている(v1.27.5)
+                        // 全画面の画面(積み木･今週･教材･ふりかえり･フルスクリーンなど)の下に隠れているときは、下はあいている
                         if (isDockUncovered(menu, r)) bottom = dockH;
                     }
                 }
                 // スマホの音楽のバー: 下のメニューが見えていればその上、なければ画面の下。
-                // バーも「下に浮かぶもの」なので、ほかの浮かぶバー(リストの選択中のバーなど)はさらにその上に置く(v1.27.5)
+                // バーも「下に浮かぶもの」なので、ほかの浮かぶバー(リストの選択中のバーなど)はさらにその上に置く
                 const pillBottom = bottom > 0 ? bottom + 8 : 14 + getSafeInsetBottom();
                 const pill = document.getElementById('miniPlayerPopup');
                 if (pill && pill.classList.contains('mp-narrow') && pill.classList.contains('visible')
@@ -42715,7 +42678,7 @@
                 menu.style.top = Math.round(barY + barH / 2 - padTop - btn.offsetHeight / 2) + 'px';
             }
 
-            // ── 下へスクロールしたら上のものを隠す(標準はオン。v1.27.3A) ──
+            // ── 下へスクロールしたら上のものを隠す(標準はオン) ──
             function isTopbarAutoHide() {
                 return getData('topbar_autohide') !== 'false';
             }
@@ -43101,7 +43064,6 @@
                     document.body.classList.add('no-scroll');
                 }
 
-                // ローディング画面を終了
                 finishLoading();
             }
 
@@ -43119,7 +43081,6 @@
                 if (selector) selector.classList.remove('show');
 
                 // 設定から言語を変えたときと同じく、JSで作る部分(設定のカテゴリ名・統計など)も描き直す。
-                // 前は文字の付いた部分だけ訳し直していて、English を選んでも設定のカテゴリ名などが日本語のまま残っていた(v1.28.0)
                 changeLanguage(lang);
                 applyTodoPriorityColors();
                 updateGroupFilter();
@@ -43198,9 +43159,6 @@
                     const devToggle = document.getElementById('toggleDevMode');
                     if (devToggle) devToggle.classList.add('active');
                 }
-
-                // ページ非表示/アンロード時にテーマを保存して書き込み漏れを防ぐ
-
 
                 // テーマオプションへのプログラム的なクリック(他スクリプト由来)を無視する
                 document.querySelectorAll('.theme-option').forEach(option => {
@@ -43378,7 +43336,7 @@
                 try { migrateCalendarEventsToTodos(); } catch (e) { }
                 updateTodoLine();
                 applyTodoFeatureSettings();
-                applyIconStyle(); // デフォルトはこれまでどおり
+                applyIconStyle();
                 if (isGroupColorEnabled()) { // デフォルトON
                     const toggle = document.getElementById('toggleGroupColors');
                     if (toggle) toggle.classList.add('active');
@@ -43567,7 +43525,7 @@
                     saveData('graph_enabled', 'true');
                     saveData('graph_type', 'bar');
                     saveData('graph_period', 'month');
-                    saveData('graph_location', 'stats'); // はじめて使う人は、グラフを統計ページに出す(v1.27.0D)
+                    saveData('graph_location', 'stats'); // はじめて使う人は、グラフを統計ページに出す
                 }
 
                 const graphEnabled = getData('graph_enabled') === 'true';
@@ -43735,10 +43693,10 @@
             document.getElementById('calendarDayDialog')?.addEventListener('click', (e) => {
                 if (e.target === e.currentTarget) closeCalendarDayDialog();
             });
-            // ===== カスタムCSS(v1.27.1A) =====
+            // ===== カスタムCSS =====
             // custom_css に中身、custom_css_enabled に ON/OFF。<head> の最後で起動時にも読み込む
             let customCssSaveTimer = null;
-            // YouTube の動画を隠していたら、動画のあいだだけ止める(v1.27.3)。YouTube の決まりで、動画は見えていないといけない
+            // YouTube の動画を隠していたら、動画のあいだだけ止める。YouTube の決まりで、動画は見えていないといけない
             let customCssYtPaused = false;
 
             function applyCustomCss() {
@@ -43762,7 +43720,7 @@
                     el.remove();
                     customCssDockBlocked = true;
                 }
-                // 左下の「カスタムCSSをオフ」は、どんなCSSでも消えない作りなので、ここでは止めない。色と字だけ読み直す(v1.27.3BA)
+                // 左下の「カスタムCSSをオフ」は、どんなCSSでも消えない作りなので、ここでは止めない。色と字だけ読み直す
                 if (cssEscape) {
                     cssEscapeResetHtml();
                     cssEscapeSyncTheme();
@@ -43860,7 +43818,7 @@
                 applyCustomCss();
             }
 
-            // ----- YouTube の動画を隠していないか(v1.27.3) -----
+            // ----- YouTube の動画を隠していないか -----
             // 動画の置き場所とその親たちが、消されたり・透けたり・切り取られたり・画面の外に出されたり・上をふさがれたりしていないかを見る。
             // おかしかったら、カスタムCSSをはずして同じことを見直し、はずすと直るときだけ「CSSのせい」として止める
             let cssYtChecking = false;
@@ -44171,7 +44129,7 @@
             }
             document.getElementById('customCssInput')?.addEventListener('keydown', customCssTabKey);
 
-            // ----- 見ながら編集(v1.27.3): アプリの上に浮かぶ小窓 -----
+            // ----- 見ながら編集: アプリの上に浮かぶ小窓 -----
             // 中身は Shadow DOM に入れ、箱そのものは style 属性の !important で置くので、
             // カスタムCSSで何を書いても小窓は消えない(書きまちがえても、ここで直せる)。
             // PC: つかんで動かせる・右下で大きさを変えられる窓。スマホ: 下に出る板。どちらも「たたむ」で見出しだけにできる
@@ -44271,7 +44229,7 @@
             function cssDockSyncTheme() {
                 if (!cssDock) return;
                 cssDock.host.toggleAttribute('data-dark', document.body.classList.contains('dark'));
-                // 小窓の字も、アプリと同じ字の形に(フォント設定・カスタムCSSで変えた字。v1.27.3B)
+                // 小窓の字も、アプリと同じ字の形に(フォント設定・カスタムCSSで変えた字)
                 cssDock.host.style.setProperty('--dock-font', getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif');
             }
 
@@ -44286,7 +44244,7 @@
                 let x, y, w, h;
                 if (wide) {
                     if (!cssDockRect) cssDockRect = { w: 400, h: 320, x: vw - 400 - 20, y: window.innerHeight - 320 - 20 };
-                    // 上下のメニューなどには重ねない(v1.27.3B)
+                    // 上下のメニューなどには重ねない
                     const edges = typeof getScreenEdges === 'function' ? getScreenEdges() : { top: 0, bottom: 0 };
                     const minY = edges.top + 8, maxB = window.innerHeight - edges.bottom - 8;
                     w = Math.min(Math.max(280, cssDockRect.w), vw - 16);
@@ -44391,7 +44349,7 @@
                 }
             });
 
-            // ----- いつでもカスタムCSSを切れるボタン(v1.27.3B、v1.27.3BA で作り直し) -----
+            // ----- いつでもカスタムCSSを切れるボタン -----
             // カスタムCSSを使っているあいだ、左下の端に細いつまみをうすく出す。押すと「カスタムCSSをオフ」のボタンが横から出て、押せば切れる。
             // カスタムCSSはいつも全部そのまま効かせる。そのうえで、このボタンだけはどう書かれても消えないように作る:
             //  - 中身は Shadow DOM。外のCSSは中の部品を選べない(中の部品の見た目は、中の <style> だけで決まる)
@@ -44950,11 +44908,9 @@
                 requestAnimationFrame(syncBottomMenuPadding);
             }
 
-            // エディターモードの「押したら設定」(v1.27.8 で作り直し)
-            // 前は部品ごと・メニューのボタンごとに付けていたので、メニューを作り直したり部品が増えたりすると効かなくなっていた。
-            // いまは document で1回だけ受けて、押された場所から部品を探す。
+            // エディターモードの「押したら設定」
+            // document で1回だけ受けて、押された場所から部品を探す(メニューを作り直したり部品が増えたりしても効くように)。
             //  - 点線の部品を押すと、中のボタンは動かさずに、その部品の設定を押した場所のそばに出す
-            //    (前は「通常/フォーカス」などのボタンが動いてしまい、設定が開けなかった)
             //  - メニューのボタンは、いま開いているページのボタンだけ設定を出す。ほかのページのボタンは、そのページへ移るだけ
             //  - タイマーの開始・終了ボタンは、エディターモードのあいだは押しても動かない(並び替えのときの押しまちがいを防ぐ)
             let editorDelegated = false;
@@ -44999,7 +44955,6 @@
                         if (!page || !page.classList.contains('active')) return;
                     }
                     // 部品の中のボタン・チェック・入力欄は、どれも動かさずに設定を出す
-                    // (前は記録の丸いチェックだけは押せてしまい、エディターモードのまま記録が選ばれていた)
                     e.preventDefault();
                     e.stopPropagation();
                     openEditorMiniMenu(hit.el, hit.key, e);
@@ -45023,7 +44978,6 @@
 
             // ── その場で出す小さな設定 ──
             // 1つの部品につき「その部品のこと」だけを並べる。同じ行を何か所にも書かないよう、行は下の emmRows から取り出す。
-            // くわしい設定は、いちばん下の「設定でくわしく」からその設定のタブへ移る
             const emmRows = {
                 menuItem: function (key) {
                     const toggles = { timer: function () { toggleMenuPageVisibility('timer'); }, stats: function () { toggleMenuPageVisibility('stats'); }, list: function () { toggleHistoryListVisible(); }, music: function () { toggleFeature('music'); }, todo: function () { toggleFeature('todo'); }, calendar: function () { toggleMenuPageVisibility('calendar'); } };
@@ -45201,7 +45155,6 @@
                     }
                     html += '</div>';
                 });
-                // 「設定でくわしく」の行は v1.27.8 でなくした(小さな設定はこの中だけで完結させる)
 
                 menu.innerHTML = html;
                 menu._config = config;
@@ -45505,7 +45458,7 @@
                 return allItems.filter(function (item) { return !isSettingActive(item.key); });
             }
 
-            // 前は帯の「非表示」の数を出していた。いまは非表示の部品をメニューの下に並べなおす
+            // 非表示の部品をメニューの下に並べなおす
             function updateEditorAddCount() {
                 renderEditorHiddenStrip();
             }
@@ -46266,7 +46219,6 @@
                 });
             }
 
-            // チュートリアル初期化
             function initTutorial() {
                 showTutorialWelcome();
             }
@@ -46518,8 +46470,8 @@
                 switches[0].click();
             });
 
-            // ── スイッチをキーボードでも使えるように(v1.28.0) ──
-            // スイッチは div なので、Tab で止まらず、Enter・スペースでも切り替えられなかった。
+            // ── スイッチをキーボードでも使えるように ──
+            // スイッチは div なので、そのままでは Tab で止まらず、Enter・スペースでも切り替えられない。
             // tabindex と role="switch" を付け、フォーカスしたときに名前(行の文字)とオン/オフを読み上げ用に合わせる
             (function initToggleKeyboard() {
                 const enhance = () => {
@@ -46566,7 +46518,7 @@
             const TSUMIKI_UNIT_MS = 30 * 60 * 1000;
             const TSUMIKI_MAX_RENDER = 2500; // 描画性能のための上限(表示カウントは実数のまま)
 
-            // 小窓が開く動き(0.18秒)のあいだは、積み木を積む重い描画を始めない(v1.27.9: 同時に動かすとカクッとしていた)
+            // 小窓が開く動き(0.18秒)のあいだは、積み木を積む重い描画を始めない(同時に動かすとカクッとする)
             let popupOpenedAt = -Infinity;
             function popupSettleDelay() {
                 return Math.max(0, Math.round(200 - (performance.now() - popupOpenedAt)));
@@ -46859,7 +46811,6 @@
                 };
             }
 
-            // 積み木の配置を計算: 中央寄りのマスに1個ずつ落として自然な山を作る
             // ドット絵を何倍で見せるか(CSSのpx)。画面の実際の画素の整数倍にそろえるので、
             // 高精細の画面では 1.5倍・2.5倍のような細かい倍率も選べ、狭い画面でも小さくなりすぎない
             function tsumikiPixelScale(iw, ih, maxW, maxH, maxK) {
@@ -46869,6 +46820,7 @@
                 return dev / dpr;
             }
 
+            // 積み木の配置を計算: 中央寄りのマスに1個ずつ落として自然な山を作る
             function computeTsumikiLayout(count) {
                 const W = Math.max(4, Math.min(14, Math.ceil(Math.cbrt(count * 2.2))));
                 const rand = tsumikiRand(20260707);
@@ -47050,7 +47002,6 @@
                 });
             }
 
-            // 山に使える高さ: 画面の残り(数字や凡例を除いた分)。狭い画面では縦を少しはみ出してでも横幅を優先する
             // 小窓(.tsumiki-sheet)の内側の幅。小窓がまだ並んでいないときは画面の幅から出す
             function tsumikiSheetInnerW(id) {
                 const sheet = document.querySelector('#' + id + ' .tsumiki-sheet');
@@ -47059,6 +47010,7 @@
                 return sheet.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
             }
 
+            // 山に使える高さ: 画面の残り(数字や凡例を除いた分)。狭い画面では縦を少しはみ出してでも横幅を優先する
             function tsumikiStageMaxH(canvas) {
                 const overlay = document.getElementById('tsumikiOverlay');
                 const sheet = overlay && overlay.querySelector('.tsumiki-sheet');
@@ -49100,7 +49052,7 @@
             }
 
             // prevPct: 描き直す前の進み具合(%)。棒をそこから伸び縮みさせる
-            // v1.27.9: 残りの量を棒の下に、今日の分はバッジに、ペースの文の横に最近14日のグラフ。ボタンははっきり押せる形に
+            // 残りの量は棒の下、今日の分はバッジ、ペースの文の横に最近14日のグラフ
             function bookCardHtml(book, prevPct) {
                 const pace = getBookPace(book);
                 const pct = book.done / book.total * 100;
@@ -49320,7 +49272,7 @@
                 });
             })();
 
-            // ── 自己ベスト(v1.27.5): 記録だけから出す。保存するものはない ──
+            // ── 自己ベスト: 記録だけから出す。保存するものはない ──
             // excludeIndex を渡すと、その記録を除いて数える(終えたばかりの回で更新したかを見るため)
             function computePersonalBests(history, excludeIndex = -1) {
                 const days = new Map(), weeks = new Map(), months = new Map();
@@ -50660,7 +50612,7 @@
                 fcRenderCardNoTransition();
             }
 
-            // ── クイズ(v1.28.1) ──
+            // ── クイズ ──
             (function initFcQuizBox() {
                 var box = document.getElementById('fcQuiz');
                 if (box) box.addEventListener('pointerdown', function (e) {
@@ -50884,7 +50836,7 @@
                 fcRenderCardNoTransition();
             }
 
-            // 画面のどこをタップ/スワイプしても操作できる(以前と同じ)。ボタンの上は除く
+            // 画面のどこをタップ/スワイプしても操作できる。ボタンの上は除く
             function fcBindStudyGestures() {
                 var overlay = document.getElementById('fcViewerOverlay');
                 if (overlay.dataset.fcBound) return;
@@ -51550,7 +51502,7 @@
                 return getData('mini_player_enabled') !== 'false';
             }
 
-            // 最小モード(v1.27.0B): 動画のときは動画だけの小さなカード、音楽(mp3など)のときはミニプレイヤーを出さない
+            // 最小モード: 動画のときは動画だけの小さなカード、音楽(mp3など)のときはミニプレイヤーを出さない
             function isMiniPlayerMinimal() {
                 return getData('mini_player_minimal') === 'true';
             }
@@ -51575,7 +51527,7 @@
                 return !!(overlay && overlay.style.display === 'flex');
             }
 
-            // PCのフルスクリーンでは自由設置にする(v1.27.0B、はじめはオン)。メニューやページがないので、置きたい所へ動かせるように
+            // PCのフルスクリーンでは自由設置にする(はじめはオン)。メニューやページがないので、置きたい所へ動かせるように
             function isMiniPlayerFullscreenFree() {
                 return getData('mini_player_fullscreen_free') !== 'false';
             }
@@ -51728,7 +51680,7 @@
                 }, seconds * 1000);
             }
 
-            // ミニプレイヤーの伸び縮み(v1.27.0B): 形や曲名で大きさが変わったら、前の大きさから新しい大きさへなめらかに動かす
+            // ミニプレイヤーの伸び縮み: 形や曲名で大きさが変わったら、前の大きさから新しい大きさへなめらかに動かす
             function animateMiniPlayerSize(popup, before) {
                 if (!popup || !before || !popup.animate || prefersReducedMotion()) return;
                 if (!popup.classList.contains('visible') || popup.classList.contains('dragging')) return;
@@ -51917,7 +51869,7 @@
                 // フルスクリーンではメニューもページもかくれているので、画面の上の端
                 if (isTimerFullscreenOpen()) return 14;
                 const popup = document.getElementById('miniPlayerPopup');
-                // コンテナ横に置ける広い画面では、メインの列の右(左)に、タイトルの高さからそろえて置く(v1.27.0B)
+                // コンテナ横に置ける広い画面では、メインの列の右(左)に、タイトルの高さからそろえて置く
                 if (isMiniPlayerBesideContainer(popup)) return getMiniPlayerTitleTopY();
                 // ボトムメニュー時は上部にメニューが無いため画面上端付近に配置
                 if (isMenuBottomMode()) return 14;
@@ -51939,7 +51891,7 @@
             function getMiniPlayerBottomY() {
                 // フルスクリーンでは下のメニューがかくれているので、そのぶんの余白をあけない
                 if (isTimerFullscreenOpen()) return 14;
-                // メインの列の横に置ける広い画面では、いま開いているページ(セクション)の下の端にそろえる(v1.27.0B)。
+                // メインの列の横に置ける広い画面では、いま開いているページ(セクション)の下の端にそろえる。
                 // ページが短いときも長いときも、スクロールに合わせて横に並ぶ。画面の外には出さない
                 const popup = document.getElementById('miniPlayerPopup');
                 if (isMiniPlayerBesideContainer(popup)) {
@@ -51952,7 +51904,7 @@
                     }
                     return 14;
                 }
-                // 下に固定したメニューの上に(よける範囲は getScreenEdges にまとめた。v1.27.3B)
+                // 下に固定したメニューの上に(よける範囲は getScreenEdges でわかる)
                 const below = getScreenEdges().bottom;
                 if (below > 0) return below + 8;
                 return 14;
@@ -51973,7 +51925,7 @@
                 if (maxBottom > 0 && pr.top < maxBottom + 8) popup.style.top = (maxBottom + 8) + 'px';
             }
 
-            // スマホのバー: 左右いっぱい(最大560px、まん中)。「上」を選んでいればメニューの下、ほかは画面の下
+            // スマホのバー: 左右いっぱい(最大560px、まん中)
             function applyMiniPillPosition(popup) {
                 popup.classList.remove('pos-top-right', 'pos-top-left', 'pos-bottom-right', 'pos-bottom-left');
                 popup.style.position = 'fixed';
@@ -51988,7 +51940,7 @@
                     adjustMiniPlayerTopOverlap(popup);
                 } else {
                     popup.style.top = 'auto';
-                    // 下のメニューが見えていればその上、隠れていれば画面の下(updateScreenEdges が測って入れる。v1.27.5)
+                    // 下のメニューが見えていればその上、隠れていれば画面の下(updateScreenEdges が測って入れる)
                     updateScreenEdges();
                     popup.style.bottom = 'var(--mp-pill-bottom, 14px)';
                 }
@@ -52005,7 +51957,7 @@
                 popup.classList.remove('pos-top-right', 'pos-top-left', 'pos-bottom-right', 'pos-bottom-left');
                 popup.classList.add('pos-' + pos);
 
-                // 常に fixed 配置(absolute/relativeへの切り替えは廃止)
+                // 常に fixed 配置
                 popup.style.position = 'fixed';
                 popup.style.left = 'auto';
                 popup.style.right = 'auto';
@@ -52288,7 +52240,7 @@
                         saveData('mini_player_free_y', yPct.toFixed(2));
                         repositionYtPlayer();
                     } else {
-                        // 離した場所に近いほうの角にする(v1.27.0F)。
+                        // 離した場所に近いほうの角にする。
                         // 画面のまん中で分けると、中身を左や右に寄せているとき(メインの列の横に置く位置がまん中からずれる)に逆の側へ行ってしまうので、
                         // 左に置いたとき・右に置いたときの実際の位置のあいだで分ける
                         const cx = rect.left + rect.width / 2;
