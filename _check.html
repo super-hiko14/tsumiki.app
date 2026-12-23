@@ -90,6 +90,23 @@ start.forEach(([ref, scene], i) => {
   }, 400 + i * 300);
 });
 
+// 2つの版の画面を比べて、ちがう部品だけを書き出す
+function compare() {
+  const c = window.__cmp; if (!c) return;
+  const [a, b] = start.map(([ref, scene]) => c[`${ref.slice(0, 7)} ${scene}`]);
+  if (!a || !b) return;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[k] || [], y = b[k] || [];
+    const sy = new Map(), sx = new Map();
+    y.forEach(r => sy.set(r, (sy.get(r) || 0) + 1)); x.forEach(r => sx.set(r, (sx.get(r) || 0) + 1));
+    const da = x.filter(r => { const n = sy.get(r) || 0; if (n) { sy.set(r, n - 1); return false; } return true; });
+    const db = y.filter(r => { const n = sx.get(r) || 0; if (n) { sx.set(r, n - 1); return false; } return true; });
+    log(`${k}: ${x.length}/${y.length} 部品, ちがい ${da.length}/${db.length}`);
+    da.slice(0, 3).forEach(r => log('   - ' + r.slice(0, 330)));
+    db.slice(0, 3).forEach(r => log('   + ' + r.slice(0, 330)));
+  }
+}
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function run(f, scene, box) {
   const w = f.contentWindow, d = w.document;
@@ -105,12 +122,14 @@ async function run(f, scene, box) {
     w.showPage(call ? 'stats' : scene);
     if (call) w[call]();
     await wait(1200);
-    if (q.get('js')) { const r = await w.eval('(async()=>{' + q.get('js') + '})()'); if (r !== undefined) log(`[${f.title}] ${typeof r === 'string' ? r : JSON.stringify(r)}`); await wait(700); }
+    const code = q.get('t') ? await (await fetch(`t_${q.get('t')}.js`)).text() : q.get('js');
+    w.__ref = f.title;
+    if (code) { const r = await w.eval('(async()=>{' + code + '\n})()'); if (r !== undefined) log(`[${f.title}] ${typeof r === 'string' ? r : JSON.stringify(r)}`); await wait(700); }
     if (!H) { f.height = d.documentElement.scrollHeight; await wait(700); f.height = d.documentElement.scrollHeight; }
     box.style.height = f.height * sc + 'px';
     log(`[${f.title}] scrollH=${d.documentElement.scrollHeight} scrollW=${d.documentElement.scrollWidth}/${W}`);
   } catch (e) { log(`[${f.title}] run: ${e.stack}`); }
-  if (++done === total) { document.title = 'done'; log('ALL DONE'); }
+  if (++done === total) { compare(); document.title = 'done'; log('ALL DONE'); }
 }
 </script>
 </body>
