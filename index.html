@@ -1259,11 +1259,6 @@
             }
         }
 
-        @keyframes listSelBarIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
         /* 下に浮かぶので、移動先の一覧は上向きに開く */
         .list-selection-bar .move-group-dropdown-menu {
             top: auto;
@@ -1389,20 +1384,6 @@
             margin-top: 16px;
             padding: 12px 20px;
             color: #c0504d;
-        }
-
-        .list-clear-all {
-            margin-top: 18px;
-            padding: 8px 18px;
-            font-size: 0.82rem;
-            background: transparent !important;
-            box-shadow: none;
-            opacity: 0.6;
-        }
-
-        .list-clear-all:hover {
-            opacity: 1;
-            color: #e06c6c;
         }
 
         .stats-container {
@@ -2137,10 +2118,6 @@
 
         body.hide-auto-stop-menu-btn .auto-stop-control {
             display: none !important;
-        }
-
-        .modal {
-            display: none;
         }
 
         .theme-selector {
@@ -6471,34 +6448,6 @@
             }
         }
 
-        .playlist-item.drag-over-top::before,
-        .playlist-item.drag-over-bottom::after,
-        .todo-item.drag-over-top::before,
-        .todo-item.drag-over-bottom::after {
-            content: '';
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            height: 3px;
-            border-radius: 24px;
-            background: var(--primary-color);
-        }
-
-        .todo-item.drag-over-top::before {
-            top: -2px;
-        }
-
-        .todo-item.drag-over-bottom::after {
-            bottom: -2px;
-        }
-
-        .dark .playlist-item.drag-over-top::before,
-        .dark .playlist-item.drag-over-bottom::after,
-        .dark .todo-item.drag-over-top::before,
-        .dark .todo-item.drag-over-bottom::after {
-            background: var(--primary-color-dark);
-        }
-
         .drag-insert-marker {
             position: absolute;
             left: 0;
@@ -6536,52 +6485,6 @@
             border-radius: 1px;
             pointer-events: none;
             z-index: 3;
-        }
-
-        .playlist-manager-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 100px;
-            background: rgba(0, 0, 0, 0.02);
-            transition: all 0.2s;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .dark .playlist-manager-item {
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .playlist-manager-item:hover {
-            background: rgba(0, 0, 0, 0.04);
-        }
-
-        .dark .playlist-manager-item:hover {
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .playlist-manager-item.playing {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            outline: none;
-        }
-
-        .dark .playlist-manager-item.playing {
-            background: var(--primary-color-dark);
-            color: white;
-            border: none;
-            outline: none;
-        }
-
-        .playlist-item.drag-over-top::before {
-            top: -2px;
-        }
-
-        .playlist-item.drag-over-bottom::after {
-            bottom: -2px;
         }
 
         /* 一貫した削除ボタン */
@@ -8595,8 +8498,7 @@
         }
 
         /* カレンダー内ToDo追加フォーム統一スタイル */
-        #calendarAddTodoInput,
-        #calendarAddEventInput {
+        #calendarAddTodoInput {
             flex: 1;
             padding: 12px 15px !important;
             border: 2px solid transparent !important;
@@ -8634,36 +8536,30 @@
             gap: 4px;
         }
 
-        .light #calendarAddTodoInput,
-        .light #calendarAddEventInput {
+        .light #calendarAddTodoInput {
             background-color: var(--panel-light) !important;
             color: #323232;
         }
 
-        .dark #calendarAddTodoInput,
-        .dark #calendarAddEventInput {
+        .dark #calendarAddTodoInput {
             background-color: var(--panel-dark) !important;
             color: #e8e8e8;
         }
 
-        .light #calendarAddTodoInput::placeholder,
-        .light #calendarAddEventInput::placeholder {
+        .light #calendarAddTodoInput::placeholder {
             color: #8a8a8a;
         }
 
-        .dark #calendarAddTodoInput::placeholder,
-        .dark #calendarAddEventInput::placeholder {
+        .dark #calendarAddTodoInput::placeholder {
             color: #a8a8a8;
         }
 
-        .light #calendarAddTodoInput:focus,
-        .light #calendarAddEventInput:focus {
+        .light #calendarAddTodoInput:focus {
             outline: none;
             border-color: var(--primary-color) !important;
         }
 
-        .dark #calendarAddTodoInput:focus,
-        .dark #calendarAddEventInput:focus {
+        .dark #calendarAddTodoInput:focus {
             outline: none;
             border-color: var(--primary-color-dark) !important;
         }
@@ -9709,7 +9605,6 @@
             --rc-muted: rgba(50, 50, 50, 0.6);
             --rc-faint: rgba(50, 50, 50, 0.09);
             --rc-panel: rgba(255, 255, 255, 0.66);
-            --rc-shine: rgba(255, 255, 255, 0.42);
             --rc-bg: color-mix(in srgb, var(--primary-color) 12%, var(--bg-light));
             background-color: var(--rc-bg);
             color: var(--rc-text);
@@ -9721,7 +9616,6 @@
             --rc-muted: rgba(232, 232, 232, 0.62);
             --rc-faint: rgba(232, 232, 232, 0.09);
             --rc-panel: rgba(255, 255, 255, 0.06);
-            --rc-shine: rgba(255, 255, 255, 0.16);
             --rc-bg: color-mix(in srgb, var(--primary-color-dark) 10%, var(--bg-dark));
         }
 
@@ -15418,7 +15312,6 @@
         #groupAddInput,
         #textPromptInput,
         #calendarAddTodoInput,
-        #calendarAddEventInput,
         .custom-confirm-dialog input[type="text"],
         .custom-confirm-dialog input[type="url"],
         .calendar-day-add-form input[type="text"],
@@ -17010,34 +16903,11 @@
             }
         }
 
-        /* ＋ グループを追加 */
-        .manual-record-chip-add {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            opacity: 0.75;
-        }
-
-        .manual-record-chip-add svg {
-            width: 14px;
-            height: 14px;
-        }
-
         .manual-record-groups {
             display: flex;
             flex-direction: column;
             gap: 8px;
             width: 100%;
-        }
-
-        /* 選んだもの→ほか の順に並ぶチップ。多いときは3段ほどでスクロール */
-        .manual-group-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            max-height: 132px;
-            overflow-y: auto;
-            overscroll-behavior: contain;
         }
 
         .manual-group-search-input {
@@ -17111,12 +16981,6 @@
 
         .manual-group-menu .manual-group-search {
             padding: 4px 4px 6px;
-        }
-
-        .manual-group-none {
-            font-size: 0.85rem;
-            opacity: 0.6;
-            padding: 6px 2px;
         }
 
         .manual-record-groups:empty {
@@ -18806,10 +18670,6 @@
             margin-bottom: 8px;
         }
 
-        .book-finished-on {
-            margin-left: auto;
-        }
-
         .books-add {
             display: flex;
             align-items: center;
@@ -19556,13 +19416,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .hrec-day-total {
-            margin-left: 10px;
-            font-size: 0.78rem;
-            opacity: 0.6;
-            white-space: nowrap;
-        }
-
         .history-item.hrec .hrec-time {
             font-size: 0.95rem;
             line-height: 1.6;
@@ -19873,28 +19726,6 @@
             padding: 8px 6px;
             font-size: 0.82rem;
             white-space: nowrap;
-        }
-
-        .emm-more {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            width: 100%;
-            margin-top: 6px;
-            padding: 10px 4px 2px;
-            border-radius: 0;
-            background: none;
-            color: inherit;
-            font-size: 0.82rem;
-            opacity: 0.65;
-            text-align: left;
-        }
-
-        @media (hover: hover) {
-            .emm-more:hover {
-                opacity: 1;
-            }
         }
 
 
@@ -20214,7 +20045,7 @@
 
             /* ── 見た目ごと大きくする: 文字のボタン･切り替え ── */
             .menu button,
-            button.secondary:not(.list-clear-all, .storage-persist-btn, .playlist-add-btn, .playlist-select-toggle),
+            button.secondary:not(.storage-persist-btn, .playlist-add-btn, .playlist-select-toggle),
             button.primary,
             .todo-seg-btn,
             .todo-view-btn,
@@ -20518,7 +20349,7 @@
            高さが72pxより低いので、見た目はピルと同じになる */
         body:not(#_b1):not(#_b2) :is(.custom-confirm-dialog, .about-dialog, .flashcard-modal, .tsumiki-sheet,
             .calendar-day-dialog, .priority-color-dialog, .date-picker-dropdown)
-            :is(.custom-confirm-ok, .custom-confirm-cancel, .custom-confirm-delete, button.primary, button.secondary, button.danger, .book-delete) {
+            :is(.custom-confirm-ok, .custom-confirm-cancel, button.primary, button.secondary, button.danger, .book-delete) {
             border-radius: 36px;
         }
 
