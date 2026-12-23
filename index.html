@@ -21121,7 +21121,7 @@
         }
     </style>
     <script>
-        // カスタムCSS(v1.27.1A)。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
+        // カスタムCSS。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
         // ?nocss を付けて開いたときは使わない(くずれて戻せなくなったときの逃げ道)
         (function () {
             try {
@@ -21160,7 +21160,7 @@
             }
         } catch (e) { }
     </script>
-    <!-- カスタムCSSの要素ピッカー(v1.27.1A)。選んでいるあいだだけ出す -->
+    <!-- カスタムCSSの要素ピッカー。選んでいるあいだだけ出す -->
     <div class="css-pick-box" id="cssPickBox" hidden aria-hidden="true"><span class="css-pick-label" id="cssPickLabel"></span></div>
     <div class="css-pick-bar" id="cssPickBar" hidden role="toolbar" aria-label="要素を選ぶ" data-i18n-aria="cssPickStart">
         <button type="button" class="css-pick-x" onclick="stopCssPicker()" aria-label="キャンセル" title="キャンセル" data-i18n-aria="cancelButton" data-i18n-title="cancelButton">
@@ -21670,7 +21670,6 @@
             </div>
             <h4 class="calendar-day-section-title" data-i18n="calendarTodosTitle">ToDo</h4>
             <div class="calendar-day-todos" id="calendarDayTodos">
-                <!-- ToDoリストがここに表示される -->
             </div>
             <div class="calendar-day-add-form">
                 <h4 class="calendar-day-add-title" style="margin: 0 0 15px 0; font-size: 1rem;" data-i18n="calendarAddTodoTitle">新しいToDoを追加</h4>
@@ -21794,7 +21793,6 @@
         oncontextmenu="event.preventDefault(); closeQuickNavMenu();"></div>
     <div class="quick-nav-menu" id="quickNavMenu"></div>
 
-    <!-- YouTube overlay player -->
     <div id="ytPlayerContainer"></div>
 
     <!-- 音楽/動画共用プレイヤー(ページ切替で消えないよう body 直下に配置)
@@ -21825,7 +21823,6 @@
                     data-i18n-aria="closeButton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
             <div id="qaContent" class="about-content" data-i18n-html="qaContent">
-                <!-- Content will be replaced by JS -->
             </div>
         </div>
     </div>
@@ -21876,7 +21873,6 @@
     </div>
 
     <div class="container">
-        <!-- Mini Music Player Popup -->
         <div id="miniPlayerPopup" class="mini-player-popup pos-top-right" data-editor-target="miniPlayer">
             <div id="miniPlayerDragHandle" class="mini-player-drag-handle mini-player-window-header" title="ドラッグして移動">
                 <span class="mini-player-header-spacer" aria-hidden="true"></span>
@@ -21892,7 +21888,7 @@
                         aria-label="閉じる" title="閉じる">&times;</button>
                 </div>
             </div>
-            <!-- 最小モード(v1.27.0F): つまみの右のタブ。音楽ページへ・閉じる(YouTube のときは閉じるを出さない) -->
+            <!-- 最小モード: つまみの右のタブ。音楽ページへ・閉じる(YouTube のときは閉じるを出さない) -->
             <div class="mini-min-tab" id="miniMinTab">
                 <button type="button" class="mini-min-tab-btn" onclick="showPage('music')"
                     aria-label="音楽ページに戻る" title="音楽ページに戻る" data-i18n-aria="miniPlayerOpenMusic" data-i18n-title="miniPlayerOpenMusic">
@@ -21903,7 +21899,7 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                 </button>
             </div>
-            <!-- 新しい形(v1.27.0)で使う: 左の丸い絵(押すと音楽ページへ)と、曲名・再生位置 -->
+            <!-- 新しい形で使う: 左の丸い絵(押すと音楽ページへ)と、曲名・再生位置 -->
             <button type="button" class="mini-player-art" id="miniPlayerArt" onclick="showPage('music')"
                 aria-label="音楽ページに戻る" title="音楽ページに戻る" data-i18n-aria="miniPlayerOpenMusic" data-i18n-title="miniPlayerOpenMusic">
                 <span class="mp-bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -22020,7 +22016,7 @@
             </div>
             <!-- 自動停止(アイコンの丸)とグループを1行にまとめる -->
             <div class="timer-options-row" id="timerOptionsRow">
-            <!-- 自動停止: 三点メニューをやめ、今の状態を表示するボタン+その場で開くパネルにする -->
+            <!-- 自動停止: 今の状態を表示するボタン+その場で開くパネル -->
             <div class="auto-stop-control" id="timerAutoStopControl">
                 <button type="button" class="auto-stop-pill" id="timerAutoStopPill" data-editor-target="autoStop" aria-expanded="false"
                     aria-controls="timerAutoStopPanelWrap" onclick="toggleAutoStopPanel('timer')">
@@ -22153,7 +22149,7 @@
 
         <div id="listPage" class="page">
             <div class="list-toolbar">
-                <!-- 検索はいつも出しておく(ボタンで開く2段構えをやめる)。入力前は使える書き方の候補を出す -->
+                <!-- 検索はいつも出しておく。入力前は使える書き方の候補を出す -->
                 <div class="list-search-row">
                 <div class="list-search-box" id="listSearchBox">
                     <svg class="list-search-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -22230,7 +22226,7 @@
                         aria-label="選択を削除" data-i18n-aria="deleteSelected" title="選択を削除" data-i18n-title="deleteSelected"></button>
                 </div>
 
-                <!-- 移動先(まとめてグループを変える)は、記録の編集の中でグループを選べるのでやめた。中身は残して出さない -->
+                <!-- 移動先(まとめてグループを変える): 今は出していない。JSから読んでいるので中身は残す -->
                 <div class="list-toolbar-row move-row" id="moveGroupRow" hidden>
                     <div class="move-group-dropdown-wrap" style="flex: 1; min-width: 30px;">
                         <div class="move-group-select-btn" id="moveGroupSelectBtn" tabindex="0" role="button"
@@ -22310,7 +22306,6 @@
                             </button>
                             <div class="auto-stop-panel-wrap" id="musicAutoStopPanelWrap"></div>
                         </div>
-                        <!-- YouTube video zone placeholder -->
                         <div id="ytMusicZone"></div>
                         <div class="music-progress-section">
                             <div class="progress-wrapper">
@@ -22400,7 +22395,6 @@
             </div>
         </div>
         <div id="todoPage" class="page">
-            <!-- ビュー切り替えメニュー -->
             <div class="todo-view-menu">
                 <button class="todo-view-btn active" onclick="switchTodoView('list')" id="todoViewList"
                     data-i18n="todoViewList">ToDoリスト</button>
@@ -22559,7 +22553,7 @@
 
             <div class="settings-section">
                 <h2 data-i18n="languageSettings">言語設定</h2>
-                <!-- 選んでいる言語が分かるよう、「位置」などと同じ切り替え(todo-seg)にする(v1.27.7: 前はどちらを選んでいるか見分けられなかった) -->
+                <!-- 選んでいる言語が分かるよう、「位置」などと同じ切り替え(todo-seg)にする -->
                 <div class="toggle-item language-item">
                 <div class="todo-seg language-options" role="radiogroup">
                     <button type="button" class="todo-seg-btn language-option active" data-lang="ja" onclick="changeLanguage('ja')"
@@ -22853,7 +22847,7 @@
                     </div>
                 </div>
             </div>
-            <!-- カスタムCSS(v1.27.1A): 自分で書いたCSSを、アプリのいちばん後ろに足す -->
+            <!-- カスタムCSS: 自分で書いたCSSを、アプリのいちばん後ろに足す -->
             <div class="settings-section" id="customCssSection">
                 <h2 data-i18n="customCssTitle">カスタムCSS</h2>
                 <div class="toggle-item">
@@ -23065,7 +23059,7 @@
                 <div class="setting-note" data-i18n="goalSettingNote">タイマーの下に今日の進み具合を小さく出し、グラフ(週・月)に目標の線を引きます。届かない日があっても大丈夫です。</div>
             </div>
 
-            <!-- 今週・今月の目標(v1.28.1): 自分で書いた目標を、タイマーの上に大きく出す -->
+            <!-- 今週・今月の目標: 自分で書いた目標を、タイマーの上に大きく出す -->
             <div class="settings-section" id="goalBoardSettingsSection">
                 <h2 data-i18n="goalBoardTitle">今週・今月の目標</h2>
                 <div class="toggle-item">
@@ -23231,7 +23225,7 @@
                 <div class="setting-note" id="todoDisabledNote" data-i18n="todoDisabledNote" hidden>
                     ToDoは「基本」の「使う機能」でオンにできます。</div>
                 <div id="todoRelatedSettings">
-                <!-- ToDoのページに出すもの(v1.27.0A)。それぞれ切れる -->
+                <!-- ToDoのページに出すもの。それぞれ切れる -->
                 <div class="toggle-item">
                     <span data-i18n="todoCalendarTabSetting">ToDoの中のカレンダー</span>
                     <div class="toggle-switch" id="toggleTodoCalendarTab" onclick="toggleTodoFeature('todo_calendar_tab')">
@@ -23530,7 +23524,7 @@
                     <button type="button" class="storage-persist-btn" id="storagePersistBtn" onclick="onStoragePersistClick()" data-i18n="storagePersistBtn" hidden>有効にする</button>
                 </div>
                 <div class="setting-note" data-i18n="storagePersistNote">空き容量が足りないときなどに、ブラウザが記録を消してしまうのを防ぎます。ホーム画面に追加して使っている場合は、もともと消えにくくなっています。</div>
-                <!-- 押し間違えないよう、リストのいちばん下からここへ移した(v1.27.0D) -->
+                <!-- 押し間違えないよう、リストのページではなくここに置く -->
                 <button type="button" class="secondary settings-clear-history" onclick="clearHistory()"
                     data-i18n="clearHistory">すべての履歴をクリア</button>
             </div>
@@ -23699,7 +23693,7 @@
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><polyline points="21 3 21 8 16 8"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><polyline points="3 21 3 16 8 16"/></svg>
                 </button>
             </div>
-            <!-- クイズ(v1.28.1): 答えを入力して答え合わせ。カードは答え合わせのときにめくる -->
+            <!-- クイズ: 答えを入力して答え合わせ。カードは答え合わせのときにめくる -->
             <div class="fcx-quiz" id="fcQuiz" hidden>
                 <input type="text" id="fcQuizInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
                     placeholder="答えを入力" data-i18n-placeholder="fcQuizPlaceholder" aria-label="答え" data-i18n-aria="fcQuizAnswerAria" oninput="fcQuizOnInput()">
@@ -54292,7 +54286,7 @@
             </div>
         </div>
 
-        <!-- 自己ベスト: 記録から出した、いちばんの日・回・続けた日数・週・月(積み木の画面と同じ作り。v1.27.5) -->
+        <!-- 自己ベスト: 記録から出した、いちばんの日・回・続けた日数・週・月(積み木の画面と同じ作り) -->
         <div id="bestOverlay" class="tsumiki-overlay tsumiki-pop" role="dialog" aria-modal="true" aria-labelledby="bestTitle">
             <div class="tsumiki-sheet">
                 <div class="tsumiki-header">
