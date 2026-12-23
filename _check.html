@@ -7,12 +7,12 @@
 <style>
   body { margin: 0; background: #777; font: 12px system-ui; }
   #wrap { display: flex; flex-wrap: nowrap; gap: 8px; align-items: flex-start; padding: 4px; }
-  iframe { border: 0; background: #fff; display: block; }
+  
   #log { margin: 4px; background: #111; color: #ff0; font: 11px monospace; white-space: pre-wrap; }
 </style>
 </head>
 <body>
-<div id="wrap" aria-hidden="true"></div>
+<div id="host"></div>
 <pre id="log"></pre>
 <script>
 // 開発用の画面チェック(本番には入れない)
@@ -23,6 +23,10 @@ const W = +(q.get('w') || 390), H = +(q.get('h') || 0);
 const scenes = (q.get('scenes') || 'stats').split(',');
 const sc = +(q.get('scale') || 1);
 const lines = [];
+// 中身を読み上げの木に出さない(確認用の道具の出力が大きくなるため)
+const wrapEl = document.createElement('div');
+wrapEl.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:4px';
+document.getElementById('host').attachShadow({ mode: 'closed' }).appendChild(wrapEl);
 function log(s) { lines.push(s); document.getElementById('log').textContent = lines.join('\n'); }
 
 // 見本の記録(毎回同じ)
@@ -67,9 +71,9 @@ start.forEach(([ref, scene], i) => {
   const f = document.createElement('iframe');
   f.title = `${ref.slice(0, 7)} ${scene}`;
   f.width = W; f.height = H || 900;
-  f.style.cssText = `transform:scale(${sc});transform-origin:0 0`;
+  f.style.cssText = `border:0;background:#fff;display:block;transform:scale(${sc});transform-origin:0 0`;
   box.append(f);
-  document.getElementById('wrap').appendChild(box);
+  wrapEl.appendChild(box);
   // アクセス解析を止めて、エラーを拾う(同じ場所のページなので、読み込む前の窓に付けられる)
   const w0 = f.contentWindow;
   w0['ga-disable-G-1EWBC63CZB'] = true;
