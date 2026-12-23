@@ -38602,14 +38602,6 @@
                 info.textContent = `${formatDate(new Date(y, m - 1, d))}  ${ms > 0 ? formatGroupDuration(ms) : getText('heatmapNoStudy')}`;
             }
 
-            const STATS_LINK_ICONS = {
-                week: '<rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/>',
-                cards: '<rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/>',
-                tsumiki: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/>',
-                books: '<path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/>',
-                best: '<line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/>'
-            };
-
             function loadStats() {
                 let history = getData('studyHistory');
                 history = history ? JSON.parse(history) : [];
@@ -38621,6 +38613,13 @@
 
             // ほかの画面への入口を1列に並べる。後ろで宣言される値を使うものは、初期化の途中で呼ばれても困らないよう try で囲む
             function renderStatsLinks(history) {
+                const icons = {
+                    week: '<rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/>',
+                    cards: '<rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/>',
+                    tsumiki: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/>',
+                    books: '<path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/>',
+                    best: '<line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/>'
+                };
                 const totalTime = history.reduce((sum, item) => sum + (item.duration || 0), 0);
                 // TSUMIKI_UNIT_MS は後ろで宣言されるので、値を直接書く(30分)
                 const tsumikiCount = Math.floor(totalTime / (30 * 60 * 1000));
@@ -38633,7 +38632,7 @@
                 let recapEntry = ''; // 1年のふりかえり(期間限定)
                 try { recapEntry = recapEntryHtml(); } catch (e) { }
                 const link = (icon, open, label, meta) => `<button type="button" class="stats-shortcut" onclick="${open}()">`
-                    + `<svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STATS_LINK_ICONS[icon]}</svg>`
+                    + `<svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[icon]}</svg>`
                     + `<span class="stats-shortcut-label">${getText(label)}</span><span class="stats-shortcut-meta">${meta}</span></button>`;
                 document.getElementById('statsContainer').innerHTML = recapEntry + `<div class="stats-shortcuts">`
                     + link('week', 'openWeekPage', 'weekShortcut', formatChartHours(weekTotalMs / 3600000))
