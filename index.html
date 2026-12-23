@@ -20691,121 +20691,6 @@
             }
         }
 
-        /* ===== 広い画面(PC)の使い方(v1.28.0) =====
-           これまではどのページも幅520pxの1列で、PCでは左右が大きく空いていた。
-           統計は2列に、設定はカテゴリを左に縦に並べる。背景画像を左右に飾る設定・帯の設定のときは、これまでどおり1列 */
-        @media (min-width: 1180px) {
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#statsPage.active) .container {
-                max-width: 1148px;
-            }
-
-            /* 中身の列が広がっても、メニューの折り返しはほかのページと同じにする(ページを移るたびに形が変わらないように) */
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):not(.menu-mode-bottom):not(.menu-wide-overflow) .menu {
-                max-width: 520px;
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #statsPage.active {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-                column-gap: 28px;
-                align-items: start;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #statsPage.active .stats-col {
-                min-width: 0;
-            }
-
-            /* カレンダー: マスを大きくして予定の名前を読みやすく、「今日 / これから」は右に置いて、いつも見えるように */
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#calendarPage.active) .container {
-                max-width: 1060px;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) 300px;
-                column-gap: 28px;
-                align-items: start;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active > #calendarPageSlot {
-                grid-column: 1;
-                grid-row: 1;
-                min-width: 0;
-            }
-
-            /* マスは少し横長に(正方形のままだと6週分が画面に入りきらない) */
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active .calendar-day {
-                aspect-ratio: 6 / 5;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #calendarPage.active > .cal-agenda {
-                grid-column: 2;
-                grid-row: 1;
-                position: sticky;
-                top: calc(var(--list-sticky-top, 0px) + 20px);
-                margin: 0;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column):has(#settingsPage.active) .container {
-                max-width: 880px;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active {
-                display: grid;
-                grid-template-columns: 196px minmax(0, 1fr);
-                column-gap: 24px;
-                align-items: start;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active > * {
-                grid-column: 2;
-                min-width: 0;
-            }
-
-            /* カテゴリ: 左に縦に並べ、下へスクロールしても見えたまま */
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active > .settings-tabs {
-                grid-column: 1;
-                grid-row: 1 / span 40;
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                position: sticky;
-                top: calc(var(--list-sticky-top, 0px) + 20px);
-                margin-bottom: 0;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage .settings-tab {
-                flex-direction: row;
-                justify-content: flex-start;
-                gap: 12px;
-                padding: 12px 18px;
-                font-size: 0.92rem;
-                text-align: left;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage .settings-tab svg {
-                width: 20px;
-                height: 20px;
-            }
-
-            /* 検索しているあいだもカテゴリは残す(どれも選んでいない見た目にして、押すと検索をやめてそのカテゴリへ) */
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column) #settingsPage.active.is-searching .settings-tabs {
-                display: flex;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column).light #settingsPage.is-searching .settings-tab.active {
-                background: var(--panel-light);
-                color: inherit;
-            }
-
-            body:not(.bg-on.bg-layout-frame-left):not(.bg-on.bg-layout-frame-right):not(.bg-on.bg-surface-column).dark #settingsPage.is-searching .settings-tab.active {
-                background: var(--panel-dark);
-                color: inherit;
-            }
-        }
-
         /* ===== 確認・入力の小窓をそろえる(v1.28.0) =====
            - 見出しは太字(700)ではなく 500 に(ほかの小窓と同じ強さ)
            - 「キャンセル」は枠線だけの透明なボタンではなく、2番手のボタンと同じパネル色に
@@ -21899,8 +21784,6 @@
         </div>
 
         <div id="statsPage" class="page">
-            <!-- 広い画面では、この2つを左右に並べる(せまい画面ではこれまでどおり上から順に) -->
-            <div class="stats-col stats-col-main">
             <div id="dailyTimelineSection" class="daily-timeline-section" data-editor-target="dailyTimeline">
                 <div class="daily-timeline-header">
                     <button class="daily-timeline-nav-btn" onclick="changeDailyTimelineDate(-1)" aria-label="前の日">
@@ -21934,8 +21817,6 @@
             </div>
             <div class="stats-container" id="statsContainer"></div>
             <div class="year-heatmap-section" id="yearHeatmapSection" hidden></div>
-            </div>
-            <div class="stats-col stats-col-side">
             <div id="statsGraphContainer" style="display: none; margin-bottom: 30px;" data-editor-target="graph">
                 <div class="chart-head">
                     <h2 data-i18n="graphTitle">勉強時間グラフ</h2>
@@ -21955,7 +21836,6 @@
             </div>
             <div class="group-selector" id="groupStatsSelector"></div>
             <div id="groupStats"></div>
-            </div>
         </div>
 
         <div id="listPage" class="page">
@@ -28179,19 +28059,7 @@
                 if (!SETTINGS_TABS.some(t => t.key === key)) return;
                 currentSettingsTab = key;
                 suppressAutoHeight();
-                // 広い画面では検索中もカテゴリが見えている。押したら検索をやめて、そのカテゴリを出す
-                const page = document.getElementById('settingsPage');
-                const input = document.getElementById('settingsSearchInput');
-                if (page && page.classList.contains('is-searching') && input) {
-                    input.value = '';
-                    filterSettings('');
-                }
                 renderSettingsTabs();
-                // 左のカテゴリから選んだとき、下までスクロールしていたら、新しいカテゴリの頭に戻す
-                if (page && page.classList.contains('active') && getComputedStyle(page).display === 'grid') {
-                    const top = page.getBoundingClientRect().top;
-                    if (top < 0) window.scrollTo({ top: window.scrollY + top - 16, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-                }
             }
 
             // チュートリアルなどで設定内の要素を指すとき、その要素があるタブへ切り替える
