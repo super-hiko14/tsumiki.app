@@ -142,7 +142,7 @@
             font-display: swap;
         }
 
-        /* かっこ・スラッシュ用(v1.27.0)。日本語の文の中で ( ) / [ ] が漢字やかなより下がって見えるので、
+        /* かっこ・スラッシュ用。日本語の文の中で ( ) / [ ] が漢字やかなより下がって見えるので、
            それぞれの日本語フォントの ( ) / [ ] だけを取り出し、漢字の上下のまん中にそろえて持ち上げたもの。
            元のフォントと同じ SIL Open Font License 1.1。kakko/ にある。日本語表示のときだけ使う(applyFonts) */
         @font-face {
@@ -244,7 +244,6 @@
             --panel-dark: #474654;
             --panel-dark-2: #3d4454;
             --panel-light: #f0f2f7;
-            /* ライトモード用変数 */
             --panel-light-hover: #e6e8ed;
             --panel-light-2: #f0f2f7;
             --panel-light-border: #dfe1e6;
@@ -257,7 +256,7 @@
             --field-h: 48px;
             --field-h-sm: 36px;
 
-            /* ═══ 画面の上と下の「よける範囲」(v1.27.3B) ═══
+            /* ═══ 画面の上と下の「よける範囲」 ═══
                上に出ているもの(時計･右上のボタン･上に固定したメニュー)の下の端と、下に固定したメニューの高さ。
                updateScreenEdges() が測って入れる。画面の上や下に浮かせる部品は、メニューを自分で探さずにこれを使う:
                  bottom: max(calc(var(--safe-bottom, 0px) + 16px), calc(16px + env(safe-area-inset-bottom, 0px)));
@@ -495,7 +494,7 @@
             pointer-events: none;
         }
 
-        /* 上に固定したメニューも、いっしょに隠す(v1.27.3A) */
+        /* 上に固定したメニューも、いっしょに隠す */
         body.menu-fixed-on .menu {
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
@@ -1184,7 +1183,7 @@
         .list-selection-bar {
             position: fixed;
             left: 50%;
-            /* 下に固定したメニューがあれば、その上に(--safe-bottom。v1.27.3B) */
+            /* 下に固定したメニューがあれば、その上に(--safe-bottom) */
             bottom: max(calc(var(--safe-bottom, 0px) + 16px), calc(16px + env(safe-area-inset-bottom, 0px)));
             width: min(520px, calc(100% - 24px));
             box-sizing: border-box;
@@ -1234,8 +1233,8 @@
             display: none;
         }
 
-        /* PC(マウス)でも、スマホと同じく画面の下に浮かべる(v1.27.8: 前はリストの上の行と入れ替えていたが、
-           下へスクロールすると細い帯が記録に重なって押しにくかった)。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
+        /* PC(マウス)でも、スマホと同じく画面の下に浮かべる(リストの上に置くと、
+           下へスクロールしたとき記録に重なって押しにくい)。キーでも操作できる(Esc・Delete・E・Ctrl+A) */
         @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
             .list-selection-bar {
                 width: min(560px, calc(100% - 48px));
@@ -1267,7 +1266,7 @@
             flex-wrap: nowrap;
         }
 
-        /* 「◯件を選択中」は省略しない。合計の時間は下の段に小さく出す(v1.27.7: 前は「2件を選…」のように切れていた) */
+        /* 「◯件を選択中」は省略しない。合計の時間は下の段に小さく出す */
         .list-selection-count {
             flex: 1 0 auto;
             min-width: max-content;
@@ -1357,7 +1356,7 @@
             width: auto;
         }
 
-        /* グループ名のほうが長いので、少し広く(v1.27.7: せまいスマホで「すべてのグ…」と切れていた) */
+        /* グループ名のほうが長いので、少し広く(せまいスマホで切れないように) */
         .list-filter-selects .custom-select:first-child {
             flex: 1.35;
         }
@@ -2276,8 +2275,6 @@
             background: rgba(224, 108, 108, 0.12);
         }
 
-        /* 「選択を削除」など文字付きのもの */
-
         .theme-options {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -2400,8 +2397,6 @@
             gap: 12px;
             flex-shrink: 0;
         }
-
-        /* テーマスケジュール設定スタイル */
 
         .toggle-switch.active {
             background-color: var(--primary-color);
@@ -2741,7 +2736,7 @@
             color: var(--primary-color-dark);
         }
 
-        /* 画面幅に合わせて大きく表示する(上限は従来どおり 4rem、狭い画面でも小さくなりすぎない) */
+        /* 画面幅に合わせて大きく表示する(上限は 4rem、狭い画面でも小さくなりすぎない) */
         #timerPage .timer {
             font-size: clamp(2.8rem, 15vw, 4rem);
             line-height: 1.15;
@@ -3824,7 +3819,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* 空のプレイリスト */
         .playlist-empty {
             display: flex;
             flex-direction: column;
@@ -3875,7 +3869,6 @@
             position: relative;
         }
 
-        /* スクロールバー */
         .playlist::-webkit-scrollbar {
             width: 6px;
         }
@@ -4395,7 +4388,6 @@
             color: #e8e8e8;
         }
 
-        /* カスタム確認ダイアログのアイコン部分を変更 */
         .custom-confirm-icon {
             width: 60px;
             height: 60px;
@@ -4793,7 +4785,7 @@
             }
         }
 
-        /* 選ぶ欄は、端末の選択画面ではなくアプリの一覧で選ぶ(v1.27.8)。
+        /* 選ぶ欄は、端末の選択画面ではなくアプリの一覧で選ぶ。
            見た目は下の select のまま、その上に透明なボタンを重ねて、押すと一覧(.cs-pop)を出す */
         .custom-select .cs-hit {
             all: unset;
@@ -4983,7 +4975,6 @@
             overflow: hidden;
         }
 
-        /* Aboutボタン */
         .about-link {
             text-align: center;
             margin-top: 12px;
@@ -5806,7 +5797,6 @@
             }
         }
 
-        /* Todo関連の追加スタイル */
         .todo-priority-dot {
             display: inline-block;
             width: 8px;
@@ -6065,7 +6055,6 @@
             color: white !important;
         }
 
-        /* グラフ設定の追加スタイル */
         #graphSettings {
             padding: 15px;
             border-radius: 24px;
@@ -6311,7 +6300,6 @@
             cursor: pointer;
         }
 
-        /* ドラッグハンドル画像 */
         .drag-handle {
             display: inline-flex;
             align-items: center;
@@ -6351,7 +6339,6 @@
             cursor: grabbing;
         }
 
-        /* ドラッグ中のスタイル */
         .playlist-item.dragging,
         .todo-item.dragging {
             opacity: 0.6;
@@ -6478,7 +6465,6 @@
             z-index: 3;
         }
 
-        /* 一貫した削除ボタン */
         .delete-btn {
             padding: 6px 12px;
             font-size: 0.8rem;
@@ -6490,7 +6476,6 @@
             transition: all 0.2s;
         }
 
-        /* スマホ対策 & UI改善 */
         @media (hover: hover) {
             .light button.primary:hover {
                 background-color: var(--primary-hover);
@@ -6885,7 +6870,6 @@
         }
 
         .calendar-day.today {
-            /* 枠線は廃止し、数字の強調のみにする */
             border-width: 1px;
         }
 
@@ -6912,11 +6896,8 @@
             align-items: center;
             justify-content: center;
             margin: 0 auto 4px auto;
-            /* 中央寄せに変更 */
             line-height: 1;
-            /* 垂直位置調整 */
             padding-top: 1px;
-            /* フォントによる微調整 */
         }
 
         .dark .calendar-day.today .calendar-day-number {
@@ -7087,7 +7068,7 @@
             opacity: 0.7;
         }
 
-        /* スマホ: マスを少し縦長にして、予定とメモの名前も小さな字で出す(v1.27.4: 前は文字のない細い帯だけだった)。
+        /* スマホ: マスを少し縦長にして、予定とメモの名前も小さな字で出す。
            入りきらない行は下から切れ、印(○など)はいつも下に残す */
         @media (max-width: 480px) {
             .calendar-scroll-host .calendar-day {
@@ -7496,7 +7477,6 @@
             color: var(--cal-sun);
         }
 
-        /* ToDoビュー切り替えメニュー */
         /* ToDoのページに出すもの(設定 → ToDo で切れる) */
         .todo-view-menu[hidden],
         .todo-filter[hidden],
@@ -7548,8 +7528,6 @@
             background-color: var(--primary-color-dark);
             color: white;
         }
-
-        /* カスタム日付ピッカー */
 
         /* ダイアログ背景も --panel-dark なので、ダイアログ内のボタンは一段明るくして埋もれないようにする */
         .dark .custom-confirm-dialog button.secondary {
@@ -7713,7 +7691,7 @@
             white-space: nowrap;
         }
 
-        /* 「まだ許可されていません」の最後の1字だけが次の行に落ちないように(v1.27.7) */
+        /* 「まだ許可されていません」の最後の1字だけが次の行に落ちないように */
         .notify-permission > span {
             text-align: left;
             word-break: auto-phrase;
@@ -7727,7 +7705,7 @@
 
         @media (max-width: 480px) {
             .notify-matrix-row {
-                /* 「ブラウザ通知」が2行に割れないよう、列は字の幅まで広がる(v1.27.7) */
+                /* 「ブラウザ通知」が2行に割れないよう、列は字の幅まで広がる */
                 grid-template-columns: 1fr minmax(70px, max-content) 52px;
                 font-size: 0.85rem;
             }
@@ -8021,8 +7999,7 @@
 
         /* 選択肢が少ないものはselectではなく並べたボタンで一度に見せる */
         /* 切り替え(えらぶボタンの列)は1行に並べる。入りきらないときは fitSegs() が、字の長さに合わせた幅(.seg-auto)、
-           それでも入らなければ同じ幅のマス目(.seg-grid。4つ以上は2列、3つ以下は縦1列)に並べかえる
-           (v1.27.7: 前は折り返して「3つ+1つ」のように崩れ、ボタンの中の字も2行に割れていた) */
+           それでも入らなければ同じ幅のマス目(.seg-grid。4つ以上は2列、3つ以下は縦1列)に並べかえる */
         .todo-seg {
             display: flex;
             gap: 6px;
@@ -8231,7 +8208,6 @@
             animation: slideUpCentered 0.3s ease-out;
         }
 
-        /* 外部クリックを検知するためのオーバーレイを擬似的に表現するか、スクリプトで制御 */
         .date-picker-overlay {
             display: none;
             position: fixed;
@@ -8288,7 +8264,6 @@
         .date-picker-day {
             aspect-ratio: 1;
             border-radius: 50%;
-            /* 丸に変更 */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -8296,9 +8271,7 @@
             transition: all 0.2s;
             font-size: 0.9rem;
             line-height: 1;
-            /* 垂直位置調整 */
             padding-top: 1px;
-            /* 微調整 */
         }
 
         .light .date-picker-day {
@@ -8584,9 +8557,7 @@
             margin: 0;
         }
 
-        /* ToDoリストのチェックボックスの位置微調整 */
         .todo-checkbox {
-            /* 移動用のマージンを廃止し、flex の中央揃えで対処 */
             margin-top: 0 !important;
             display: inline-block;
             vertical-align: middle;
@@ -8640,7 +8611,6 @@
             opacity: 1;
         }
 
-        /* ホバー効果 */
         @media (hover: hover) {
             input[type="checkbox"]:hover {
                 border-color: var(--primary-color);
@@ -8663,7 +8633,6 @@
             }
         }
 
-        /* モバイル対応レスポンシブスタイル */
         @media (max-width: 600px) {
 
             .todo-item {
@@ -8676,7 +8645,6 @@
             }
 
             .todo-text {
-                /* モバイルでは左寄せ */
                 text-align: left;
                 justify-self: start;
             }
@@ -9067,10 +9035,8 @@
             opacity: 0.3;
         }
 
-        /* エディターモード中であることを示す兼終了ボタン(右下に浮く小さなピル。画面を圧迫しない) */
-        /* エディターモードの帯(v1.27.8 で作り直し)
-           画面の下のまん中に、テーマの色をまぜた帯で出す。左に「エディターモード」と使い方、右に「完了」。
-           前は右下の小さなピルで、PCだと気づきにくく、点がずっと点滅していた */
+        /* エディターモードの帯
+           画面の下のまん中に、テーマの色をまぜた帯で出す。左に「エディターモード」と使い方、右に「完了」。 */
         .editor-exit-bar {
             position: fixed;
             left: 50%;
@@ -9216,7 +9182,7 @@
             display: none;
         }
 
-        /* 非表示にした部品: メニューのすぐ下に並べ、押すとその場に戻る(前は右下の帯の「非表示」から開いていた) */
+        /* 非表示にした部品: メニューのすぐ下に並べ、押すとその場に戻る */
         .editor-hidden-strip {
             display: none;
         }
@@ -9395,8 +9361,7 @@
 
         /* ── 暗記カード ── */
 
-        /* 暗記カードも、ほかの小窓と同じく「出すときだけ並べる」(v1.27.9)。
-           前は見えないまま置いておき、薄さだけで出し入れしていたので、開くたびの動きがほかとちがっていた */
+        /* 暗記カードも、ほかの小窓と同じく「出すときだけ並べる」(開くときの動きをそろえるため) */
         .flashcard-overlay {
             position: fixed;
             inset: 0;
@@ -9586,7 +9551,7 @@
             overscroll-behavior: contain;
             outline: none;
             -webkit-tap-highlight-color: transparent;
-            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下が隠れないように(v1.27.5) */
+            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下が隠れないように */
             padding-bottom: max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
             --rc-accent: var(--primary-color);
             --rc-text: #323232;
@@ -10529,7 +10494,7 @@
             flex-direction: column;
             align-items: center;
             padding: 28px 20px;
-            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下のボタンが隠れないように(v1.27.5) */
+            /* 下に浮かぶもの(音楽のバーなど)に、いちばん下のボタンが隠れないように */
             padding-bottom: calc(28px + max(var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
             overflow-y: auto;
             overflow-x: hidden;
@@ -10550,7 +10515,7 @@
             color: #e8e8e8;
         }
 
-        /* 積み木・今週・教材・自己ベストは、画面いっぱいではなく小窓で出す(v1.27.8)
+        /* 積み木・今週・教材・自己ベストは、画面いっぱいではなく小窓で出す
            about や Q&A と同じ作り: まわりを暗くぼかし、パネルの色の箱(角丸36px)、見出しは左で × は右 */
         .tsumiki-overlay.tsumiki-pop {
             justify-content: center;
@@ -11536,7 +11501,7 @@
             font-size: 0.8rem;
         }
 
-        /* ===== 暗記カード(リニューアル) ===== */
+        /* ===== 暗記カード ===== */
         #flashcardModal.fcx {
             padding: 18px 20px 22px;
             text-align: left;
@@ -12078,7 +12043,7 @@
             margin: 4px 8px 8px;
         }
 
-        /* 学習画面: 以前の見た目のまま、後ろの画面が透けて重ならないよう背景を少し濃くする */
+        /* 学習画面: 後ろの画面が透けて重ならないよう背景を少し濃くする */
         .fc-viewer-overlay.fcx-study {
             background: rgba(0, 0, 0, 0.96);
         }
@@ -12564,9 +12529,9 @@
             height: 26px;
         }
 
-        /* ===== ミニプレイヤー(v1.27.0 の新しい形) =====
+        /* ===== ミニプレイヤー =====
            動画を出していないときだけ。スマホ(mp-pill)は画面の下に浮かぶ横長のバー、
-           PC(mp-desk)は曲名・再生位置・ボタンをまとめた小さなカード。動画のときはこれまでの形 */
+           PC(mp-desk)は曲名・再生位置・ボタンをまとめた小さなカード */
         .mini-player-art,
         .mini-player-progress-row {
             display: none;
@@ -12841,7 +12806,7 @@
             display: none;
         }
 
-        /* 伸び縮みのあいだ(v1.27.0B)、中身はふわっと出す */
+        /* 伸び縮みのあいだ、中身はふわっと出す */
         .mini-player-popup.mp-resizing > :not(#ytMiniZone) {
             animation: mpContentIn 0.28s ease both;
         }
@@ -12851,7 +12816,7 @@
             to { opacity: 1; }
         }
 
-        /* 最小モード(v1.27.0B): カードの枠はなく、動画そのものがミニプレイヤー。
+        /* 最小モード: カードの枠はなく、動画そのものがミニプレイヤー。
            上の辺のまん中から、動かすための小さなつまみ(タブ)だけがちょこっと出る。動画は YouTube の16:9のいちばん小さい大きさ(356×200) */
         .mini-player-popup.mp-video.mp-min,
         .dark .mini-player-popup.mp-video.mp-min {
@@ -12895,7 +12860,7 @@
             width: 24px;
         }
 
-        /* 最小モードのつまみの右に出す、もう一つのタブ(v1.27.0F)。動画にかぶせずに、音楽ページへ・閉じる(×)を置く。
+        /* 最小モードのつまみの右に出す、もう一つのタブ。動画にかぶせずに、音楽ページへ・閉じる(×)を置く。
            YouTube のときは決まりにより隠せないので × は出さない */
         .mini-min-tab {
             display: none;
@@ -13014,7 +12979,7 @@
             touch-action: pan-x;
         }
 
-        /* 飾りはなし(v1.27.0B): 面の色 + うすい線だけ。影はつけない */
+        /* 飾りはなし: 面の色 + うすい線だけ。影はつけない */
         .mini-player-popup:is(.mp-pill, .mp-desk, .mp-video) {
             background: var(--panel-light);
             border: 1px solid rgba(0, 0, 0, 0.08);
@@ -14104,7 +14069,6 @@
             }
         }
 
-        /* メニューアイコン */
         .menu button {
             display: inline-flex;
             align-items: center;
@@ -14335,7 +14299,7 @@
             display: none;
         }
 
-        /* 名前の長さに合わせて幅を分ける(v1.27.7: 前は同じ幅で、「タイマー」「カレンダー」が…で切れていた)。
+        /* 名前の長さに合わせて幅を分ける(同じ幅だと「タイマー」「カレンダー」が…で切れる)。
            それでも入らないときは fitSegs() が .menu-tight を付けて字を一段小さくする */
         body.menu-fit .menu button {
             flex: 1 1 auto;
@@ -14841,7 +14805,7 @@
                 left: calc(var(--col-x) - 50vw);
             }
 
-            /* 暗記カード(デッキの一覧・勉強中のカード)、ほかの小窓、ツミキ・今週の画面も、中身の列の上に出す(v1.27.8)。
+            /* 暗記カード(デッキの一覧・勉強中のカード)、ほかの小窓、ツミキ・今週の画面も、中身の列の上に出す。
                画面の端からはみ出さないよう、ずらす量は中身の幅の半分ぶんまでにおさえる。
                translate を使うので、開くときの動き(transform)とはぶつからない */
             body.has-col-x .flashcard-overlay > .flashcard-modal,
@@ -14874,7 +14838,7 @@
             align-items: center;
             gap: 6px;
             padding: 6px 6px 6px 18px;
-            /* 折り返して2行になっても形がくずれないよう24px(1行なら見た目はピルと同じ。v1.27.7) */
+            /* 折り返して2行になっても形がくずれないよう24px(1行なら見た目はピルと同じ) */
             border-radius: 24px;
             font-size: 0.9rem;
             opacity: 0;
@@ -14891,7 +14855,7 @@
             transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0s;
         }
 
-        /* 下の記録やカードと見分けやすいよう、エディターモードの帯と同じ色にする(v1.27.8A)
+        /* 下の記録やカードと見分けやすいよう、エディターモードの帯と同じ色にする
            ライトはテーマの色を少しまぜ、ダークはテーマの色をほんのりだけ(強いと浮いて見える) */
         .light .undo-bar {
             background: color-mix(in srgb, var(--primary-color) 16%, var(--bg-light));
@@ -14923,7 +14887,7 @@
             vertical-align: bottom;
         }
 
-        /* 文は省略せず、長いときは折り返して全部読めるようにする(v1.27.7: 前は途中で…と切れていた) */
+        /* 文は省略せず、長いときは折り返して全部読めるようにする */
         .undo-bar-text {
             min-width: 0;
             white-space: normal;
@@ -15970,7 +15934,7 @@
         }
 
         /* 計測中は上に「集中 · 1回目」が出て、すぐ上の .timer-phase のルールのほうが強くなる。
-           始める前と同じ大きさのままにするため、ラベルがあるときも並べて書く(v1.28.1) */
+           始める前と同じ大きさのままにするため、ラベルがあるときも並べて書く */
         body:not(.timer-classic) #timerPage.focus-on .timer,
         body:not(.timer-classic) #timerPage.focus-on .timer-phase:not(:empty) + .timer {
             font-size: clamp(3.6rem, 21vw, 6rem);
@@ -16050,7 +16014,7 @@
             container-type: inline-size;
         }
 
-        /* 切り替えがせまいときは「25/5分」をはぶく(v1.27.7: PCで「フォーカス 25/5分」が丸からはみ出していた。
+        /* 切り替えがせまいときは「25/5分」をはぶく(丸からはみ出さないように。
            集中と休憩の長さは、フォーカスにすると時計の上にも出る) */
         @container (max-width: 300px) {
             body:not(.timer-classic) .timer-tray .focus-segment-sub {
@@ -16090,7 +16054,7 @@
             order: 2;
         }
 
-        /* ═══ タイマー画面の部品の並び(v1.27.8) ═══
+        /* ═══ タイマー画面の部品の並び ═══
            台(数字)・通常/フォーカス・グループ・自動停止・開始のボタンを、1つの折り返す列に並べる。
            並びは order で決める(JS の applyTimerBlockOrder)。エディターモードでドラッグして入れ替えられる */
         body:not(.timer-classic) #timerPage.active {
@@ -16580,7 +16544,7 @@
             border-radius: 999px;
         }
 
-        /* 優先度の色: 四角い色の板とカラーコードはやめて、2本だけ */
+        /* 優先度の色: 四角い色の板とカラーコードは出さず、2本だけ */
         .pc-dialog .priority-color-board,
         .pc-dialog .priority-color-hex {
             display: none;
@@ -16919,7 +16883,7 @@
             border-color: var(--primary-color-dark);
         }
 
-        /* 記録の編集のグループ: ボタンを押すと一覧が出る(タイマーのグループ選択と同じ形。v1.27.3C) */
+        /* 記録の編集のグループ: ボタンを押すと一覧が出る(タイマーのグループ選択と同じ形) */
         .manual-group-btn {
             justify-content: space-between;
             gap: 8px;
@@ -17536,7 +17500,7 @@
             display: flex;
         }
 
-        /* 要素ピッカー(v1.27.1A)。線と面の色だけ、影はつけない */
+        /* 要素ピッカー。線と面の色だけ、影はつけない */
         .css-pick-box {
             position: fixed;
             z-index: 2147483646;
@@ -17694,7 +17658,7 @@
             cursor: default !important;
         }
 
-        /* カスタムCSSの入力欄(v1.27.1A)。影はつけない */
+        /* カスタムCSSの入力欄。影はつけない */
         textarea.custom-css-input {
             display: block;
             width: 100%;
@@ -18039,7 +18003,7 @@
             margin: 2px 0 6px;
         }
 
-        /* 「◯分前」は小さなボタンを横一列に(入りきらない言語では折り返す。v1.27.3C) */
+        /* 「◯分前」は小さなボタンを横一列に(入りきらない言語では折り返す) */
         .manual-record-groups.time-fix-chips {
             flex-direction: row;
             flex-wrap: wrap;
@@ -18369,7 +18333,7 @@
             opacity: 0.7;
         }
 
-        /* 自己ベストの画面(v1.27.5) */
+        /* 自己ベストの画面 */
         .best-body {
             display: flex;
             flex-direction: column;
@@ -18906,7 +18870,7 @@
             background: color-mix(in srgb, var(--primary-color-dark) 30%, var(--panel-dark));
         }
 
-        /* 前の「3本の棒(文字の前)」はやめて、先頭の丸の中に出す */
+        /* 再生中の「3本の棒」は、文字の前ではなく先頭の丸の中に出す */
         body:not(.music-classic) #musicPage .playlist-item.playing .title-text::before {
             content: none;
         }
@@ -19224,7 +19188,7 @@
             }
         }
 
-        /* ═══ 記録リスト(リニューアル): 日ごとにまとめ、1件は「長さ･時刻･グループ」を1行で ═══ */
+        /* ═══ 記録リスト: 日ごとにまとめ、1件は「長さ･時刻･グループ」を1行で ═══ */
         #listPage .list-toolbar-row:not(.selection-row):not(.move-row) {
             gap: 8px;
             flex-wrap: wrap;
@@ -19368,7 +19332,7 @@
             opacity: 0.6;
         }
 
-        /* カードは前と同じ余白･並び。カードどうしのすきまは、いつも同じ */
+        /* カードどうしのすきまは、いつも同じ */
         .history-item.hrec {
             padding: 18px 20px;
             margin-bottom: 15px;
@@ -19886,7 +19850,7 @@
             margin: 2px 0;
         }
 
-        /* 自己ベスト更新の印(積み木のカード。v1.27.5) */
+        /* 自己ベスト更新の印(積み木のカード) */
         .tsumiki-drop-best {
             display: inline-flex;
             align-items: center;
@@ -20150,7 +20114,7 @@
         }
 
 
-        /* ═══ v1.27.7: 文字が…で切れる・2行に割れる所の修正 ═══ */
+        /* ═══ 文字が…で切れる・2行に割れる所の修正 ═══ */
 
         /* 1段に詰めたメニューに名前が入りきらないとき(fitSegs が付ける) */
         body.menu-fit .menu.menu-tight button {
@@ -20209,7 +20173,7 @@
             border-radius: 24px;
         }
 
-        /* ===== 小窓の形をそろえる(v1.27.9) =====
+        /* ===== 小窓の形をそろえる =====
            about・Q&A・暗記カード・積み木/今週/教材/自己ベストは、どれもこの形:
            まわりは暗くぼかし、パネルの色の箱(幅520px・角丸36px)、見出しは左に小さく、× は右 */
         .flashcard-overlay {
@@ -20320,7 +20284,7 @@
             }
         }
 
-        /* 小窓の中の「保存」「キャンセル」「OK」「閉じる」などのボタンの角丸を36pxに(v1.27.9)
+        /* 小窓の中の「保存」「キャンセル」「OK」「閉じる」などのボタンの角丸を36pxに
            高さが72pxより低いので、見た目はピルと同じになる */
         body:not(#_b1):not(#_b2) :is(.custom-confirm-dialog, .about-dialog, .flashcard-modal, .tsumiki-sheet,
             .calendar-day-dialog, .priority-color-dialog, .date-picker-dropdown)
@@ -20328,7 +20292,7 @@
             border-radius: 36px;
         }
 
-        /* ===== 教材(v1.27.9 で見直し) ===== */
+        /* ===== 教材 ===== */
         /* 小窓の中は箱の色が入れかわるので、ボタンと数字の欄は小窓の色(--sheet-bg)にして、カードの上で見えるように */
         .tsumiki-sheet .book-step,
         .tsumiki-sheet .book-done-input {
@@ -20470,7 +20434,7 @@
             color: var(--primary-color-dark);
         }
 
-        /* ===== 小窓の開け閉めの動きをそろえる(v1.27.9) =====
+        /* ===== 小窓の開け閉めの動きをそろえる =====
            開く: まわりの暗いところが0.18秒でふわっと出て、箱が下から上がる
            閉じる: まわりが薄くなりながら、箱は少しだけ下へ沈む(about・Q&A と同じ)
            箱の動きは transform と opacity だけにして、重い描画(積み木を積むなど)は開き終わってから始める */
@@ -20500,7 +20464,7 @@
             }
         }
 
-        /* ===== 確認・入力の小窓をそろえる(v1.28.0) =====
+        /* ===== 確認・入力の小窓をそろえる =====
            - 見出しは太字(700)ではなく 500 に(ほかの小窓と同じ強さ)
            - 「キャンセル」は枠線だけの透明なボタンではなく、2番手のボタンと同じパネル色に
            - スマホでも「キャンセル」「OK」を横に並べる。入りきらないときだけ、OK を上にして2段に */
@@ -20595,7 +20559,7 @@
             }
         }
 
-        /* リストの記録: グループのチップを時刻と同じ行に(v1.28.0) */
+        /* リストの記録: グループのチップを時刻と同じ行に */
         .hrec-compact .hrec-row .hrec-tags-inline {
             margin-top: 0;
             align-self: center;
@@ -20611,13 +20575,13 @@
             margin-top: 6px;
         }
 
-        /* 何もないときの一文は、どのページでも真ん中に(ToDoだけ左に寄っていた。v1.28.0) */
+        /* 何もないときの一文は、どのページでも真ん中に */
         .empty-state {
             text-align: center;
             line-height: 1.7;
         }
 
-        /* ═══ 今週・今月の目標(v1.28.1): タイマーの上に大きく ═══ */
+        /* ═══ 今週・今月の目標: タイマーの上に大きく ═══ */
         .goal-board {
             display: flex;
             flex-direction: column;
@@ -20804,7 +20768,7 @@
             border-color: var(--primary-color-dark);
         }
 
-        /* 計測中も出す自分の文: 開始時刻の上に1行で(v1.28.1) */
+        /* 計測中も出す自分の文: 開始時刻の上に1行で */
         .session-run-custom {
             display: block;
             white-space: pre-line;
@@ -20820,7 +20784,7 @@
             flex-basis: 100%;
         }
 
-        /* ═══ 暗記カードのクイズ(v1.28.1) ═══ */
+        /* ═══ 暗記カードのクイズ ═══ */
         .fcx-quiz {
             position: relative;
             z-index: 5;
