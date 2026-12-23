@@ -21,7 +21,7 @@ const m = navigator.mediaSession.metadata;
 o.push('media ' + (m && m.title));
 for (const a of (m ? m.artwork : [])) {
   const im = new Image(); im.src = a.src; await im.decode().catch(() => { });
-  o.push(`${a.src.split('/').pop()} ${a.sizes} ${a.type} 実物${im.naturalWidth}x${im.naturalHeight} ${(await fetch(a.src)).headers.get('content-type')}`);
+  o.push(`${a.src.split('/').pop()} ${a.sizes} ${a.type} 実物${im.naturalWidth}x${im.naturalHeight}`);
 }
 // 書き出しの中身のキー
 try { o.push('export ' + (typeof collectExportData)); } catch (e) { }
