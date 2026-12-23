@@ -16089,7 +16089,10 @@
             margin: 0 auto 14px;
         }
 
-        body:not(.timer-classic) #timerPage.focus-on .timer {
+        /* 計測中は上に「集中 · 1回目」が出て、すぐ上の .timer-phase のルールのほうが強くなる。
+           始める前と同じ大きさのままにするため、ラベルがあるときも並べて書く(v1.28.1) */
+        body:not(.timer-classic) #timerPage.focus-on .timer,
+        body:not(.timer-classic) #timerPage.focus-on .timer-phase:not(:empty) + .timer {
             font-size: clamp(3.6rem, 21vw, 6rem);
         }
 
@@ -20807,6 +20810,315 @@
             text-align: center;
             line-height: 1.7;
         }
+
+        /* ═══ 今週・今月の目標(v1.28.1): タイマーの上に大きく ═══ */
+        .goal-board {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 4px 0 2px;
+        }
+
+        .goal-board[hidden] {
+            display: none !important;
+        }
+
+        body:not(.timer-classic) #timerPage.active > .goal-board {
+            flex: 0 0 100%;
+            min-width: 0;
+        }
+
+        .goal-board-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            width: 100%;
+            min-height: 0;
+            padding: 10px 22px 12px;
+            border: none;
+            border-radius: 36px;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .goal-board-item:active {
+            transform: scale(0.99);
+        }
+
+        @media (hover: hover) {
+            .light .goal-board-item:hover {
+                background: var(--panel-light);
+            }
+
+            .dark .goal-board-item:hover {
+                background: var(--panel-dark);
+            }
+        }
+
+        .goal-board-label {
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+        }
+
+        .light .goal-board-label {
+            color: var(--primary-color);
+        }
+
+        .dark .goal-board-label {
+            color: var(--primary-color-dark);
+        }
+
+        .goal-board-text {
+            font-size: clamp(1.35rem, 5.4vw, 1.95rem);
+            font-weight: 400;
+            line-height: 1.4;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .light .goal-board-text {
+            color: #323232;
+        }
+
+        .dark .goal-board-text {
+            color: #e8e8e8;
+        }
+
+        /* 2つ並ぶときは、少しだけ小さく */
+        .goal-board-item + .goal-board-item .goal-board-text,
+        .goal-board-item:has(+ .goal-board-item) .goal-board-text {
+            font-size: clamp(1.2rem, 4.8vw, 1.65rem);
+        }
+
+        .goal-board-adds {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .goal-board-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            min-height: 36px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.85rem;
+            opacity: 0.5;
+            cursor: pointer;
+            transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .goal-board-add:hover {
+            opacity: 0.9;
+        }
+
+        .light .goal-board-add:hover {
+            background: var(--panel-light);
+        }
+
+        .dark .goal-board-add:hover {
+            background: var(--panel-dark);
+        }
+
+        /* 計測中は「決める」の小さなボタンはしまう(目標だけ残す) */
+        body.session-running .goal-board-adds {
+            display: none;
+        }
+
+        body.session-running .goal-board.is-empty {
+            display: none !important;
+        }
+
+        /* 設定: 目標の入力欄 */
+        .goal-board-setting-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .goal-board-setting-body[hidden] {
+            display: none;
+        }
+
+        .goal-board-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .goal-board-field[hidden] {
+            display: none;
+        }
+
+        .goal-board-field > span {
+            padding-left: 18px;
+            text-align: left;
+            opacity: 0.7;
+        }
+
+        .goal-board-field input {
+            width: 100%;
+            height: 44px;
+            padding: 0 18px;
+            border: 2px solid transparent;
+            border-radius: 999px;
+            background: var(--panel-light);
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .dark .goal-board-field input {
+            background: var(--panel-dark);
+        }
+
+        .goal-board-field input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .dark .goal-board-field input:focus {
+            border-color: var(--primary-color-dark);
+        }
+
+        /* 計測中も出す自分の文: 開始時刻の上に1行で(v1.28.1) */
+        .session-run-custom {
+            display: block;
+            white-space: pre-line;
+        }
+
+        .session-run-start {
+            display: block;
+            font-size: 0.92em;
+            opacity: 0.8;
+        }
+
+        body:not(.timer-classic) .timer-stage-foot .session-info-wrap:has(.session-run-custom) {
+            flex-basis: 100%;
+        }
+
+        /* ═══ 暗記カードのクイズ(v1.28.1) ═══ */
+        .fcx-quiz {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 85vw;
+            max-width: 400px;
+            margin-top: 16px;
+        }
+
+        .fcx-quiz[hidden] {
+            display: none;
+        }
+
+        .fcx-quiz input {
+            width: 100%;
+            height: 52px;
+            padding: 0 22px;
+            border: 2px solid transparent;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: inherit;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            box-sizing: border-box;
+            user-select: text;
+            -webkit-user-select: text;
+            transition: border-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .fcx-quiz input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .fcx-quiz input:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .fcx-quiz.is-correct input {
+            border-color: var(--primary-color);
+        }
+
+        .fcx-quiz.is-wrong input {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.55);
+            text-decoration: line-through;
+            text-decoration-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .fcx-quiz-mark {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        /* 答え合わせの前も同じ高さを取っておく(押した瞬間に全体が上下に動かないように) */
+        .fcx-quiz-mark {
+            min-height: 24px;
+        }
+
+        .fcx-quiz.is-correct .fcx-quiz-mark {
+            color: var(--primary-color);
+        }
+
+        .fcx-quiz-btns {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .fcx-quiz .fcx-judge-btn {
+            min-height: 46px;
+            padding: 10px 22px;
+            font-size: 0.92rem;
+        }
+
+        .fcx-quiz .fcx-judge-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* クイズでは入力欄とボタンが入るよう、カードを少し低く */
+        .fcx-quiz-mode .fc-card-scene {
+            height: min(240px, 34vh);
+            cursor: default;
+        }
+
+        .fcx-quiz-mode .fc-card-face {
+            font-size: 1.25rem;
+        }
+
+        @media (pointer: coarse) {
+            /* 「Enter で…」はキーボードの話なので、指では出さない(入力欄の下にかぶらないように) */
+            .fcx-quiz-mode .fcx-hint {
+                display: none;
+            }
+        }
     </style>
     <script>
         // カスタムCSS(v1.27.1A)。ほかのスタイルより後ろに置いて、同じ強さなら勝つようにする。
@@ -21650,6 +21962,8 @@
         <div class="editor-hidden-strip" id="editorHiddenStrip"></div>
 
         <div id="timerPage" class="page active">
+            <!-- 今週・今月の目標(設定でONにしたときだけ。押すと書きかえられる) -->
+            <div class="goal-board" id="timerGoalBoard" data-editor-target="goalBoard" hidden></div>
             <!-- 数字と今日の進み具合をひとまとまりに見せる台 -->
             <div class="timer-stage" id="timerStage">
             <div class="timer-wrapper" style="position: relative; display: block; width: 100%;">
@@ -22686,6 +23000,13 @@
                 </div>
                 <div class="setting-note" data-i18n="sessionGreetingNote">止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。</div>
                 <div class="toggle-item">
+                    <span data-i18n="sessionCustomRunning">自分で書いた文を、計測中も出す</span>
+                    <div class="toggle-switch" id="toggleSessionCustomRunning" onclick="toggleSessionCustomRunning()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" data-i18n="sessionCustomRunningNote">タイマーの下に出せる自分の文を、タイマーが動いているあいだも出します。</div>
+                <div class="toggle-item">
                     <span data-i18n="sessionMemoSetting">終えるときに、やったことをメモする</span>
                     <div class="toggle-switch" id="toggleSessionMemo" onclick="toggleSessionMemoSetting()">
                         <div class="toggle-slider"></div>
@@ -22748,6 +23069,41 @@
                     </div>
                 </div>
                 <div class="setting-note" data-i18n="goalSettingNote">タイマーの下に今日の進み具合を小さく出し、グラフ(週・月)に目標の線を引きます。届かない日があっても大丈夫です。</div>
+            </div>
+
+            <!-- 今週・今月の目標(v1.28.1): 自分で書いた目標を、タイマーの上に大きく出す -->
+            <div class="settings-section" id="goalBoardSettingsSection">
+                <h2 data-i18n="goalBoardTitle">今週・今月の目標</h2>
+                <div class="toggle-item">
+                    <span data-i18n="goalBoardToggle">タイマーの上に大きく出す</span>
+                    <div class="toggle-switch" id="toggleGoalBoard" onclick="toggleGoalBoardSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="goal-setting-body goal-board-setting-body" id="goalBoardSettingBody" hidden>
+                    <div class="toggle-item">
+                        <span data-i18n="goalBoardWhich">出す目標</span>
+                        <div class="custom-select" style="width: 150px;">
+                            <select id="goalBoardWhichSelect" onchange="setGoalBoardWhich(this.value)">
+                                <option value="both" data-i18n="goalBoardBoth">今週と今月</option>
+                                <option value="week" data-i18n="goalBoardWeekOnly">今週だけ</option>
+                                <option value="month" data-i18n="goalBoardMonthOnly">今月だけ</option>
+                            </select>
+                            <div class="select-arrow">▾</div>
+                        </div>
+                    </div>
+                    <label class="goal-board-field" id="goalBoardWeekField">
+                        <span data-i18n="goalBoardWeek">今週の目標</span>
+                        <input type="text" id="goalBoardWeekInput" maxlength="60" placeholder="例: 英単語帳を1周する" data-i18n-placeholder="goalBoardWeekPlaceholder"
+                            onchange="saveGoalBoardFromInput('week')" onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); this.blur(); }">
+                    </label>
+                    <label class="goal-board-field" id="goalBoardMonthField">
+                        <span data-i18n="goalBoardMonth">今月の目標</span>
+                        <input type="text" id="goalBoardMonthInput" maxlength="60" placeholder="例: 英検2級の過去問を3回分" data-i18n-placeholder="goalBoardMonthPlaceholder"
+                            onchange="saveGoalBoardFromInput('month')" onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); this.blur(); }">
+                    </label>
+                </div>
+                <div class="setting-note" data-i18n="goalBoardNote">タイマーの上に、自分で決めた目標を大きく出します。</div>
             </div>
 
             <div class="settings-section" id="examSettingsSection">
@@ -23348,6 +23704,13 @@
                 <button type="button" class="fcx-study-ctl" id="fcFlipBtn" onclick="fcToggleFlip()" aria-label="めくる" title="めくる">
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><polyline points="21 3 21 8 16 8"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><polyline points="3 21 3 16 8 16"/></svg>
                 </button>
+            </div>
+            <!-- クイズ(v1.28.1): 答えを入力して答え合わせ。カードは答え合わせのときにめくる -->
+            <div class="fcx-quiz" id="fcQuiz" hidden>
+                <input type="text" id="fcQuizInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                    placeholder="答えを入力" data-i18n-placeholder="fcQuizPlaceholder" aria-label="答え" data-i18n-aria="fcQuizAnswerAria" oninput="fcQuizOnInput()">
+                <div class="fcx-quiz-mark" id="fcQuizMark" aria-live="polite"></div>
+                <div class="fcx-quiz-btns" id="fcQuizBtns"></div>
             </div>
             <div class="fcx-hint" id="fcHint"></div>
         </div>
@@ -23973,6 +24336,22 @@
                     examSettingTitle: '受験カウントダウン',
                     examSettingToggle: '受験までの日数を出す',
                     examSettingNote: 'タイマーの下と、タイマーを押したときに「受験まで あと○日」を出します。名前は「共通テスト」などに変えられます。',
+                    goalBoardTitle: '今週・今月の目標',
+                    goalBoardToggle: 'タイマーの上に大きく出す',
+                    goalBoardWhich: '出す目標',
+                    goalBoardBoth: '今週と今月',
+                    goalBoardWeekOnly: '今週だけ',
+                    goalBoardMonthOnly: '今月だけ',
+                    goalBoardWeek: '今週の目標',
+                    goalBoardMonth: '今月の目標',
+                    goalBoardWeekPlaceholder: '例: 英単語帳を1周する',
+                    goalBoardMonthPlaceholder: '例: 英検2級の過去問を3回分',
+                    goalBoardAddWeek: '今週の目標を決める',
+                    goalBoardAddMonth: '今月の目標を決める',
+                    goalBoardNote: 'タイマーの上に、自分で決めた目標を大きく出します。計測中も出たままです。週(日曜日から)や月が変わると空に戻るので、そのときの目標を決め直せます。タイマーの画面で目標を押しても書きかえられます。',
+                    goalBoardEditor: '今週・今月の目標',
+                    sessionCustomRunning: '自分で書いた文を、計測中も出す',
+                    sessionCustomRunningNote: 'タイマーの下に出せる自分の文(鉛筆のボタンで書く文)を、タイマーが動いているあいだも、開始時刻の上に出します。',
                     examNamePlaceholder: '受験',
                     examNameAria: '名前',
                     examDefaultName: '受験',
@@ -24626,6 +25005,23 @@
                     fcHomeEmpty: 'まだデッキがありません。上の欄に名前を入れて作りましょう',
                     fcDeckNamePlaceholder: '新しいデッキ名(例: 英単語)',
                     fcStudy: '学習',
+                    fcQuiz: 'クイズ',
+                    fcQuizTitle: '答えを入力して、答え合わせをします',
+                    fcQuizPlaceholder: '答えを入力',
+                    fcQuizAnswerAria: '答え',
+                    fcQuizCheck: '答え合わせ',
+                    fcQuizGiveUp: 'わからない',
+                    fcQuizCorrect: '正解',
+                    fcQuizWrong: '不正解',
+                    fcQuizOverride: '合っていたことにする',
+                    fcQuizNext: '次へ',
+                    fcQuizHint: '答えを入力して Enter',
+                    fcQuizNextHint: 'Enter で次へ',
+                    fcQuizCorrectCount: '正解 {n}問',
+                    fcQuizWrongCount: '不正解 {n}問',
+                    fcQuizRetryWrong: 'まちがえた{n}問をもう一度',
+                    fcQuizPerfect: '全問正解!',
+                    fcQuizNoCards: '答え(裏)のあるカードがないので、クイズにできません',
                     fcEditDeck: '編集',
                     fcRenameDeck: 'デッキ名を変更',
                     fcCardsCount: '{n}枚',
@@ -25211,6 +25607,22 @@
                     examSettingTitle: 'Exam countdown',
                     examSettingToggle: 'Show days until the exam',
                     examSettingNote: 'Shows the days left until your exam under the timer and when you tap the timer. You can rename it, e.g. “Finals”.',
+                    goalBoardTitle: 'Weekly & monthly goals',
+                    goalBoardToggle: 'Show big above the timer',
+                    goalBoardWhich: 'Goals to show',
+                    goalBoardBoth: 'Week & month',
+                    goalBoardWeekOnly: 'Week only',
+                    goalBoardMonthOnly: 'Month only',
+                    goalBoardWeek: 'This week',
+                    goalBoardMonth: 'This month',
+                    goalBoardWeekPlaceholder: 'e.g. Finish the word book once',
+                    goalBoardMonthPlaceholder: 'e.g. Do 3 past exam papers',
+                    goalBoardAddWeek: 'Set a goal for this week',
+                    goalBoardAddMonth: 'Set a goal for this month',
+                    goalBoardNote: 'Shows the goals you set in large text above the timer, also while it runs. They clear when a new week (from Sunday) or month starts, so you can set new ones. You can also tap a goal on the timer screen to change it.',
+                    goalBoardEditor: 'Weekly & monthly goals',
+                    sessionCustomRunning: 'Keep your own text while timing',
+                    sessionCustomRunningNote: 'Your own text under the timer (written with the pencil button) also stays while the timer runs, above the start time.',
                     examNamePlaceholder: 'exam',
                     examNameAria: 'Name',
                     examDefaultName: 'exam',
@@ -25814,6 +26226,23 @@
                     fcHomeEmpty: 'No decks yet. Type a name above to create one',
                     fcDeckNamePlaceholder: 'New deck name (e.g. Vocabulary)',
                     fcStudy: 'Study',
+                    fcQuiz: 'Quiz',
+                    fcQuizTitle: 'Type the answer and check it',
+                    fcQuizPlaceholder: 'Type your answer',
+                    fcQuizAnswerAria: 'Answer',
+                    fcQuizCheck: 'Check',
+                    fcQuizGiveUp: "Don't know",
+                    fcQuizCorrect: 'Correct',
+                    fcQuizWrong: 'Wrong',
+                    fcQuizOverride: 'I was right',
+                    fcQuizNext: 'Next',
+                    fcQuizHint: 'Type the answer and press Enter',
+                    fcQuizNextHint: 'Press Enter for the next card',
+                    fcQuizCorrectCount: 'Correct: {n}',
+                    fcQuizWrongCount: 'Wrong: {n}',
+                    fcQuizRetryWrong: 'Retry the {n} you missed',
+                    fcQuizPerfect: 'All correct!',
+                    fcQuizNoCards: 'No cards with an answer (back), so a quiz is not possible',
                     fcEditDeck: 'Edit',
                     fcRenameDeck: 'Rename deck',
                     fcCardsCount: '{n} cards',
@@ -26339,6 +26768,7 @@
                 updateTimerAutoStopDisplays();
                 updateMusicAutoStopUI();
                 applyExamSettingUI();
+                applyGoalBoardSettingUI();
                 ['timer', 'music'].forEach(ctx => { if (autoStopPanelOpen[ctx]) renderAutoStopPanel(ctx); });
                 updateNotifyPermissionUI();
                 if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
@@ -28477,6 +28907,7 @@
                 if (!force && now - goalLastUpdateAt < 5000) return;
                 goalLastUpdateAt = now;
                 updateExamLine();
+                updateGoalBoard(); // 週や月が変わったら、前の目標をしまう
                 updateTodoLine();
                 updateBgReveal();
                 const goalOn = isGoalEnabled();
@@ -28602,6 +29033,117 @@
                 if (!c) return '';
                 const key = c.days === 0 ? 'examLineToday' : c.days === 1 ? 'examLineOne' : 'examLine';
                 return getText(key).replace('{name}', c.name).replace('{n}', c.days);
+            }
+
+            // ── 今週・今月の目標(v1.28.1) ──
+            // 目標は「どの週・どの月のものか」といっしょに保存し、週や月が変わったら空としてあつかう
+            function goalBoardPeriodKey(kind, date = new Date()) {
+                if (kind === 'month') return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                const w = wcalWeekStart(date);
+                return `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, '0')}-${String(w.getDate()).padStart(2, '0')}`;
+            }
+
+            function getGoalBoardText(kind) {
+                const saved = safeJsonParse(getData('goal_board_' + kind) || 'null', null);
+                if (!saved || typeof saved.text !== 'string' || saved.key !== goalBoardPeriodKey(kind)) return '';
+                return saved.text;
+            }
+
+            function setGoalBoardText(kind, text) {
+                text = String(text || '').trim().slice(0, 60);
+                if (text) saveData('goal_board_' + kind, JSON.stringify({ key: goalBoardPeriodKey(kind), text }));
+                else {
+                    localStorage.removeItem('goal_board_' + kind);
+                    setCookie('goal_board_' + kind, '', -1);
+                }
+                applyGoalBoardSettingUI();
+            }
+
+            function isGoalBoardEnabled() {
+                return getData('goal_board_enabled') === 'true';
+            }
+
+            function getGoalBoardWhich() {
+                const v = getData('goal_board_which');
+                return v === 'week' || v === 'month' ? v : 'both';
+            }
+
+            function getGoalBoardKinds() {
+                const which = getGoalBoardWhich();
+                return which === 'both' ? ['month', 'week'] : [which];
+            }
+
+            let goalBoardRendered = '';
+
+            function updateGoalBoard() {
+                const el = document.getElementById('timerGoalBoard');
+                if (!el) return;
+                const on = isGoalBoardEnabled();
+                const parts = on ? getGoalBoardKinds().map(kind => ({ kind, text: getGoalBoardText(kind) })) : [];
+                const sig = currentLanguage + '|' + JSON.stringify(parts);
+                el.hidden = !on;
+                if (sig === goalBoardRendered) return;
+                goalBoardRendered = sig;
+                const set = parts.filter(p => p.text);
+                const empty = parts.filter(p => !p.text);
+                const labelKey = { week: 'goalBoardWeek', month: 'goalBoardMonth' };
+                const addKey = { week: 'goalBoardAddWeek', month: 'goalBoardAddMonth' };
+                el.classList.toggle('is-empty', !set.length);
+                el.innerHTML = set.map(p => `<button type="button" class="goal-board-item" onclick="editGoalBoard('${p.kind}')">`
+                    + `<span class="goal-board-label">${escapeHtml(getText(labelKey[p.kind]))}</span>`
+                    + `<span class="goal-board-text">${escapeHtml(p.text)}</span></button>`).join('')
+                    + (empty.length ? `<div class="goal-board-adds">${empty.map(p => `<button type="button" class="goal-board-add" onclick="editGoalBoard('${p.kind}')">`
+                        + `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+                        + `<span>${escapeHtml(getText(addKey[p.kind]))}</span></button>`).join('')}</div>` : '');
+            }
+
+            async function editGoalBoard(kind) {
+                if (typeof editorModeActive !== 'undefined' && editorModeActive) return; // エディターモードでは、押すと小さな設定が出る
+                const current = getGoalBoardText(kind);
+                const text = await openTextPrompt({
+                    title: getText(kind === 'week' ? 'goalBoardWeek' : 'goalBoardMonth'),
+                    placeholder: getText(kind === 'week' ? 'goalBoardWeekPlaceholder' : 'goalBoardMonthPlaceholder'),
+                    value: current,
+                    allowEmpty: !!current, // 決めてある目標は、空にして消せる
+                    requiredText: '',
+                    maxLength: 60
+                });
+                if (text === null) return;
+                setGoalBoardText(kind, text);
+            }
+
+            function applyGoalBoardSettingUI() {
+                const on = isGoalBoardEnabled();
+                const toggle = document.getElementById('toggleGoalBoard');
+                if (toggle) toggle.classList.toggle('active', on);
+                const body = document.getElementById('goalBoardSettingBody');
+                if (body) body.hidden = !on;
+                const which = getGoalBoardWhich();
+                const sel = document.getElementById('goalBoardWhichSelect');
+                if (sel && sel.value !== which) sel.value = which;
+                ['week', 'month'].forEach(kind => {
+                    const field = document.getElementById(kind === 'week' ? 'goalBoardWeekField' : 'goalBoardMonthField');
+                    if (field) field.hidden = which !== 'both' && which !== kind;
+                    const input = document.getElementById(kind === 'week' ? 'goalBoardWeekInput' : 'goalBoardMonthInput');
+                    if (input && document.activeElement !== input) input.value = getGoalBoardText(kind);
+                });
+                updateGoalBoard();
+            }
+
+            function toggleGoalBoardSetting() {
+                saveData('goal_board_enabled', isGoalBoardEnabled() ? 'false' : 'true');
+                applyGoalBoardSettingUI();
+                if (typeof renderEditorHiddenStrip === 'function') renderEditorHiddenStrip();
+            }
+
+            function setGoalBoardWhich(v) {
+                saveData('goal_board_which', v === 'week' || v === 'month' ? v : 'both');
+                applyGoalBoardSettingUI();
+            }
+
+            function saveGoalBoardFromInput(kind) {
+                const input = document.getElementById(kind === 'week' ? 'goalBoardWeekInput' : 'goalBoardMonthInput');
+                if (input) setGoalBoardText(kind, input.value);
             }
 
             function updateExamLine() {
@@ -30723,11 +31265,12 @@
             // ── タイマー画面の部品の並び(エディターモードでドラッグして入れ替える。v1.27.8) ──
             // 並びは CSS の order で決めるだけで、部品の場所(DOM)は動かさない(ほかの処理が部品の親を前提にしているため)。
             // 「すべて同じ1つの折り返す列」に並べるので、通常/フォーカス・グループ・自動停止は、となり合えば今までどおり1行にまとまる
-            const TIMER_BLOCK_KEYS = ['stage', 'focus', 'group', 'autostop', 'controls'];
+            const TIMER_BLOCK_KEYS = ['goals', 'stage', 'focus', 'group', 'autostop', 'controls'];
             const TIMER_BLOCK_INLINE = { focus: true, group: true, autostop: true };
 
             function getTimerBlockEl(key) {
                 switch (key) {
+                    case 'goals': return document.getElementById('timerGoalBoard');
                     case 'stage': return document.getElementById('timerStage');
                     case 'focus': return document.getElementById('focusModeToggleContainer');
                     case 'group': return document.getElementById('timerGroupInputWrapper');
@@ -37228,8 +37771,28 @@
                 const startMs = Date.parse(getData('studyStartTime') || '');
                 if (!info || !startTime || Number.isNaN(startMs)) return;
                 info.classList.remove('custom-text');
-                info.innerHTML = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(new Date(startMs), new Date())}${timeFixButtonHtml('start')}`;
+                const startHtml = `${escapeHtml(getText('startTime'))}: ${formatSessionEdgeTime(new Date(startMs), new Date())}${timeFixButtonHtml('start')}`;
+                // 自分で書いた文を、計測中も開始時刻の上に出す(設定でONのとき。v1.28.1)
+                const custom = isSessionCustomRunning() ? (getData('session_info_custom_text') || '') : '';
+                info.innerHTML = custom
+                    ? `<span class="session-run-custom">${escapeHtml(custom)}</span><span class="session-run-start">${startHtml}</span>`
+                    : startHtml;
                 applySessionInfoVisibility();
+            }
+
+            function isSessionCustomRunning() {
+                return getData('session_custom_text_running') === 'true';
+            }
+
+            function syncSessionCustomRunningToggle() {
+                const t = document.getElementById('toggleSessionCustomRunning');
+                if (t) t.classList.toggle('active', isSessionCustomRunning());
+            }
+
+            function toggleSessionCustomRunning() {
+                saveData('session_custom_text_running', isSessionCustomRunning() ? 'false' : 'true');
+                syncSessionCustomRunningToggle();
+                if (startTime) renderRunningSessionInfo();
             }
 
             // 終えた直後のセッション情報(開始･終了･学習時間と「終わりの時刻を直す」)
@@ -43242,6 +43805,8 @@
                 // 1日の目標・記録を消えにくくする・最後のバックアップ
                 applyGoalSettingUI();
                 applyExamSettingUI();
+                applyGoalBoardSettingUI();
+                syncSessionCustomRunningToggle();
                 (function () { var t = document.getElementById('fcClassicToggle'); if (t) t.classList.toggle('active', isFcClassic()); })();
                 updateGoalLine(true);
                 applyBackupSettingUI();
@@ -44928,11 +45493,23 @@
                 groupInput: function () {
                     return { title: getText('editorModeGroupInput'), settingsTab: 'records', rows: [{ type: 'toggle', label: getText('emShow'), id: 'toggleGroupInput', key: 'group_input_visible', onToggle: function () { toggleGroupInputVisible(); } }] };
                 },
+                goalBoard: function () {
+                    return {
+                        title: getText('goalBoardEditor'), settingsTab: 'records',
+                        rows: [
+                            { type: 'toggle', label: getText('emShow'), id: 'toggleGoalBoard', key: 'goal_board_enabled', onToggle: function () { toggleGoalBoardSetting(); } },
+                            { type: 'seg', label: getText('goalBoardWhich'), key: 'goal_board_which', options: [{ v: 'both', t: getText('goalBoardBoth') }, { v: 'week', t: getText('goalBoardWeekOnly') }, { v: 'month', t: getText('goalBoardMonthOnly') }], onChange: function (v) { setGoalBoardWhich(v); } },
+                            { type: 'button', label: getText('goalBoardWeek'), onClick: function () { closeEditorMiniMenu(); exitEditorMode(); editGoalBoard('week'); } },
+                            { type: 'button', label: getText('goalBoardMonth'), onClick: function () { closeEditorMiniMenu(); exitEditorMode(); editGoalBoard('month'); } }
+                        ]
+                    };
+                },
                 sessionInfo: function () {
                     return {
                         title: getText('editorModeSessionInfo'), settingsTab: 'timer',
                         rows: [
                             { type: 'toggle', label: getText('emShow'), key: 'session_info_visible', onToggle: function () { toggleSessionInfoVisible(); } },
+                            { type: 'toggle', label: getText('sessionCustomRunning'), id: 'toggleSessionCustomRunning', key: 'session_custom_text_running', onToggle: function () { toggleSessionCustomRunning(); } },
                             { type: 'button', label: getText('sessionInfoEditLabel'), onClick: function () { closeEditorMiniMenu(); openSessionInfoEditor(); } }
                         ]
                     };
@@ -45350,6 +45927,7 @@
                     { label: getText('editorModeGroupInput'), key: 'group_input_visible', toggleFn: function () { toggleGroupInputVisible(); } },
                     { label: getText('autoStopMenuBtnSetting'), key: 'feature_auto_stop_menu_btn', toggleFn: function () { toggleAutoStopMenuBtnSetting(); } },
                     { label: getText('editorModeSessionInfo'), key: 'session_info_visible', toggleFn: function () { toggleSessionInfoVisible(); } },
+                    { label: getText('goalBoardEditor'), key: 'goal_board_enabled', toggleFn: function () { toggleGoalBoardSetting(); } },
                     { label: getText('emTodoLine'), key: 'feature_todo_timer_line', toggleFn: function () { toggleTodoTimerLine(); } },
                     { label: getText('showClock'), key: 'feature_clock', toggleFn: function () { toggleClockSetting(); } },
                     { label: getText('themeToggleBtnSetting'), key: 'feature_theme_toggle_btn', toggleFn: function () { toggleThemeToggleBtnSetting(); } },
@@ -49598,6 +50176,10 @@
                     + '<div class="fcx-toolbar">'
                     + '<button type="button" class="primary" onclick="fcOpenCardForm(null)">＋ ' + getText('fcAddCard') + '</button>'
                     + '<button type="button" class="secondary" onclick="startFlashcardViewer(fcCurrentGroupId)"' + (n ? '' : ' disabled') + '>' + getText('fcStudy') + '</button>'
+                    + (function () {
+                        var canQuiz = group.cards.some(fcIsQuizCard);
+                        return '<button type="button" class="secondary" onclick="startFlashcardViewer(fcCurrentGroupId, true)" title="' + escapeHtml(getText(canQuiz || !n ? 'fcQuizTitle' : 'fcQuizNoCards')) + '"' + (canQuiz ? '' : ' disabled') + '>' + getText('fcQuiz') + '</button>';
+                    })()
                     + '<button type="button" class="secondary" onclick="shuffleFlashcards()"' + (n > 1 ? '' : ' disabled') + '>' + getText('fcShuffleOrder') + '</button>'
                     + '</div>'
                     + '<div id="fcCardFormWrap">' + (fcFormOpen ? fcBuildCardFormHtml() : '') + '</div>'
@@ -50314,6 +50896,11 @@
                 if (t) t.classList.toggle('active', next);
             }
 
+            // 前の学習画面の設定は「学習」だけ。クイズはいつも今の画面で
+            function fcClassicNow() {
+                return isFcClassic() && !(fcStudy && fcStudy.quiz);
+            }
+
             var fcSwipeDx = -100;
             var fcSwipeDy = 0;
 
@@ -50335,28 +50922,29 @@
             }
 
             // 1周ぶんの出題順(シャッフル時は全カードを1回ずつ、数式は毎回作り直す)
-            function fcBuildStudyQueue(group) {
-                var source = group.cards.slice();
+            function fcBuildStudyQueue(group, quiz) {
+                var source = quiz ? group.cards.filter(fcIsQuizCard) : group.cards.slice();
                 if (getFcRandomOrder()) fcShuffleArray(source);
                 return source.map(fcMakeStudyCard);
             }
 
-            function startFlashcardViewer(groupId) {
+            function startFlashcardViewer(groupId, quiz) {
                 fcEnsureData();
                 var group = fcFindGroup(groupId);
                 if (!group || group.cards.length === 0) return;
+                if (quiz && !group.cards.some(fcIsQuizCard)) return;
                 // 画像のあるデッキは、先に読んでから始める(少しだけ待つ。読めなくても始める)
                 var needImages = group.cards.some(function (c) { return fcCardImageIds(c).some(function (id) { return !fcImgUrls[id]; }); });
                 if (needImages && !startFlashcardViewer._loading) {
                     startFlashcardViewer._loading = true;
                     fcPreloadGroupImages(group).catch(function () { }).then(function () {
                         startFlashcardViewer._loading = false;
-                        startFlashcardViewer(groupId);
+                        startFlashcardViewer(groupId, quiz);
                     });
                     return;
                 }
                 if (startFlashcardViewer._loading) return;
-                fcStudy = { groupId: groupId, queue: fcBuildStudyQueue(group), index: 0, flipped: false, swiping: false, ended: false, results: {}, retry: false };
+                fcStudy = { groupId: groupId, queue: fcBuildStudyQueue(group, !!quiz), index: 0, flipped: false, swiping: false, ended: false, results: {}, retry: false, quiz: !!quiz, quizState: null };
                 closeFlashcardModal();
                 document.getElementById('fcViewerOverlay').classList.add('show');
                 lockBodyScroll();
@@ -50369,6 +50957,10 @@
                 if (!overlay.classList.contains('show')) return;
                 overlay.classList.remove('show');
                 unlockBodyScroll();
+                overlay.classList.remove('fcx-quiz-mode');
+                if (window.fcSyncViewport) window.fcSyncViewport();
+                var quizInput = document.getElementById('fcQuizInput');
+                if (quizInput) quizInput.blur();
                 var groupId = fcStudy && fcStudy.groupId;
                 fcStudy = null;
                 // 閉じたら学習していたデッキの画面に戻る
@@ -50389,20 +50981,24 @@
                 var pad = function (n) { return String(n).padStart(2, '0'); };
 
                 var controls = document.getElementById('fcStudyControls');
-                if (controls) controls.hidden = isFcClassic() || fcStudy.ended;
-                document.getElementById('fcViewerOverlay').classList.toggle('fcx-classic', isFcClassic());
+                if (controls) controls.hidden = fcClassicNow() || fcStudy.ended;
+                document.getElementById('fcViewerOverlay').classList.toggle('fcx-classic', fcClassicNow());
                 var progress = document.getElementById('fcProgress');
                 if (progress) {
-                    progress.hidden = isFcClassic() || fcStudy.ended;
+                    progress.hidden = fcClassicNow() || fcStudy.ended;
                     document.getElementById('fcProgressFill').style.width = (total ? fcStudy.index / total * 100 : 0) + '%';
                 }
                 end.classList.remove('fcx-end-result');
+                document.getElementById('fcViewerOverlay').classList.toggle('fcx-quiz-mode', !!fcStudy.quiz);
+                if (controls && fcStudy.quiz) controls.hidden = true;
+                var quizBox = document.getElementById('fcQuiz');
+                if (quizBox) quizBox.hidden = !fcStudy.quiz || fcStudy.ended;
                 if (fcStudy.ended) {
                     document.getElementById('fcViewerCounter').textContent = pad(total) + ' / ' + pad(total);
                     scene.style.display = 'none';
                     noFlip.style.display = 'none';
                     end.style.display = 'flex';
-                    if (!isFcClassic() && fcRenderStudyResult(end)) {
+                    if (!fcClassicNow() && fcRenderStudyResult(end)) {
                         hint.textContent = '';
                         return;
                     }
@@ -50441,6 +51037,7 @@
                     noFlip.classList.toggle('fcx-has-img', !!card.frontImage);
                     fcHydrateImages(noFlip);
                 }
+                if (fcStudy.quiz) fcQuizReset();
                 fcUpdateStudyHint();
             }
 
@@ -50455,7 +51052,11 @@
                 var card = fcStudy && fcStudy.queue[fcStudy.index];
                 var hint = document.getElementById('fcHint');
                 if (!card) { hint.textContent = ''; return; }
-                if (isFcClassic()) {
+                if (fcStudy.quiz) {
+                    hint.textContent = getText(fcStudy.quizState ? 'fcQuizNextHint' : 'fcQuizHint');
+                    return;
+                }
+                if (fcClassicNow()) {
                     hint.textContent = card.flip && !fcStudy.flipped ? getText('fcTapHint') : getText('fcSwipeHint');
                     return;
                 }
@@ -50504,7 +51105,7 @@
                 fcSwipeDx = known ? 100 : -100; fcSwipeDy = 0;
                 if (card.flip) {
                     fcStudy.results[fcStudy.index] = known ? 'known' : 'unknown';
-                    fcShowJudgeStamp(known);
+                    if (!fcStudy.quiz) fcShowJudgeStamp(known);
                 }
                 fcDoSwipeOut(document.getElementById(card.flip ? 'fcCardScene' : 'fcNoFlipContent'));
             }
@@ -50530,7 +51131,7 @@
                 if (!judged) return false;
                 var pct = Math.round(known / judged * 100);
                 // デッキ全部を通したときだけ、前回の結果として残す
-                if (!fcStudy.retry && !fcStudy.resultSaved) {
+                if (!fcStudy.retry && !fcStudy.resultSaved && !fcStudy.quiz) {
                     var group = fcFindGroup(fcStudy.groupId);
                     if (group) {
                         group.lastResult = { known: known, total: judged, at: Date.now() };
@@ -50539,13 +51140,14 @@
                     fcStudy.resultSaved = true;
                 }
                 end.classList.add('fcx-end-result');
+                var q = fcStudy.quiz;
                 var retry = unknown
-                    ? '<button type="button" class="primary" onclick="fcRetryUnknown()">' + getText('fcRetryUnknown').replace('{n}', unknown) + '</button>'
+                    ? '<button type="button" class="primary" onclick="fcRetryUnknown()">' + getText(q ? 'fcQuizRetryWrong' : 'fcRetryUnknown').replace('{n}', unknown) + '</button>'
                     : '';
-                end.innerHTML = '<div class="fcx-end-title">' + getText(unknown ? 'fcEndTitle' : 'fcEndPerfect') + '</div>'
+                end.innerHTML = '<div class="fcx-end-title">' + getText(unknown ? 'fcEndTitle' : (q ? 'fcQuizPerfect' : 'fcEndPerfect')) + '</div>'
                     + '<div class="fcx-result-pct">' + pct + '<span style="font-size:1rem; margin-left:2px;">%</span></div>'
                     + '<div class="fcx-result-bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>'
-                    + '<div class="fcx-result-counts"><span>' + getText('fcKnownCount').replace('{n}', known) + '</span><span>' + getText('fcUnknownCount').replace('{n}', unknown) + '</span>'
+                    + '<div class="fcx-result-counts"><span>' + getText(q ? 'fcQuizCorrectCount' : 'fcKnownCount').replace('{n}', known) + '</span><span>' + getText(q ? 'fcQuizWrongCount' : 'fcUnknownCount').replace('{n}', unknown) + '</span>'
                     + '</div>'
                     + '<div class="fcx-end-actions fcx-end-actions-col">' + retry
                     + '<div class="fcx-end-actions-row">'
@@ -50574,6 +51176,141 @@
                 fcRenderCardNoTransition();
             }
 
+            // ── クイズ(v1.28.1) ──
+            (function initFcQuizBox() {
+                var box = document.getElementById('fcQuiz');
+                if (box) box.addEventListener('pointerdown', function (e) {
+                    // ボタンを押したときに入力欄からフォーカスが外れると、スマホのキーボードが閉じて画面が跳ねる
+                    if (e.target.closest && e.target.closest('button')) e.preventDefault();
+                });
+                // スマホのキーボードが開いたら、見えている高さに学習画面を合わせる(入力欄とボタンが隠れないように)
+                var vv = window.visualViewport;
+                window.fcSyncViewport = function () {
+                    var o = document.getElementById('fcViewerOverlay');
+                    if (!o) return;
+                    var on = vv && o.classList.contains('show') && o.classList.contains('fcx-quiz-mode') && vv.height < window.innerHeight - 40;
+                    o.style.top = on ? vv.offsetTop + 'px' : '';
+                    o.style.height = on ? vv.height + 'px' : '';
+                    o.style.bottom = on ? 'auto' : '';
+                };
+                if (vv) {
+                    vv.addEventListener('resize', window.fcSyncViewport);
+                    vv.addEventListener('scroll', window.fcSyncViewport);
+                }
+            })();
+
+            // 答え(裏)の文字があるカードと、数式のカードだけを出す
+            function fcIsQuizCard(c) {
+                return !!c && (c.type === 'math' || !!String(c.back || '').trim());
+            }
+
+            // くらべるときは、全角/半角・大文字/小文字・空白・最後の句読点の違いを気にしない
+            function fcQuizNormalize(str) {
+                return String(str || '').normalize('NFKC').toLowerCase()
+                    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+                    .replace(/\s+/g, '')
+                    .replace(/\^/g, '') // 「r^2」と「r²」を同じに(² は NFKC で 2 になる)
+                    .replace(/[。．.、,，!！?？]+$/, '');
+            }
+
+            // 裏に答えを何行か書いたときや「A ／ B」「A / B」と書いたときは、どれを答えても正解
+            function fcQuizAnswers(back) {
+                var text = String(back || '');
+                var list = [text];
+                text.split(/\n|／|\s\/\s/).forEach(function (a) { if (a.trim()) list.push(a); });
+                return list;
+            }
+
+            function fcQuizIsCorrect(input, card) {
+                var given = String(input || '');
+                if (card.original && card.original.type === 'math') {
+                    var a = Number(given.normalize('NFKC').replace(/[\s,]/g, '').replace(/[\u2212\u2010-\u2015\u30fc]/g, '-'));
+                    var b = Number(card.back);
+                    if (Number.isFinite(a) && Number.isFinite(b)) return Math.abs(a - b) < 1e-6;
+                }
+                var n = fcQuizNormalize(given);
+                if (!n) return false;
+                return fcQuizAnswers(card.back).some(function (ans) { return fcQuizNormalize(ans) === n; });
+            }
+
+            function fcQuizReset() {
+                fcStudy.quizState = null;
+                var input = document.getElementById('fcQuizInput');
+                var box = document.getElementById('fcQuiz');
+                if (box) box.classList.remove('is-correct', 'is-wrong', 'is-checked');
+                if (input) {
+                    input.value = '';
+                    input.readOnly = false;
+                    // 指で使っているときも、すぐ打てるように(キーボードを開いたままカードを進められる)
+                    setTimeout(function () { if (fcStudy && fcStudy.quiz && !fcStudy.quizState) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } }, 60);
+                }
+                fcQuizRenderState();
+            }
+
+            function fcQuizOnInput() {
+                if (!fcStudy || fcStudy.quizState) return;
+                var btn = document.getElementById('fcQuizCheckBtn');
+                if (btn) btn.disabled = !document.getElementById('fcQuizInput').value.trim();
+            }
+
+            function fcQuizRenderState() {
+                var st = fcStudy && fcStudy.quizState;
+                var box = document.getElementById('fcQuiz');
+                var mark = document.getElementById('fcQuizMark');
+                var btns = document.getElementById('fcQuizBtns');
+                if (!box || !mark || !btns) return;
+                box.classList.toggle('is-checked', !!st);
+                box.classList.toggle('is-correct', !!(st && st.correct));
+                box.classList.toggle('is-wrong', !!(st && !st.correct));
+                if (!st) {
+                    mark.innerHTML = '';
+                    btns.innerHTML = '<button type="button" class="fcx-judge-btn" onclick="fcQuizGiveUp()">' + escapeHtml(getText('fcQuizGiveUp')) + '</button>'
+                        + '<button type="button" class="fcx-judge-btn known" id="fcQuizCheckBtn" onclick="fcQuizCheck()" disabled>' + escapeHtml(getText('fcQuizCheck')) + '</button>';
+                    fcQuizOnInput();
+                    return;
+                }
+                var icon = st.correct
+                    ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>'
+                    : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+                mark.innerHTML = icon + '<span>' + escapeHtml(getText(st.correct ? 'fcQuizCorrect' : 'fcQuizWrong')) + '</span>';
+                btns.innerHTML = (!st.correct && st.answer ? '<button type="button" class="fcx-judge-btn" onclick="fcQuizOverride()">' + escapeHtml(getText('fcQuizOverride')) + '</button>' : '')
+                    + '<button type="button" class="fcx-judge-btn known" onclick="fcQuizNext()">' + escapeHtml(getText('fcQuizNext')) + '</button>';
+            }
+
+            function fcQuizReveal(answer, correct) {
+                if (!fcStudy || !fcStudy.quiz || fcStudy.quizState || fcStudy.swiping || fcStudy.ended) return;
+                fcStudy.quizState = { answer: answer, correct: correct };
+                var input = document.getElementById('fcQuizInput');
+                if (input) input.readOnly = true; // 打った答えはそのまま見せる(キーボードも閉じない)
+                if (!fcStudy.flipped) fcToggleFlip(-100, 0);
+                fcQuizRenderState();
+                fcUpdateStudyHint();
+            }
+
+            function fcQuizCheck() {
+                if (!fcStudy || !fcStudy.quiz || fcStudy.quizState) return;
+                var input = document.getElementById('fcQuizInput');
+                var answer = input ? input.value.trim() : '';
+                if (!answer) { if (input) input.focus(); return; }
+                fcQuizReveal(answer, fcQuizIsCorrect(answer, fcStudy.queue[fcStudy.index]));
+            }
+
+            function fcQuizGiveUp() {
+                fcQuizReveal('', false);
+            }
+
+            // 書き方がちがうだけで合っていたとき(漢字とひらがな・言いかえなど)
+            function fcQuizOverride() {
+                if (!fcStudy || !fcStudy.quizState) return;
+                fcStudy.quizState.correct = true;
+                fcQuizRenderState();
+            }
+
+            function fcQuizNext() {
+                if (!fcStudy || !fcStudy.quizState || fcStudy.swiping) return;
+                fcJudge(fcStudy.quizState.correct);
+            }
+
             function fcCalcFlipAxis(dx, dy) {
                 var dist = Math.sqrt(dx * dx + dy * dy) || 1;
                 return { ax: -dy / dist, ay: dx / dist };
@@ -50600,7 +51337,7 @@
                     fcUpdateStudyHint();
                     return;
                 }
-                if (!isFcClassic()) {
+                if (!fcClassicNow()) {
                     // 「わかった / まだ」を選ばずに次へ進めないようにする
                     var back = fcCalcFlipAxis(fcSwipeDx, fcSwipeDy);
                     fcStudy.flipAxis = back;
@@ -50653,7 +51390,7 @@
             function fcRestartStudy() {
                 var group = fcStudy && fcFindGroup(fcStudy.groupId);
                 if (!group || !group.cards.length) { closeFlashcardViewer(); return; }
-                fcStudy.queue = fcBuildStudyQueue(group);
+                fcStudy.queue = fcBuildStudyQueue(group, fcStudy.quiz);
                 fcStudy.index = 0;
                 fcStudy.flipped = false;
                 fcStudy.ended = false;
@@ -50669,10 +51406,10 @@
                 if (overlay.dataset.fcBound) return;
                 overlay.dataset.fcBound = 'true';
                 var startX = 0, startY = 0, started = false;
-                var NO_GESTURE = 'button, .fcx-study-controls, .fc-viewer-header';
+                var NO_GESTURE = 'button, input, .fcx-study-controls, .fcx-quiz, .fc-viewer-header';
                 function handleStart(x, y, target) {
-                    started = !(target && target.closest(NO_GESTURE));
-                    if (started && !isFcClassic()) started = fcIsOnCard(x, y);
+                    started = !(target && target.closest(NO_GESTURE)) && !(fcStudy && fcStudy.quiz);
+                    if (started && !fcClassicNow()) started = fcIsOnCard(x, y);
                     startX = x; startY = y;
                 }
                 // 前の学習画面は今までどおり画面のどこでも。新しい学習画面はカードの上だけ
@@ -50732,6 +51469,16 @@
 
             document.addEventListener('keydown', function (e) {
                 var studyOpen = document.getElementById('fcViewerOverlay').classList.contains('show');
+                if (studyOpen && fcStudy && fcStudy.quiz) {
+                    if (e.key === 'Escape') { e.preventDefault(); closeFlashcardViewer(); return; }
+                    // 日本語入力の変換を決める Enter では進めない
+                    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+                    if (e.target && e.target.closest && e.target.closest('button')) return; // ボタンはそのボタンを押す
+                    e.preventDefault();
+                    if (fcStudy.ended) { fcRestartStudy(); return; }
+                    if (fcStudy.quizState) fcQuizNext(); else fcQuizCheck();
+                    return;
+                }
                 if (studyOpen && fcStudy) {
                     if (e.key === 'Escape') { e.preventDefault(); closeFlashcardViewer(); return; }
                     if (e.key === 'Backspace') { e.preventDefault(); fcPrevCard(); return; }
