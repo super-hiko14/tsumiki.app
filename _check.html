@@ -95,16 +95,19 @@ function compare() {
   const c = window.__cmp; if (!c) return;
   const [a, b] = start.map(([ref, scene]) => c[`${ref.slice(0, 7)} ${scene}`]);
   if (!a || !b) return;
+  let same = 0;
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const x = a[k] || [], y = b[k] || [];
     const sy = new Map(), sx = new Map();
     y.forEach(r => sy.set(r, (sy.get(r) || 0) + 1)); x.forEach(r => sx.set(r, (sx.get(r) || 0) + 1));
     const da = x.filter(r => { const n = sy.get(r) || 0; if (n) { sy.set(r, n - 1); return false; } return true; });
     const db = y.filter(r => { const n = sx.get(r) || 0; if (n) { sx.set(r, n - 1); return false; } return true; });
+    if (!da.length && !db.length) { same++; continue; }
     log(`${k}: ${x.length}/${y.length} 部品, ちがい ${da.length}/${db.length}`);
-    da.slice(0, 3).forEach(r => log('   - ' + r.slice(0, 330)));
-    db.slice(0, 3).forEach(r => log('   + ' + r.slice(0, 330)));
+    da.slice(0, 3).forEach(r => log('   - ' + r.slice(0, 200)));
+    db.slice(0, 3).forEach(r => log('   + ' + r.slice(0, 200)));
   }
+  log(`同じ画面: ${same}`);
 }
 
 const wait = ms => new Promise(r => setTimeout(r, ms));

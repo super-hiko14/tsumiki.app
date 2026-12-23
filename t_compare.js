@@ -1,7 +1,7 @@
 // 1つの版のいろいろな画面を順に開き、見えている部品の位置と見た目を文字列にして返す(版どうしの見比べ用)
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const out = {};
-const SKIP = /clock|loadingOverlay|statsPage|undoBar\b/;
+const SKIP = /clock|loadingOverlay|statsPage|undoBar\b|editorAddDropdown/;
 function snap() {
   const rows = [];
   const walk = (el, path) => {
