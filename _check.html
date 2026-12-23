@@ -130,6 +130,10 @@ async function run(f, scene, box) {
     if (code) { const r = await w.eval('(async()=>{' + code + '\n})()'); if (r !== undefined) log(`[${f.title}] ${typeof r === 'string' ? r : JSON.stringify(r)}`); await wait(700); }
     if (!H) { f.height = d.documentElement.scrollHeight; await wait(700); f.height = d.documentElement.scrollHeight; }
     box.style.height = f.height * sc + 'px';
+    if (q.get('off')) { // 長いページを、同じ高さの列に切って並べる(画像を撮るとき)
+      const off = +q.get('off').split(',')[[...wrapEl.children].indexOf(box)], ch = +q.get('ch');
+      box.style.height = ch + 'px'; f.style.marginTop = -off * sc + 'px';
+    }
     log(`[${f.title}] scrollH=${d.documentElement.scrollHeight} scrollW=${d.documentElement.scrollWidth}/${W}`);
   } catch (e) { log(`[${f.title}] run: ${e.stack}`); }
   if (++done === total) { compare(); document.title = 'done'; log('ALL DONE'); }

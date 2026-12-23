@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ツミキapp 公開前のお試し</title>
+</head>
+<body>
+<script>
+// 公開前のお試し用(本番には入れない)。この場所に記録がまだなければ、見本の記録を入れてからアプリを開く。
+// 本番の tsumiki.app の記録には触らない(別の場所なので)
+function seed() {
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const groups = ['数学', '英語', '物理', '化学', '国語', ''];
+  const hist = [];
+  const now = new Date();
+  const n = { many: 420, few: 6, none: 0 }['many'];
+  for (let d = n; d >= 0; d--) {
+    if (d > 3 && rnd() < 0.3) continue;
+    const times = d === 0 ? 3 : 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < times; k++) {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, (d === 0 ? 0 : 9) + k * 3, Math.floor(rnd() * 50));
+      const dur = (d === 0 ? 20 : 30 + Math.floor(rnd() * 90)) * 60000;
+      if (start.getTime() + dur > now.getTime()) continue;
+      hist.push({ start: start.toISOString(), end: new Date(start.getTime() + dur).toISOString(), duration: dur, group: groups[Math.floor(Math.pow(rnd(), 1.5) * 6)], pauses: [] });
+    }
+  }
+  const set = (k, v) => localStorage.setItem(k, v);
+  set('studyHistory', JSON.stringify(hist));
+  set('app_language', 'ja');
+  set('mode', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  set('theme', 'blue');
+  set('graph_enabled', 'true');
+  set('graph_location', 'stats');
+  set('tutorial_completed', 'true');
+  set('tutorial_welcome_dismissed', 'true');
+  set('books', JSON.stringify([{ id: 'b1', name: '青チャート', total: 300, done: 120 }, { id: 'b2', name: '英単語帳', total: 1900, done: 640 }]));
+}
+if (!localStorage.getItem('studyHistory')) seed();
+location.replace('https://raw.githack.com/super-hiko14/tsumiki.app/claude/stats-cleanup/index.html');
+</script>
+</body>
+</html>
