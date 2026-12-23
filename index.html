@@ -23774,7 +23774,6 @@
             let currentPauseStartIso = null;
             let timerInterval = null;
             let isPaused = false;
-            const DAY_MS = 24 * 60 * 60 * 1000;
             const HISTORY_TIMELINE_CUTOFF = new Date('2026-04-22T00:00:00');
             let selectedItems = new Set();
             let selectedManagedGroups = new Set();
@@ -23783,7 +23782,6 @@
             let musicFiles = [];
             let musicPlaylists = [];
             let currentPlaylistId = 'default';
-            let _renamingPlaylistId = null;
             let playlistWarningKey = '';
             let playlistSelectMode = false;
             let selectedMusicItems = new Set();
@@ -27044,9 +27042,7 @@
             });
 
             document.getElementById('aboutCloseBtn')?.addEventListener('click', hideAboutModal);
-            document.getElementById('aboutOkBtn')?.addEventListener('click', hideAboutModal);
             document.getElementById('qaCloseBtn')?.addEventListener('click', hideQAModal);
-            document.getElementById('qaOkBtn')?.addEventListener('click', hideQAModal);
 
             // Esc キーで閉じる
             document.addEventListener('keydown', (e) => {
@@ -30113,23 +30109,13 @@
                 pill.setAttribute('aria-label', text);
             }
 
-            function isHistoryListVisible() {
-                return getMenuVisibility().list;
-            }
-
             function applyHistoryListVisibility() {
                 rebuildMenu();
-            }
-
-            function syncHistoryListToggle() {
-                const t = document.getElementById('toggleHistoryList');
-                if (t) t.classList.toggle('active', isHistoryListVisible());
             }
 
             function toggleHistoryListVisible() {
                 setMenuItemVisible('list', !getMenuVisibility().list);
                 applyHistoryListVisibility();
-                syncHistoryListToggle();
             }
 
             function toggleMenuPageVisibility(key) {
@@ -30862,7 +30848,6 @@
                 if (isStopMusicOnTimerEndEnabled()) {
                     const audio = document.getElementById('audioPlayer');
                     if (audio) {
-                        userInitiatedPause = true;
                         audio.pause();
                         updatePlayPauseUI(false);
                     }
@@ -32412,7 +32397,6 @@
                 if (!target) return;
                 const reopen = isPlaylistManagerOpen();
                 closePlaylistManager();
-                _renamingPlaylistId = playlistId;
                 const currentName = target.name || getText('playlist');
                 const name = await openTextPrompt({
                     title: getText('renamePlaylist'),
@@ -32422,7 +32406,6 @@
                     okLabel: getText('saveButton'),
                     validate: (v) => musicPlaylists.some(p => p.id !== playlistId && (p.name || '').trim() === v) ? getText('playlistNameExists') : ''
                 });
-                _renamingPlaylistId = null;
                 if (name !== null && musicPlaylists.includes(target)) {
                     target.name = name;
                     persistPlaylists();
@@ -32613,12 +32596,9 @@
             })();
 
             // 曲名の変更
-            let _renamingIndex = null;
-
             async function startRename(index) {
                 const track = musicFiles[index];
                 if (!track) return;
-                _renamingIndex = index;
                 const currentTitle = track.title || '';
                 const name = await openTextPrompt({
                     title: getText('renameSong'),
@@ -32632,7 +32612,6 @@
                     track.title = normalizeMusicTitle(name);
                     savePlaylist();
                 }
-                _renamingIndex = null;
                 loadPlaylist();
             }
             document.getElementById('playlistManagerOverlay')?.addEventListener('click', (e) => {
@@ -32680,7 +32659,6 @@
                     return;
                 }
 
-                userInitiatedPause = false;
                 currentMusicIndex = index;
 
                 if (track.spotifyUri) {
@@ -32860,8 +32838,6 @@
             }
 
             // 再生/一時停止UIの同期用ヘルパー
-            let userInitiatedPause = false; // ユーザー操作による一時停止かどうかのフラグ
-
             function updatePlayPauseUI(isPlaying) {
                 const playImg = document.getElementById('playIconImg');
                 if (playImg) {
@@ -32905,7 +32881,6 @@
                 if (!audio) return;
 
                 if (audio.paused) {
-                    userInitiatedPause = false;
                     if (!musicFiles.length) {
                         updatePlayPauseUI(false);
                         return;
@@ -32926,7 +32901,6 @@
                         });
                     }
                 } else {
-                    userInitiatedPause = true;
                     audio.pause();
                     clearMusicResumeState();
                     updatePlayPauseUI(false);
@@ -33042,7 +33016,6 @@
             const timeDurationEl = document.getElementById('timeDuration');
             let seekDragging = false;
             const volumeBtn = document.getElementById('volumeBtn');
-            const volumeBtnImg = document.getElementById('volumeBtnImg');
             const volumeSlider = document.getElementById('volumeSlider');
 
             function formatAudioTime(msOrSec) {
@@ -35758,11 +35731,9 @@
 
             // 1日を選ぶ日付ピッカー(1日の記録･試験日･手動の記録･本の期限)。
             // ToDoの日付は、日付パネル(buildDateEditorHtml)の中のカレンダーで選ぶ。選んだ日はどちらも selectedDate に入れておく
-            let currentDatePicker = null;  // 'dailyTimeline' | 'exam' | 'manual' | 'bookDeadline'
             let selectedDate = { start: null, end: null, calendarEnd: null, multi: [], calendarMulti: [], editStart: null, editEnd: null, editMulti: [] };
 
             function openDatePicker(type) {
-                currentDatePicker = type;
                 const dropdown = document.getElementById('commonDatePicker');
                 const overlay = document.getElementById('datePickerOverlay');
 
@@ -36091,8 +36062,6 @@
             }
 
             function renderCalendarDayTodos(date) {
-                // ローカル日付を 'YYYY-MM-DD' 形式で生成(toISOString() はUTC変換で日付がずれる)
-                const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
                 let todos = getData('todos');
                 todos = todos ? JSON.parse(todos) : [];
 
@@ -36117,8 +36086,6 @@
                 if (dayTodos.length === 0) {
                     todosDiv.innerHTML = `<div style="opacity: 0.7; text-align: center; padding: 20px;">${getText('noTodosOnThisDay')}</div>`;
                 } else {
-                    const todoV2Enabled = true;
-
                     todosDiv.innerHTML = dayTodos.map(todo => {
                         const index = todo._index;
                         const state = getCalendarTodoCheckState(todo, date);
@@ -38649,28 +38616,6 @@
                 if (!ICON_STYLES.includes(style)) return;
                 saveData('icon_style', style);
                 applyIconStyle();
-            }
-
-            // 形: いまは 'round'(まるい)だけ。v1.27.0H で「ドット」を、v1.27.0L で「線」をなくした。
-            // 前にどちらかにしていた人も、まるいにもどる(設定の欄も出さない)
-            const SHAPE_STYLES = ['round'];
-
-            function getShapeStyle() {
-                const v = getData('shape_style');
-                return SHAPE_STYLES.includes(v) ? v : 'round';
-            }
-
-            function applyShapeStyle() {
-                const style = getShapeStyle();
-                document.body.classList.toggle('shape-line', style === 'line');
-                const select = document.getElementById('shapeStyleSelect');
-                if (select) select.value = style;
-            }
-
-            function setShapeStyle(style) {
-                if (!SHAPE_STYLES.includes(style)) return;
-                saveData('shape_style', style);
-                applyShapeStyle();
             }
 
             function isGroupColorEnabled() {
@@ -43443,8 +43388,6 @@
                 migrateMenuFitSetting();
                 applyMenuFit();
                 const mode = getData('menu_mode') || 'normal';
-                const display = getData('menu_display') || 'text';
-                const fixed = getData('menu_fixed') === 'true';
                 const wideOverflow = getData('menu_wide_overflow') === 'true';
                 const breakEnabled = isMenuBreakEnabled();
 
@@ -43647,7 +43590,6 @@
                 if (typeof applyMusicClassic === 'function') applyMusicClassic();
                 applyAutoStopCompact();
                 applyHistoryListVisibility();
-                syncHistoryListToggle();
 
                 // ホバーできない端末では鉛筆ボタンの代わりにテキストのタップで編集を開く
                 if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
@@ -43789,7 +43731,6 @@
                 updateTodoLine();
                 applyTodoFeatureSettings();
                 applyIconStyle(); // デフォルトはこれまでどおり
-                applyShapeStyle(); // デフォルトはまるい
                 if (isGroupColorEnabled()) { // デフォルトON
                     const toggle = document.getElementById('toggleGroupColors');
                     if (toggle) toggle.classList.add('active');
@@ -43823,7 +43764,6 @@
                 }
                 applyMusicResumeWindowSetting();
 
-                initEditorMode();
                 initAutoHeight();
 
                 const loopImg = document.getElementById('loopBtnImg');
@@ -43845,8 +43785,6 @@
                 }
 
                 const audioEl = document.getElementById('audioPlayer');
-                const volumeSlider = document.getElementById('volumeSlider');
-                const volumeBtnImg = document.getElementById('volumeBtnImg');
                 if (audioEl) {
                     const savedVolume = getSavedMusicVolume();
                     applyElementVolume(savedVolume);
@@ -45330,8 +45268,6 @@
             // ── Editor Mode ──
             let editorModeActive = false;
 
-            let editorHintTimer = null;
-
             function enterEditorMode() {
                 editorModeActive = true;
                 document.body.classList.add('editor-mode');
@@ -45362,13 +45298,8 @@
                 editorModeActive = false;
                 document.body.classList.remove('editor-mode', 'editor-room');
                 closeEditorMiniMenu();
-                closeEditorAddDropdown();
                 renderEditorHiddenStrip();
                 requestAnimationFrame(syncBottomMenuPadding);
-            }
-
-            function initEditorMode() {
-                // セッション限定の設定なので保存しない
             }
 
             // エディターモードの「押したら設定」(v1.27.8 で作り直し)
@@ -45567,15 +45498,6 @@
                 }
             };
 
-            // 小さな設定のいちばん下から、設定ページのそのタブへ移る
-            function openSettingsFromEditor(tab) {
-                closeEditorMiniMenu();
-                if (editorModeActive) exitEditorMode();
-                showPage('settings');
-                switchSettingsTab(tab);
-                window.scrollTo({ top: 0, behavior: 'auto' });
-            }
-
             function openEditorMiniMenu(anchorEl, target, ev) {
                 const def = editorMiniMenuDefs[target];
                 if (!def) return;
@@ -45621,7 +45543,6 @@
                         const currentVal = getData(row.key) || inputDefaults[row.key] || row.placeholder || '';
                         html += '<input type="text" class="auto-stop-presets-input" inputmode="numeric" data-emm-input="' + i + '" placeholder="' + escapeHtml(row.placeholder || '') + '" value="' + escapeHtml(currentVal) + '" onchange="editorMiniMenuInput(' + i + ', this.value)">';
                     } else if (row.type === 'stepper') {
-                        const unit = getText('musicResumeWindowMinutes');
                         const range = getFocusSettingRange(row.key);
                         const val = getFocusSettingValue(row.key);
                         html += '<div class="focus-stepper" data-emm-stepper="' + i + '" data-key="' + row.key + '">';
@@ -45785,13 +45706,11 @@
                 markEditorEditing(null);
             }
 
-            // Esc で、開いているミニメニュー → 非表示の要素 → エディターモード の順に閉じる
+            // Esc で、開いているミニメニュー → エディターモード の順に閉じる
             document.addEventListener('keydown', function (e) {
                 if (e.key !== 'Escape' || !editorModeActive) return;
                 const menu = document.getElementById('editorMiniMenu');
-                const dropdown = document.getElementById('editorAddDropdown');
                 if (menu && menu.classList.contains('visible')) closeEditorMiniMenu();
-                else if (dropdown && dropdown.classList.contains('visible')) closeEditorAddDropdown();
                 else if (!document.querySelector('.custom-confirm-overlay.show, .tsumiki-overlay.show')) exitEditorMode();
             });
 
@@ -45845,7 +45764,6 @@
                 if (!menu || !backdrop) return;
 
                 closeEditorMiniMenu();
-                closeEditorAddDropdown();
 
                 quickNavMenuItems = buildQuickNavMenuItems();
                 let html = '';
@@ -45972,82 +45890,6 @@
                     renderEditorHiddenStrip();
                 }, 160);
             });
-
-            function toggleEditorAddDropdown() {
-                const dropdown = document.getElementById('editorAddDropdown');
-                if (dropdown.classList.contains('visible')) {
-                    closeEditorAddDropdown();
-                    return;
-                }
-                closeEditorMiniMenu();
-                const items = getEditorHiddenItems();
-
-                let html = '<div class="ead-title">' + getText('editorAddHiddenTitle') + '</div>';
-                if (items.length === 0) {
-                    html += '<div class="ead-empty">' + getText('editorAddHiddenEmpty') + '</div>';
-                } else {
-                    items.forEach(function (item, i) {
-                        html += '<div class="ead-item" data-ead-index="' + i + '">';
-                        html += '<span>' + item.label + '</span>';
-                        html += '<div class="toggle-switch" onclick="editorAddToggle(' + i + ', event)">';
-                        html += '<div class="toggle-slider"></div></div>';
-                        html += '</div>';
-                    });
-                }
-
-                dropdown.innerHTML = html;
-                dropdown._items = items;
-                const addBtn = document.getElementById('editorAddBtn');
-                if (addBtn) addBtn.classList.add('open');
-                requestAnimationFrame(function () { dropdown.classList.add('visible'); });
-
-                // 外側クリックで閉じる
-                setTimeout(function () {
-                    document.addEventListener('click', closeEditorAddOnOutside);
-                }, 10);
-            }
-
-            function editorAddToggle(index, e) {
-                e.stopPropagation();
-                const dropdown = document.getElementById('editorAddDropdown');
-                if (!dropdown._items) return;
-                const item = dropdown._items[index];
-                if (!item) return;
-                item.toggleFn();
-                updateEditorAddCount();
-                // 表示状態になったので、このパネルからは静かに退場させる
-                const row = dropdown.querySelector('[data-ead-index="' + index + '"]');
-                if (row) {
-                    row.classList.add('ead-item-leaving');
-                    setTimeout(function () {
-                        row.remove();
-                        if (!dropdown.querySelector('.ead-item')) {
-                            const empty = document.createElement('div');
-                            empty.className = 'ead-empty';
-                            empty.textContent = getText('editorAddHiddenEmpty');
-                            dropdown.appendChild(empty);
-                        }
-                    }, 200);
-                }
-                // 新しく追加された要素にエディターターゲットを再設定
-                setTimeout(attachEditorTargets, 50);
-            }
-
-            function closeEditorAddDropdown() {
-                const dropdown = document.getElementById('editorAddDropdown');
-                if (dropdown) dropdown.classList.remove('visible');
-                const addBtn = document.getElementById('editorAddBtn');
-                if (addBtn) addBtn.classList.remove('open');
-                document.removeEventListener('click', closeEditorAddOnOutside);
-            }
-
-            function closeEditorAddOnOutside(e) {
-                const dropdown = document.getElementById('editorAddDropdown');
-                const btn = document.getElementById('editorAddBtn');
-                if (dropdown && !dropdown.contains(e.target) && btn && !btn.contains(e.target)) {
-                    closeEditorAddDropdown();
-                }
-            }
 
             function getPrimaryColor() {
                 if (window.tsumikiBg && window.tsumikiBg.themeHex) return window.tsumikiBg.themeHex;
@@ -46784,13 +46626,7 @@
             // ── Flashcard (暗記カード) ──
 
             var fcData = null;
-            var fcCurrentMode = 'create';
             var fcCurrentGroupId = null;
-            var fcCurrentCardType = 'normal';
-            var fcViewerCards = [];
-            var fcViewerIndex = 0;
-            var fcViewerFlipped = false;
-            var fcViewerTouchStartX = 0;
 
             function loadFlashcardData() {
                 var raw = getData('flashcards');
@@ -52156,7 +51992,6 @@
                 const y = Math.max(0, Math.min(vh - h, (yPct / 100) * vh));
                 popup.style.left = x + 'px';
                 popup.style.top = y + 'px';
-                miniPlayerFixed = true;
                 updateMiniPillSpace();
             }
 
@@ -52405,8 +52240,6 @@
                 if (on) document.body.style.setProperty('--mp-space', (popup.offsetHeight + 16) + 'px');
             }
 
-            let miniPlayerFixed = false;
-
             function isMenuBottomMode() {
                 return document.body.classList.contains('menu-mode-bottom');
             }
@@ -52511,7 +52344,6 @@
                     updateScreenEdges();
                     popup.style.bottom = 'var(--mp-pill-bottom, 14px)';
                 }
-                miniPlayerFixed = true;
                 updateMiniPillSpace();
             }
 
@@ -52526,7 +52358,6 @@
                 popup.classList.add('pos-' + pos);
 
                 // 常に fixed 配置(absolute/relativeへの切り替えは廃止)
-                miniPlayerFixed = true;
                 popup.style.position = 'fixed';
                 popup.style.left = 'auto';
                 popup.style.right = 'auto';
@@ -52777,7 +52608,6 @@
                     popup.style.top = rect.top + 'px';
                     popup.style.right = 'auto';
                     popup.style.bottom = 'auto';
-                    miniPlayerFixed = true;
                 });
 
                 handle.addEventListener('pointermove', function (e) {
@@ -52927,7 +52757,6 @@
 
             // ロード時にミニプレイヤー設定を初期化
             (function () {
-                const origOnload = window.onload;
                 const initMiniPlayer = function () {
                     setToggleActive('toggleYoutubeVideo', isYoutubeVideoEnabled());
                     updateYoutubeVideoSettingsUI();
@@ -53837,7 +53666,6 @@
                 }
                 const audio = document.getElementById('audioPlayer');
                 if (audio && !audio.paused) {
-                    userInitiatedPause = true;
                     audio.pause();
                     clearMusicResumeState();
                     updatePlayPauseUI(false);
@@ -53976,7 +53804,6 @@
                 if (!musicStopAfterTrackPending) return false;
                 musicStopAfterTrackPending = false;
                 restoreMusicLoopAfterTrackStop();
-                userInitiatedPause = true;
                 clearMusicResumeState();
                 updatePlayPauseUI(false);
                 saveMusicAutoStopState();
