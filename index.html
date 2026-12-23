@@ -715,7 +715,17 @@
 
         /* 日別タイムライン(統計ページ上部) */
         .daily-timeline-section {
-            margin-bottom: 28px;
+            margin-bottom: 14px;
+            padding: 14px 20px 18px;
+            border-radius: 36px;
+        }
+
+        .light .daily-timeline-section {
+            background-color: var(--panel-light);
+        }
+
+        .dark .daily-timeline-section {
+            background-color: var(--panel-dark);
         }
 
         .daily-timeline-section[hidden] {
@@ -725,9 +735,8 @@
         .daily-timeline-header {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 6px;
-            margin-bottom: 16px;
+            gap: 2px;
+            margin: 0 -8px 4px 0;
         }
 
         .daily-timeline-nav-btn {
@@ -770,9 +779,10 @@
         }
 
         .daily-timeline-date {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             cursor: pointer;
-            padding: 5px 14px;
+            padding: 5px 12px;
+            margin: 0 auto 0 -12px;
             border-radius: 20px;
             transition: background-color 0.2s;
             user-select: none;
@@ -823,19 +833,6 @@
         .daily-timeline-cal-btn svg {
             width: 16px;
             height: 16px;
-        }
-
-        .daily-timeline-track-wrapper {
-            padding: 18px 20px 16px;
-            border-radius: 24px;
-        }
-
-        .light .daily-timeline-track-wrapper {
-            background-color: var(--panel-light);
-        }
-
-        .dark .daily-timeline-track-wrapper {
-            background-color: var(--panel-dark);
         }
 
         .daily-timeline-scale {
@@ -1384,23 +1381,14 @@
         }
 
         .stats-container {
-            margin-bottom: 28px;
+            margin-bottom: 14px;
         }
 
-        /* 統計: 3つの数字を1枚にまとめる */
+        /* 統計: これまでの3つの数字 */
         .stats-summary {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            border-radius: 24px;
-            padding: 18px 8px;
-        }
-
-        .light .stats-summary {
-            background-color: var(--panel-light);
-        }
-
-        .dark .stats-summary {
-            background-color: var(--panel-dark);
+            margin-bottom: 18px;
         }
 
         .stats-summary-item {
@@ -1424,47 +1412,55 @@
             white-space: nowrap;
         }
 
+        .stat-sub {
+            margin-top: 2px;
+            font-size: 0.72rem;
+            opacity: 0.55;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 統計: ほかの画面への入口。1枚の板に5つ並べる */
         .stats-shortcuts {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 10px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            padding: 8px;
+            border-radius: 36px;
+        }
+
+        .light .stats-shortcuts {
+            background-color: var(--panel-light);
+        }
+
+        .dark .stats-shortcuts {
+            background-color: var(--panel-dark);
         }
 
         .stats-shortcut {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
-            padding: 12px 14px 12px 16px;
-            border-radius: 999px;
-            border: 2px solid transparent;
-            font-size: 0.9rem;
-            text-align: left;
+            gap: 5px;
             min-width: 0;
-            color: inherit;
+            min-height: 76px;
+            padding: 11px 0 8px;
+            border: none;
+            border-radius: 28px;
+            background: transparent;
             box-shadow: none;
-            transition: border-color 0.2s ease;
+            color: inherit;
+            text-align: center;
+            transition: background-color 0.2s ease;
         }
 
-        .light .stats-shortcut {
-            background-color: var(--panel-light);
-        }
-
-        .dark .stats-shortcut {
-            background-color: var(--panel-dark);
-        }
-
-        .light .stats-shortcut:hover {
-            border-color: var(--primary-color);
-        }
-
-        .dark .stats-shortcut:hover {
-            border-color: var(--primary-color-dark);
+        @media (hover: hover) {
+            .stats-shortcut:hover {
+                background: rgba(128, 128, 128, 0.12);
+            }
         }
 
         .stats-shortcut-icon {
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             flex-shrink: 0;
         }
 
@@ -1478,17 +1474,16 @@
             color: var(--primary-color-dark);
         }
 
-        /* 名前(「今週」など)は切らずに出し、狭いときは右の数字のほうを詰める */
         .stats-shortcut-label {
-            flex: 1 0 auto;
-            white-space: nowrap;
+            font-size: clamp(0.68rem, 3.1vw, 0.82rem);
+            line-height: 1.3;
         }
 
-        /* 時間・個数は省略しない(v1.27.7: せまいスマホで…と切れていた) */
         .stats-shortcut-meta {
-            font-size: 0.82rem;
+            font-size: clamp(0.62rem, 2.8vw, 0.76rem);
+            line-height: 1.3;
             white-space: nowrap;
-            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
         }
 
         .stats-shortcut-chevron {
@@ -1498,34 +1493,7 @@
             opacity: 0.45;
         }
 
-        /* スマホの幅では、すきまを詰めて右の矢印を省き、「今週 11時間3分」が切れずに入るように */
-        @media (max-width: 480px) {
-            .stats-shortcut {
-                gap: 7px;
-                padding: 12px 12px 12px 14px;
-            }
-
-            .stats-shortcut-chevron {
-                display: none;
-            }
-        }
-
-        /* グループ統計: 1枚のカードに名前･時間･比べる棒 */
-        .group-stats-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 0 0 10px 6px;
-        }
-
-        #groupStatsSelector h2 {
-            font-size: 0.95rem;
-            font-weight: 400;
-            text-align: left;
-            opacity: 0.7;
-            margin: 0;
-        }
+        /* グループごとの時間: 名前･時間･比べる棒 */
 
         .group-stat-pct {
             margin-left: 8px;
@@ -1541,25 +1509,22 @@
         }
 
         .group-stats-card {
-            border-radius: 24px;
-            padding: 8px 20px;
             text-align: left;
         }
 
-        .light .group-stats-card {
-            background-color: var(--panel-light);
-        }
-
-        .dark .group-stats-card {
-            background-color: var(--panel-dark);
+        /* グラフの下に続けるときだけ、線で区切る */
+        #statsGraphContainer:not(.no-chart) .group-stats-card {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(128, 128, 128, 0.14);
         }
 
         .group-stat-row {
-            padding: 12px 0;
+            padding: 8px 0;
         }
 
-        .group-stat-row+.group-stat-row {
-            border-top: 1px solid rgba(128, 128, 128, 0.14);
+        .group-stat-row:last-child {
+            padding-bottom: 0;
         }
 
         .group-stat-head {
@@ -1567,7 +1532,7 @@
             justify-content: space-between;
             align-items: baseline;
             gap: 12px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .group-stat-name {
@@ -1615,20 +1580,12 @@
 
         /* 統計: 1年の積み上げカレンダー(日ごとの勉強量を色の濃さで並べる) */
         .year-heatmap-section {
-            margin: 22px 0 26px;
-        }
-
-        .year-heatmap-section h2 {
-            font-size: 0.95rem;
-            font-weight: 400;
-            text-align: left;
-            opacity: 0.7;
-            margin: 0 0 10px 6px;
+            margin: 14px 0 26px;
         }
 
         .year-heatmap-card {
-            border-radius: 24px;
-            padding: 16px 18px 14px;
+            border-radius: 36px;
+            padding: 20px 20px 16px;
             text-align: left;
         }
 
@@ -1773,25 +1730,6 @@
             cursor: default;
         }
 
-        .year-heatmap-summary {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid rgba(128, 128, 128, 0.14);
-            text-align: center;
-        }
-
-        .year-heatmap-summary .stat-label {
-            font-size: 0.72rem;
-            margin-bottom: 4px;
-        }
-
-        .year-heatmap-summary .stat-value {
-            font-size: 1.05rem;
-            font-variant-numeric: tabular-nums;
-        }
-
         .stat-label {
             font-size: 0.9rem;
             opacity: 0.7;
@@ -1811,40 +1749,14 @@
             color: var(--primary-color-dark);
         }
 
-        .group-selector {
-            margin-bottom: 25px;
-        }
-
-        .group-selector select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid transparent;
-            border-radius: 24px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            cursor: pointer;
-            transition: border-color 0.2s ease;
-        }
-
-        .light .group-selector select,
         .light .group-input input {
             background-color: var(--panel-light);
             color: #323232;
         }
 
-        .dark .group-selector select,
         .dark .group-input input {
             background-color: var(--panel-dark);
             color: #e8e8e8;
-        }
-
-        .group-selector select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .dark .group-selector select:focus {
-            border-color: var(--primary-color-dark);
         }
 
         .group-input {
@@ -6079,11 +5991,50 @@
             border-radius: 24px;
         }
 
-        #studyGraphContainer h2,
-        #statsGraphContainer h2 {
+        #studyGraphContainer h2 {
             font-size: 1.1rem;
             margin: 0 0 14px;
             text-align: left;
+        }
+
+        #statsGraphContainer {
+            padding: 14px 20px 20px;
+            text-align: left;
+        }
+
+        #statsGraphContainer[hidden],
+        #statsGraphContainer.no-chart .chart-scroll-wrap {
+            display: none;
+        }
+
+        #statsGraphContainer.no-chart .chart-summary {
+            margin-bottom: 8px;
+        }
+
+        /* 期間の切り替えは、カードの幅いっぱいに */
+        #statsGraphContainer > .chart-range {
+            display: flex;
+            margin: 0 -6px 10px;
+        }
+
+        #statsGraphContainer > .chart-range .chart-range-btn {
+            flex: 1;
+            padding: 0;
+        }
+
+        #statsGraphContainer .chart-nav {
+            min-height: 32px;
+            gap: 2px;
+            margin: 0 -8px 6px 0;
+        }
+
+        #statsGraphContainer .chart-nav-label {
+            margin-right: auto;
+            padding: 0;
+        }
+
+        #statsGraphContainer .chart-total-label {
+            display: none;
         }
 
         /* 見出しと、期間の切り替え(週/月/年/全期間) */
@@ -6096,8 +6047,7 @@
             margin-bottom: 10px;
         }
 
-        #studyGraphContainer .chart-head h2,
-        #statsGraphContainer .chart-head h2 {
+        #studyGraphContainer .chart-head h2 {
             margin: 0;
         }
 
@@ -9258,105 +9208,16 @@
             transform: scale(0.94);
         }
 
-        .editor-add-dropdown {
-            position: fixed;
-            right: 20px;
-            bottom: max(calc(var(--safe-bottom, 0px) + 70px), 74px);
-            z-index: 9999;
-            min-width: 220px;
-            max-width: calc(100vw - 40px);
-            max-height: calc(100vh - var(--safe-bottom, 0px) - 140px);
-            overflow-y: auto;
-            padding: 10px 0;
-            border-radius: 24px;
-            opacity: 0;
-            transform: scale(0.96) translateY(6px);
-            transform-origin: bottom right;
-            transition: opacity 0.18s ease, transform 0.18s ease;
-            pointer-events: none;
-        }
-
-        .editor-add-dropdown.visible {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-            pointer-events: auto;
-        }
-
-        .light .editor-add-dropdown,
         .light .editor-mini-menu {
             background: var(--bg-light);
             color: #323232;
             border: 1px solid rgba(0, 0, 0, 0.06);
         }
 
-        .dark .editor-add-dropdown,
         .dark .editor-mini-menu {
             background: var(--panel-dark-2);
             color: #e8e8e8;
             border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .editor-add-dropdown .ead-title {
-            padding: 4px 16px 10px;
-            font-size: 0.8rem;
-            opacity: 0.6;
-            white-space: nowrap;
-        }
-
-        .editor-add-dropdown .ead-empty {
-            padding: 6px 16px 10px;
-            font-size: 0.85rem;
-            opacity: 0.55;
-            max-width: 220px;
-            white-space: normal;
-        }
-
-        .editor-add-dropdown .ead-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 16px;
-            cursor: pointer;
-            transition: background-color 0.15s, opacity 0.2s ease, transform 0.2s ease;
-            font-size: 0.9rem;
-            overflow: hidden;
-        }
-
-        .editor-add-dropdown .ead-item span {
-            flex: 1;
-            min-width: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .editor-add-dropdown .ead-item.ead-item-leaving {
-            opacity: 0;
-            transform: translateX(8px);
-        }
-
-        .editor-add-dropdown .ead-item:hover {
-            background-color: rgba(0, 0, 0, 0.05);
-        }
-
-        .dark .editor-add-dropdown .ead-item:hover {
-            background-color: rgba(255, 255, 255, 0.06);
-        }
-
-        .editor-add-dropdown .ead-item .toggle-switch {
-            width: 42px;
-            height: 22px;
-            flex-shrink: 0;
-        }
-
-        .editor-add-dropdown .ead-item .toggle-switch .toggle-slider {
-            width: 16px;
-            height: 16px;
-        }
-
-        .editor-add-dropdown .ead-item .toggle-switch.active .toggle-slider {
-            transform: translateX(20px);
         }
 
         /* ── 暗記カード ── */
@@ -12997,10 +12858,6 @@
             transition: opacity 0.25s ease, transform 0.25s ease, bottom 0.25s ease;
         }
 
-        .mini-player-popup.mp-narrow.mp-at-top {
-            transform: translateY(-14px);
-        }
-
         .mini-player-popup.mp-narrow.visible {
             transform: none;
         }
@@ -14837,10 +14694,11 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 6px 6px 18px;
-            /* 折り返して2行になっても形がくずれないよう24px(1行なら見た目はピルと同じ) */
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 5px 5px 5px 18px;
             border-radius: 24px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -14860,13 +14718,13 @@
         .light .undo-bar {
             background: color-mix(in srgb, var(--primary-color) 16%, var(--bg-light));
             color: #323232;
-            border: 2px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
+            border: 1px solid color-mix(in srgb, var(--primary-color) 45%, transparent);
         }
 
         .dark .undo-bar {
             background: color-mix(in srgb, var(--primary-color-dark) 7%, var(--panel-dark));
             color: #e8e8e8;
-            border: 2px solid color-mix(in srgb, var(--primary-color-dark) 18%, transparent);
+            border: 1px solid color-mix(in srgb, var(--primary-color-dark) 24%, transparent);
         }
 
         /* 名前(「プレイリスト 3」など)は途中で折り返さない。長すぎる名前だけ … で切る */
@@ -14894,12 +14752,17 @@
             line-height: 1.35;
             word-break: auto-phrase;
             text-wrap: pretty;
-            padding: 4px 0;
-            margin-right: 6px;
+            margin-right: auto;
+            padding-right: 6px;
         }
 
+        /* ボタンでバーが太らないように、指で操作する端末でも見た目は32px(当たり判定は ::after で44px) */
         .undo-bar .storage-persist-btn {
+            height: 32px;
+            padding: 0 14px;
+            font-size: 0.82rem;
             font-weight: 500;
+            white-space: nowrap;
         }
 
         /* 別のタブのお知らせは、上に出して2行まで折り返す */
@@ -14907,8 +14770,7 @@
             top: calc(16px + env(safe-area-inset-top, 0px));
             bottom: auto;
             transform: translateX(-50%) translateY(-16px);
-            border-radius: 20px;
-            padding: 8px 6px 8px 18px;
+            padding: 7px 5px 7px 18px;
             z-index: 10003;
         }
 
@@ -14952,8 +14814,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             padding: 0;
             border: none;
             border-radius: 50%;
@@ -18433,11 +18295,6 @@
             text-align: center;
         }
 
-        /* 統計のショートカットが奇数になったら、最後の1つは横いっぱいに */
-        .stats-shortcut:last-child:nth-child(odd) {
-            grid-column: 1 / -1;
-        }
-
         .book-card {
             border-radius: 24px;
             background: var(--panel-light);
@@ -19505,7 +19362,6 @@
 
         /* ═══ 統計: 1日のタイムライン ═══ */
         .daily-timeline-track-wrapper.dtl {
-            padding: 16px 20px 14px;
             text-align: left;
         }
 
@@ -19666,7 +19522,6 @@
             font-size: 0.82rem;
             white-space: nowrap;
         }
-
 
         /* 何も書かれていないセッション情報は、ふだんは場所を取らない(エディターモードでは押せるように残す) */
         body:not(.editor-mode) .timer-stage-foot .session-info-wrap:has(.session-info:empty) {
@@ -20031,8 +19886,8 @@
             .chart-nav-btn,
             .daily-timeline-nav-btn,
             .daily-timeline-cal-btn,
-            .list-clear-all,
             .storage-persist-btn,
+            .undo-bar-close,
             .playlist-add-btn,
             .playlist-select-toggle {
                 position: relative;
@@ -20056,8 +19911,8 @@
             .daily-timeline-nav-btn::after,
             .daily-timeline-cal-btn::after,
             .inline-clear-btn::after,
-            .list-clear-all::after,
             .storage-persist-btn::after,
+            .undo-bar-close::after,
             .playlist-add-btn::after,
             .playlist-select-toggle::after {
                 content: '';
@@ -20113,7 +19968,6 @@
             }
         }
 
-
         /* ═══ 文字が…で切れる・2行に割れる所の修正 ═══ */
 
         /* 1段に詰めたメニューに名前が入りきらないとき(fitSegs が付ける) */
@@ -20162,9 +20016,9 @@
         /* 大きなカード・帯の角丸を36pxにそろえる(v1.27.8A)。高さが72pxより低いものは、自然にピルの形になる
            ページごとの強い指定(#musicPage … など)より先に効くよう、:not(#…) で強さを上げている */
         body:not(#_r1):not(#_r2) :is(.undo-bar, .music-display-panel, .playlist-item, .playlist-empty, .menu-setting-card, .toggle-item,
-            .editor-mode-toggle-section, .group-manage-list, .notify-matrix, .notify-permission, .stats-summary,
-            .year-heatmap-card, #statsGraphContainer, .group-stats-card, .recap-entry, .todo-today, .todo-item,
-            .cal-agenda, .list-search-hints, .daily-timeline-track-wrapper, .book-card) {
+            .editor-mode-toggle-section, .group-manage-list, .notify-matrix, .notify-permission,
+            .year-heatmap-card, #statsGraphContainer, .recap-entry, .todo-today, .todo-item,
+            .cal-agenda, .list-search-hints, .book-card) {
             border-radius: 36px;
         }
 
@@ -20530,32 +20384,19 @@
             filter: none;
         }
 
-        /* せまいスマホ(幅320〜360px)で、統計の数字が仕切りにかかったり2行に割れたりしないように(v1.28.0) */
+        /* せまいスマホ(幅320〜360px)で、統計の数字が仕切りにかかったり2行に割れたりしないように */
         @media (max-width: 360px) {
-            .stats-summary {
-                padding-left: 4px;
-                padding-right: 4px;
-            }
-
             .stats-summary-item {
                 padding: 0 3px;
             }
 
-            .stats-summary .stat-label,
-            .year-heatmap-summary .stat-label {
+            .stats-summary .stat-label {
                 font-size: 0.68rem;
                 white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
             }
 
             .stats-summary .stat-value {
                 font-size: clamp(0.88rem, 4.6vw, 1.5rem);
-            }
-
-            .year-heatmap-summary .stat-value {
-                font-size: 0.95rem;
-                white-space: nowrap;
             }
         }
 
@@ -21555,7 +21396,6 @@
         </div>
         <button type="button" class="eeb-done" onclick="exitEditorMode()" data-i18n="editorModeDone">完了</button>
     </div>
-    <div class="editor-add-dropdown" id="editorAddDropdown"></div>
     <div class="editor-mini-menu-backdrop" id="editorMiniMenuBackdrop" onclick="closeEditorMiniMenu()"></div>
     <div class="editor-mini-menu" id="editorMiniMenu"></div>
 
@@ -21863,15 +21703,16 @@
         </div>
 
         <div id="statsPage" class="page">
+            <!-- 1日 -->
             <div id="dailyTimelineSection" class="daily-timeline-section" data-editor-target="dailyTimeline">
                 <div class="daily-timeline-header">
+                    <span class="daily-timeline-date" id="dailyTimelineDate" onclick="resetDailyTimelineDate()"></span>
                     <button class="daily-timeline-nav-btn" onclick="changeDailyTimelineDate(-1)" aria-label="前の日">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="15 18 9 12 15 6" />
                         </svg>
                     </button>
-                    <span class="daily-timeline-date" id="dailyTimelineDate" onclick="resetDailyTimelineDate()"></span>
                     <button class="daily-timeline-cal-btn" onclick="openDatePicker('dailyTimeline')"
                         aria-label="カレンダーから選択">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -21894,27 +21735,26 @@
                 </div>
                 <div id="dailyTimelineContent"></div>
             </div>
+            <!-- ほかの画面への入口(今週･暗記カード･積み木･教材･自己ベスト) -->
             <div class="stats-container" id="statsContainer"></div>
-            <div class="year-heatmap-section" id="yearHeatmapSection" hidden></div>
-            <div id="statsGraphContainer" style="display: none; margin-bottom: 30px;" data-editor-target="graph">
-                <div class="chart-head">
-                    <h2 data-i18n="graphTitle">勉強時間グラフ</h2>
-                    <div class="chart-range" role="group" aria-label="表示期間" data-i18n-aria="chartRangeLabel">
-                        <button type="button" class="chart-range-btn" data-range="week" aria-pressed="false" onclick="setGraphRange('week')" data-i18n="chartRangeWeek">週</button>
-                        <button type="button" class="chart-range-btn" data-range="month" aria-pressed="false" onclick="setGraphRange('month')" data-i18n="chartRangeMonth">月</button>
-                        <button type="button" class="chart-range-btn" data-range="year" aria-pressed="false" onclick="setGraphRange('year')" data-i18n="chartRangeYear">年</button>
-                        <button type="button" class="chart-range-btn" data-range="all" aria-pressed="false" onclick="setGraphRange('all')" data-i18n="chartRangeAll">全期間</button>
-                    </div>
+            <!-- 選んだ期間: 合計 → グラフ(設定でオンのとき) → グループごとの時間 -->
+            <div id="statsGraphContainer" data-editor-target="graph" hidden>
+                <div class="chart-range" role="group" aria-label="表示期間" data-i18n-aria="chartRangeLabel">
+                    <button type="button" class="chart-range-btn" data-range="week" aria-pressed="false" onclick="setGraphRange('week')" data-i18n="chartRangeWeek">週</button>
+                    <button type="button" class="chart-range-btn" data-range="month" aria-pressed="false" onclick="setGraphRange('month')" data-i18n="chartRangeMonth">月</button>
+                    <button type="button" class="chart-range-btn" data-range="year" aria-pressed="false" onclick="setGraphRange('year')" data-i18n="chartRangeYear">年</button>
+                    <button type="button" class="chart-range-btn" data-range="all" aria-pressed="false" onclick="setGraphRange('all')" data-i18n="chartRangeAll">全期間</button>
                 </div>
                 <div class="chart-nav">
-                    <button type="button" class="chart-nav-btn chart-nav-prev" onclick="shiftGraphRange('statsChart', -1)" aria-label="前の期間" data-i18n-aria="chartPrev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
                     <span class="chart-nav-label" aria-live="polite"></span>
+                    <button type="button" class="chart-nav-btn chart-nav-prev" onclick="shiftGraphRange('statsChart', -1)" aria-label="前の期間" data-i18n-aria="chartPrev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
                     <button type="button" class="chart-nav-btn chart-nav-next" onclick="shiftGraphRange('statsChart', 1)" aria-label="次の期間" data-i18n-aria="chartNext"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
                 </div>
                 <canvas id="statsChart"></canvas>
+                <div id="groupStats"></div>
             </div>
-            <div class="group-selector" id="groupStatsSelector"></div>
-            <div id="groupStats"></div>
+            <!-- これまで: 全部の合計と、1年のカレンダー -->
+            <div class="year-heatmap-section" id="yearHeatmapSection"></div>
         </div>
 
         <div id="listPage" class="page">
@@ -24079,9 +23919,7 @@
                     heatmapMore: '多い',
                     heatmapNoStudy: '記録なし',
                     heatmapYearTotal: 'この1年',
-                    heatmapStudyDays: '勉強した日',
-                    heatmapBestStreak: '最長の連続',
-                    heatmapHint: 'マスを押すと、その日の時間',
+                    heatmapBestStreakShort: '最長 {n}',
                     groupColorSetting: '積み木をグループごとに色分け',
                     groupColorChange: '色を変える',
                     iconStyleSetting: 'アイコン',
@@ -25190,9 +25028,7 @@
                     heatmapMore: 'More',
                     heatmapNoStudy: 'No study',
                     heatmapYearTotal: 'Past year',
-                    heatmapStudyDays: 'Days studied',
-                    heatmapBestStreak: 'Longest streak',
-                    heatmapHint: 'Tap a day for details',
+                    heatmapBestStreakShort: 'Best {n}',
                     groupColorSetting: 'Color blocks by group',
                     groupColorChange: 'Change color',
                     iconStyleSetting: 'Icons',
@@ -32101,6 +31937,7 @@
                 // リトライ中にユーザーが一時停止するとUIが古い結果で上書きされるため、常に audio.paused の実値を反映する
                 attemptPlay(audio).then(() => {
                     updatePlayPauseUI(!audio.paused);
+                    updateMediaSession(); // 鳴りはじめてからもう一度渡す(先に渡しただけだと、iPhone で絵が空のことがある)
                 }).catch((err) => {
                     console.warn('Playback failed after retries:', err);
                     updatePlayPauseUI(!audio.paused);
@@ -32181,11 +32018,10 @@
                     title: file.title,
                     artist: 'Tsumiki app - Music',
                     album: 'Local Playlist',
-                    artwork: [
-                        { src: 'music.png', sizes: '96x96', type: 'image/webp' },
-                        { src: 'music.png', sizes: '180x180', type: 'image/webp' },
-                        { src: 'music.png', sizes: '512x512', type: 'image/webp' }
-                    ]
+                    // iPhone は 512x512 にいちばん近いものを使う。大きさ・形式が実物と合わないと、絵の枠が空になることがある
+                    artwork: [512, 256, 128].map(n => ({
+                        src: new URL(`music-${n}.png`, location.href).href, sizes: `${n}x${n}`, type: 'image/png'
+                    }))
                 });
 
                 navigator.mediaSession.setActionHandler('play', function () {
@@ -38624,17 +38460,14 @@
             // 日ごとの勉強時間を、テーマカラーの濃さで1年分(53週)並べる。マスを押すとその日の時間が下に出る
             let yearHeatmapDays = null;   // dateKey -> ms
             let yearHeatmapSelected = '';
+            let yearHeatmapSummary = '';  // マスを選んでいないときに出す、この1年の合計
             let yearHeatmapLayoutWidth = 0;
             let yearHeatmapResizeTimer = null;
 
             function renderYearHeatmap(history) {
                 const section = document.getElementById('yearHeatmapSection');
                 if (!section) return;
-                if (!Array.isArray(history) || history.length === 0) {
-                    section.hidden = true;
-                    section.innerHTML = '';
-                    return;
-                }
+                if (!Array.isArray(history)) history = [];
                 const isEn = currentLanguage === 'en';
                 const today = startOfLocalDay(new Date());
                 const WEEKS = 53;
@@ -38699,20 +38532,21 @@
 
                 const legend = `<div class="year-heatmap-legend" aria-hidden="true"><span>${getText('heatmapLess')}</span>${[0, 1, 2, 3, 4].map(l => `<i class="year-heatmap-cell${l ? ' lv' + l : ''}"></i>`).join('')}<span>${getText('heatmapMore')}</span></div>`;
                 const daysUnit = isEn ? ' ' + getText('days') : getText('days');
+                yearHeatmapSummary = `${getText('heatmapYearTotal')} ${formatChartHours(yearTotal / 3600000)} · ${studyDays}${daysUnit}`;
+                const totalMs = history.reduce((sum, item) => sum + (item.duration || 0), 0);
+                const summaryItem = (label, value, sub) => `<div class="stats-summary-item"><div class="stat-label">${label}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ''}</div>`;
 
-                section.hidden = false;
-                section.innerHTML = `<h2>${getText('heatmapTitle')}</h2>
-                    <div class="year-heatmap-card">
+                section.innerHTML = `<div class="year-heatmap-card">
+                        <div class="stats-summary">
+                            ${summaryItem(getText('totalTime'), formatChartHours(totalMs / 3600000))}
+                            ${summaryItem(getText('consecutiveDays'), calculateStreak() + daysUnit, best > 0 ? getText('heatmapBestStreakShort').replace('{n}', best + daysUnit) : '')}
+                            ${summaryItem(getText('totalSessions'), history.length)}
+                        </div>
                         <div class="year-heatmap-body">
                             <div class="year-heatmap-days" aria-hidden="true"><span></span>${dowNames.map(n => `<span>${n}</span>`).join('')}</div>
                             <div class="year-heatmap-scroll"><div class="year-heatmap-grid" role="group" aria-label="${escapeHtml(getText('heatmapTitle'))}"></div></div>
                         </div>
                         <div class="year-heatmap-foot"><div class="year-heatmap-info" id="yearHeatmapInfo" aria-live="polite"></div>${legend}</div>
-                        <div class="year-heatmap-summary">
-                            <div><div class="stat-label">${getText('heatmapYearTotal')}</div><div class="stat-value">${formatChartHours(yearTotal / 3600000)}</div></div>
-                            <div><div class="stat-label">${getText('heatmapStudyDays')}</div><div class="stat-value">${studyDays}${daysUnit}</div></div>
-                            <div><div class="stat-label">${getText('heatmapBestStreak')}</div><div class="stat-value">${best}${daysUnit}</div></div>
-                        </div>
                     </div>`;
 
                 updateYearHeatmapInfo();
@@ -38747,7 +38581,7 @@
                 clearTimeout(yearHeatmapResizeTimer);
                 yearHeatmapResizeTimer = setTimeout(() => {
                     const section = document.getElementById('yearHeatmapSection');
-                    const scroller = section && !section.hidden ? section.querySelector('.year-heatmap-scroll') : null;
+                    const scroller = section ? section.querySelector('.year-heatmap-scroll') : null;
                     if (!scroller || !scroller.clientWidth || scroller.clientWidth === yearHeatmapLayoutWidth) return;
                     let history = getData('studyHistory');
                     try { history = history ? JSON.parse(history) : []; } catch (e) { history = []; }
@@ -38759,7 +38593,7 @@
                 const info = document.getElementById('yearHeatmapInfo');
                 if (!info) return;
                 if (!yearHeatmapSelected || !yearHeatmapDays) {
-                    info.textContent = getText('heatmapHint');
+                    info.textContent = yearHeatmapSummary;
                     return;
                 }
                 const [y, m, d] = yearHeatmapSelected.split('-').map(Number);
@@ -38767,98 +38601,101 @@
                 info.textContent = `${formatDate(new Date(y, m - 1, d))}  ${ms > 0 ? formatGroupDuration(ms) : getText('heatmapNoStudy')}`;
             }
 
+            const STATS_LINK_ICONS = {
+                week: '<rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/>',
+                cards: '<rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/>',
+                tsumiki: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/>',
+                books: '<path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/>',
+                best: '<line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/>'
+            };
+
             function loadStats() {
                 let history = getData('studyHistory');
                 history = history ? JSON.parse(history) : [];
-                const totalTime = history.reduce((sum, item) => sum + item.duration, 0);
-                const streak = calculateStreak();
-                const totalSessions = history.length;
-                const statsContainer = document.getElementById('statsContainer');
-                // 数字は1枚のカードにまとめ、暗記カード･積み木は下の小さな入口にする
-                // TSUMIKI_UNIT_MS は後ろで宣言されるため、初期化中に呼ばれても困らないよう値を直接書く(30分)
+                renderStatsLinks(history);
+                renderDailyTimeline();
+                renderYearHeatmap(history);
+                try { renderStatsPeriod(); } catch (e) { /* 初期化の途中(グラフの値がまだない)。ページを開いたときに描き直す */ }
+            }
+
+            // ほかの画面への入口を1列に並べる。後ろで宣言される値を使うものは、初期化の途中で呼ばれても困らないよう try で囲む
+            function renderStatsLinks(history) {
+                const totalTime = history.reduce((sum, item) => sum + (item.duration || 0), 0);
+                // TSUMIKI_UNIT_MS は後ろで宣言されるので、値を直接書く(30分)
                 const tsumikiCount = Math.floor(totalTime / (30 * 60 * 1000));
                 const weekStartMs = wcalWeekStart(new Date()).getTime();
                 const weekTotalMs = history.reduce((sum, item) => sum + (new Date(item.start).getTime() >= weekStartMs ? item.duration || 0 : 0), 0);
-                const chevron = '<svg class="stats-shortcut-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
-                // 進めている途中の教材の数(loadBooks は後ろで宣言されるため、初期化中に呼ばれても困らないよう確かめる)
                 let activeBookCount = 0;
                 try { activeBookCount = loadBooks().filter(b => b.done < b.total).length; } catch (e) { }
-                // 1日の自己ベスト(後ろで宣言される関数なので、初期化中に呼ばれても困らないよう確かめる)
                 let bestDayMs = 0;
                 try { const b = computePersonalBests(history); bestDayMs = b.day ? b.day.ms : 0; } catch (e) { }
-                // 1年のふりかえり(期間限定)の入口。初期化の途中で呼ばれたときは出さない(後ろで宣言される値を使うため)
-                let recapEntry = '';
-                try { recapEntry = recapEntryHtml(); } catch (e) { recapEntry = ''; }
-                statsContainer.innerHTML = recapEntry + `<div class="stats-summary">`
-                    + `<div class="stats-summary-item"><div class="stat-label">${getText('totalTime')}</div><div class="stat-value">${formatChartHours(totalTime / 3600000)}</div></div>`
-                    + `<div class="stats-summary-item"><div class="stat-label">${getText('consecutiveDays')}</div><div class="stat-value">${streak}${currentLanguage === 'en' ? ' ' : ''}${getText('days')}</div></div>`
-                    + `<div class="stats-summary-item"><div class="stat-label">${getText('totalSessions')}</div><div class="stat-value">${totalSessions}</div></div>`
-                    + `</div><div class="stats-shortcuts">`
-                    + `<button type="button" class="stats-shortcut" onclick="openWeekPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg><span class="stats-shortcut-label">${getText('weekShortcut')}</span><span class="stats-shortcut-meta">${formatChartHours(weekTotalMs / 3600000)}</span>${chevron}</button>`
-                    + `<button type="button" class="stats-shortcut" onclick="openFlashcardMenu()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/></svg><span class="stats-shortcut-label">${getText('flashcards')}</span>${chevron}</button>`
-                    + `<button type="button" class="stats-shortcut" onclick="openTsumikiPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5V21.5"/></svg><span class="stats-shortcut-label">${getText('statTsumiki')}</span><span class="stats-shortcut-meta">${tsumikiCount}${currentLanguage === 'en' ? '' : getText('tsumikiCountSuffix')}</span>${chevron}</button>`
-                    + `<button type="button" class="stats-shortcut" onclick="openBooksPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19"/><line x1="9" y1="8.5" x2="15" y2="8.5"/></svg><span class="stats-shortcut-label">${getText('books')}</span><span class="stats-shortcut-meta">${activeBookCount || ''}</span>${chevron}</button>`
-                    + `<button type="button" class="stats-shortcut" onclick="openBestPage()"><svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="21" x2="6" y2="3.5"/><path d="M6 4h11.5l-2.5 4 2.5 4H6"/></svg><span class="stats-shortcut-label">${getText('bestTitle')}</span><span class="stats-shortcut-meta">${bestDayMs > 0 ? formatChartHours(bestDayMs / 3600000) : ''}</span>${chevron}</button>`
+                let recapEntry = ''; // 1年のふりかえり(期間限定)
+                try { recapEntry = recapEntryHtml(); } catch (e) { }
+                const link = (icon, open, label, meta) => `<button type="button" class="stats-shortcut" onclick="${open}()">`
+                    + `<svg class="stats-shortcut-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STATS_LINK_ICONS[icon]}</svg>`
+                    + `<span class="stats-shortcut-label">${getText(label)}</span><span class="stats-shortcut-meta">${meta}</span></button>`;
+                document.getElementById('statsContainer').innerHTML = recapEntry + `<div class="stats-shortcuts">`
+                    + link('week', 'openWeekPage', 'weekShortcut', formatChartHours(weekTotalMs / 3600000))
+                    + link('cards', 'openFlashcardMenu', 'flashcards', '')
+                    + link('tsumiki', 'openTsumikiPage', 'statTsumiki', `${tsumikiCount}${currentLanguage === 'en' ? '' : getText('tsumikiCountSuffix')}`)
+                    + link('books', 'openBooksPage', 'books', activeBookCount || '')
+                    + link('best', 'openBestPage', 'bestTitle', bestDayMs > 0 ? formatChartHours(bestDayMs / 3600000) : '')
                     + `</div>`;
-                try { drawRecapEntryArt(); renderRecapPill(); } catch (e) { /* 初期化の途中 */ }
-                // グループ統計は「今週･今月･今年･全期間」から選べる(はじめは全期間)
-                const gsRange = ['week', 'month', 'year', 'all'].includes(getData('group_stats_range')) ? getData('group_stats_range') : 'all';
-                const gsNow = new Date();
-                const gsFrom = gsRange === 'week' ? weekStartMs
-                    : gsRange === 'month' ? new Date(gsNow.getFullYear(), gsNow.getMonth(), 1).getTime()
-                    : gsRange === 'year' ? new Date(gsNow.getFullYear(), 0, 1).getTime() : -Infinity;
-                const gsHistory = history.filter(item => new Date(item.start).getTime() >= gsFrom);
-                const gsTotal = gsHistory.reduce((sum, item) => sum + (item.duration || 0), 0);
-                const groups = {};
-                gsHistory.forEach(item => {
-                    const itemGroups = getItemGroups(item);
-                    if (itemGroups.length === 0) {
-                        const uncat = getUncategorizedLabel();
-                        groups[uncat] = (groups[uncat] || 0) + item.duration;
-                    } else {
-                        itemGroups.forEach(group => {
-                            groups[group] = (groups[group] || 0) + item.duration;
-                        });
-                    }
-                });
-                const groupStatsSelector = document.getElementById('groupStatsSelector');
-                const groupStats = document.getElementById('groupStats');
-                const gsRangeBtns = ['week', 'month', 'year', 'all'].map(r => {
-                    const key = { week: 'chartRangeWeek', month: 'chartRangeMonth', year: 'chartRangeYear', all: 'chartRangeAll' }[r];
-                    return `<button type="button" class="chart-range-btn${r === gsRange ? ' active' : ''}" aria-pressed="${r === gsRange}" onclick="setGroupStatsRange('${r}')">${getText(key)}</button>`;
-                }).join('');
-                const gsHead = `<div class="group-stats-head"><h2>${getText('groupStats')}</h2><div class="chart-range" role="group" aria-label="${escapeHtml(getText('chartRangeLabel'))}">${gsRangeBtns}</div></div>`;
-                if (history.length > 0 && Object.keys(groups).length === 0) {
-                    groupStatsSelector.innerHTML = gsHead;
-                    syncChartRangePill(groupStatsSelector.querySelector('.chart-range'));
-                    groupStats.innerHTML = `<div class="group-stats-card group-stats-empty">${getText('groupStatsEmpty')}</div>`;
-                } else if (Object.keys(groups).length > 0) {
-                    groupStatsSelector.innerHTML = gsHead;
-                    syncChartRangePill(groupStatsSelector.querySelector('.chart-range'));
-                    // 1枚のカードに並べ、いちばん長いグループを基準にした棒で比べられるようにする
-                    const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
-                    const maxDuration = entries[0][1] || 1;
-                    // 積み木や今日の帯と同じく、グループの色で棒を塗る(色分けをオフにしているときはテーマの色)
-                    const gsUncat = getUncategorizedLabel();
-                    let gsColors = null;
-                    try { if (isGroupColorEnabled()) gsColors = ensureGroupColors(entries.map(([g]) => g).filter(g => g !== gsUncat)); } catch (e) { gsColors = null; }
-                    const gsBarColor = (group) => {
-                        if (!gsColors) return '';
-                        const c = group === gsUncat ? getUngroupedColor() : gsColors[group];
-                        return c ? `background:${c};` : '';
-                    };
-                    groupStats.innerHTML = `<div class="group-stats-card">${entries.map(([group, duration]) => `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span><span class="group-stat-time">${formatChartHours(duration / 3600000)}<span class="group-stat-pct">${Math.round(duration / (gsTotal || 1) * 100)}%</span></span></div><div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%;${gsBarColor(group)}"></span></div></div>`).join('')}</div>`;
-                } else {
-                    if (groupStatsSelector) groupStatsSelector.innerHTML = '';
-                    if (groupStats) groupStats.innerHTML = '';
-                }
-                renderDailyTimeline();
-                renderYearHeatmap(history);
+                try { drawRecapEntryArt(); renderRecapPill(); } catch (e) { }
             }
 
-            function setGroupStatsRange(range) {
-                saveData('group_stats_range', range);
-                loadStats();
+            // 期間のカード(合計・グラフ・グループごとの時間)。グラフは設定で「統計」に出すときだけ
+            function isStatsChartOn() {
+                const location = getData('graph_location') || 'list';
+                return getData('graph_enabled') === 'true' && (location === 'stats' || location === 'both');
+            }
+
+            function renderStatsPeriod() {
+                const container = document.getElementById('statsGraphContainer');
+                if (!container) return;
+                let history = getData('studyHistory');
+                try { history = history ? JSON.parse(history) : []; } catch (e) { history = []; }
+                container.hidden = !history.length;
+                container.classList.toggle('no-chart', !isStatsChartOn());
+                if (history.length) renderGraph('statsChart');
+            }
+
+            // グループごとの時間。from 〜 to(to の日を含む)に始めた記録を数える
+            function renderGroupStats(history, from, to) {
+                const el = document.getElementById('groupStats');
+                if (!el) return;
+                const fromMs = from.getTime();
+                const endMs = new Date(to.getFullYear(), to.getMonth(), to.getDate() + 1).getTime();
+                const uncat = getUncategorizedLabel();
+                const groups = {};
+                let total = 0;
+                history.forEach(item => {
+                    const start = new Date(item.start).getTime();
+                    if (!(start >= fromMs && start < endMs)) return;
+                    const duration = item.duration || 0;
+                    total += duration;
+                    const itemGroups = getItemGroups(item);
+                    (itemGroups.length ? itemGroups : [uncat]).forEach(g => { groups[g] = (groups[g] || 0) + duration; });
+                });
+                const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+                if (!entries.length) {
+                    // グラフを出しているときは、グラフの中に「まだ記録がない」と出る
+                    el.innerHTML = isStatsChartOn() ? '' : `<div class="group-stats-card group-stats-empty">${getText('groupStatsEmpty')}</div>`;
+                    return;
+                }
+                // いちばん長いグループを基準にした棒で比べる。色は積み木や今日の帯と同じ(色分けをオフにしているときはテーマの色)
+                const maxDuration = entries[0][1] || 1;
+                let colors = null;
+                try { if (isGroupColorEnabled()) colors = ensureGroupColors(entries.map(([g]) => g).filter(g => g !== uncat)); } catch (e) { colors = null; }
+                const barColor = (group) => {
+                    if (!colors) return '';
+                    const c = group === uncat ? getUngroupedColor() : colors[group];
+                    return c ? `background:${c};` : '';
+                };
+                el.innerHTML = `<div class="group-stats-card" role="group" aria-label="${escapeHtml(getText('groupStats'))}">${entries.map(([group, duration]) =>
+                    `<div class="group-stat-row"><div class="group-stat-head"><span class="group-stat-name">${escapeHtml(group)}</span>`
+                    + `<span class="group-stat-time">${formatChartHours(duration / 3600000)}<span class="group-stat-pct">${Math.round(duration / (total || 1) * 100)}%</span></span></div>`
+                    + `<div class="group-stat-bar"><span style="width:${Math.max(2, duration / maxDuration * 100)}%;${barColor(group)}"></span></div></div>`).join('')}</div>`;
             }
 
             async function clearHistory() {
@@ -44593,7 +44430,7 @@
 
             function hideGraphs() {
                 document.getElementById('studyGraphContainer').style.display = 'none';
-                document.getElementById('statsGraphContainer').style.display = 'none';
+                renderStatsPeriod();
             }
 
             function updateGraphs() {
@@ -44615,15 +44452,7 @@
                     document.getElementById('studyGraphContainer').style.display = 'none';
                 }
 
-                if (location === 'stats' || location === 'both') {
-                    const container = document.getElementById('statsGraphContainer');
-                    if (container) {
-                        container.style.display = 'block';
-                        setTimeout(() => renderGraph('statsChart', 'statsChart'), 50);
-                    }
-                } else {
-                    document.getElementById('statsGraphContainer').style.display = 'none';
-                }
+                setTimeout(renderStatsPeriod, 50);
             }
 
             // ── Editor Mode ──
@@ -44669,7 +44498,7 @@
             //  - メニューのボタンは、いま開いているページのボタンだけ設定を出す。ほかのページのボタンは、そのページへ移るだけ
             //  - タイマーの開始・終了ボタンは、エディターモードのあいだは押しても動かない(並び替えのときの押しまちがいを防ぐ)
             let editorDelegated = false;
-            const EDITOR_UI_SEL = '.editor-mini-menu, .editor-mini-menu-backdrop, .editor-exit-bar, .editor-add-dropdown, .cs-pop, .custom-confirm-overlay, .about-overlay, .tsumiki-overlay, .flashcard-overlay, .fc-viewer-overlay, .date-picker-dropdown, .date-picker-overlay';
+            const EDITOR_UI_SEL = '.editor-mini-menu, .editor-mini-menu-backdrop, .editor-exit-bar, .cs-pop, .custom-confirm-overlay, .about-overlay, .tsumiki-overlay, .flashcard-overlay, .fc-viewer-overlay, .date-picker-dropdown, .date-picker-overlay';
 
             function editorMenuButtonPage(btn) {
                 return btn.dataset.page || btn.dataset.feature || '';
@@ -45444,6 +45273,7 @@
                     canNext: range !== 'all' && offset > 0
                 });
                 const hasData = totalHours > 0;
+                if (canvasId === 'statsChart') renderGroupStats(history, start, end);
                 renderChartSummary(canvas, hasData ? { totalHours, avgHours, bestHours, avgLine: dailyBars, deltaHours, range } : null);
                 renderCustomChart(canvas, {
                     labels: hasData ? labels : [],
