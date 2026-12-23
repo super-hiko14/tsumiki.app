@@ -96,6 +96,10 @@ async function run(f, scene, box) {
   const hide = d.createElement('style');
   hide.textContent = '#multiTabBar,#multiTabOverlay{display:none!important}*{transition:none!important}';
   d.head.appendChild(hide);
+  if (q.get('coarse')) { // 指で操作する端末のときのCSSを効かせる
+    const walk = rules => { for (const r of rules) { if (r.media && /pointer: coarse/.test(r.media.mediaText)) r.media.mediaText = 'all'; if (r.cssRules && r.media) walk(r.cssRules); } };
+    for (const sh of d.styleSheets) { try { walk(sh.cssRules); } catch (e) { } }
+  }
   try {
     const call = { week: 'openWeekPage', tsumiki: 'openTsumikiPage', books: 'openBooksPage', recap: 'openRecap', best: 'openBestPage' }[scene];
     w.showPage(call ? 'stats' : scene);
