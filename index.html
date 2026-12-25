@@ -2655,11 +2655,6 @@
             margin: 24px 0 22px;
         }
 
-        /* フォーカスモードの「25:00」は桁が少ないぶん、もう少し大きくできる */
-        #timerPage.focus-on .timer {
-            font-size: clamp(3.4rem, 21vw, 4.4rem);
-        }
-
         #timerPage .timer-phase:not(:empty) + .timer {
             margin-top: 2px;
         }
@@ -15789,18 +15784,13 @@
             display: none;
         }
 
+        /* 数字の大きさは、通常でもフォーカスでも、始める前も計測中も同じ。
+           計測中は .timer-phase のあとのルールのほうが強くなるので、ラベルがあるときも並べて書く */
         body:not(.timer-classic) #timerPage .timer,
         body:not(.timer-classic) #timerPage .timer-phase:not(:empty) + .timer {
             font-size: clamp(3rem, 15.5vw, 5.2rem);
             line-height: 1.1;
             margin: 0 auto 14px;
-        }
-
-        /* 計測中は上に「集中 · 1回目」が出て、すぐ上の .timer-phase のルールのほうが強くなる。
-           始める前と同じ大きさのままにするため、ラベルがあるときも並べて書く */
-        body:not(.timer-classic) #timerPage.focus-on .timer,
-        body:not(.timer-classic) #timerPage.focus-on .timer-phase:not(:empty) + .timer {
-            font-size: clamp(3.6rem, 21vw, 6rem);
         }
 
         body:not(.timer-classic) #timerPage #fullscreenTimerBtn {
