@@ -5680,7 +5680,7 @@
             .todo-text {
                 flex: 1;
                 line-height: 1.5;
-                word-break: break-all;
+                overflow-wrap: anywhere; /* break-all だと英単語が途中で折れる(Clean roo / m) */
                 margin-top: 2px;
             }
 
@@ -7410,6 +7410,27 @@
         .calendar-day-dialog-header .calendar-day-dialog-close {
             flex-shrink: 0;
             white-space: nowrap;
+        }
+
+        /* 幅の狭いスマホ(375px以下)では「2026年12月25日(金)」が「次の日」の矢印に重なっていた */
+        @media (max-width: 379px) {
+            .calendar-day-dialog-nav {
+                gap: 2px;
+            }
+
+            .calendar-day-dialog-nav .calendar-day-dialog-title {
+                font-size: 0.92rem;
+            }
+        }
+
+        @media (max-width: 349px) {
+            .calendar-day-dialog-nav .calendar-day-dialog-title {
+                font-size: 0.85rem;
+            }
+
+            .calendar-day-dialog-nav .calendar-day-dialog-weekday {
+                display: block;
+            }
         }
 
         .calendar-day-dialog-weekday {
@@ -12085,6 +12106,20 @@
                 font-size: 0.95rem;
             }
 
+            /* 幅390px以下のスマホで「わかった」が2行に割れ、320pxでは右の「もう一度めくる」が画面の外へ押し出されていた。
+               左右の丸ボタンを残した分の幅に、2つのボタンを同じ幅で縮めて入れる */
+            #fcJudgeRow {
+                flex: 0 1 218px;
+                min-width: 0;
+            }
+
+            #fcJudgeRow .fcx-judge-btn {
+                flex: 0 1 104px;
+                min-width: 0;
+                padding: 12px 4px;
+                white-space: nowrap;
+            }
+
             .fcx-study-ctl {
                 width: 48px;
                 height: 48px;
@@ -13185,6 +13220,215 @@
             line-height: 1.5;
             margin-bottom: 16px;
             text-align: left;
+        }
+
+        /* データの取り込み(足す / 置きかえる) */
+        .custom-confirm-dialog.import-plan {
+            max-width: 480px;
+            max-height: calc(100dvh - 32px);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .import-plan-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            margin: 0 -10px 16px;
+            padding: 0 10px;
+            text-align: left;
+        }
+
+        .custom-confirm-dialog.import-plan .custom-confirm-buttons {
+            flex-direction: row;
+        }
+
+        .import-plan .custom-confirm-ok:disabled {
+            opacity: 0.45;
+            cursor: default;
+            transform: none;
+        }
+
+        .import-plan-file,
+        .import-plan-desc {
+            margin: 0 4px 12px;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            opacity: 0.75;
+        }
+
+        .import-plan-file {
+            text-align: center;
+            font-size: 0.78rem;
+        }
+
+        .import-plan-desc {
+            margin-top: 10px;
+        }
+
+        .import-plan-total {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 2px 12px;
+            margin-bottom: 10px;
+            padding: 12px 18px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dark .import-plan-total {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .import-plan-total small {
+            flex-basis: 100%;
+            font-size: 0.75rem;
+            opacity: 0.65;
+        }
+
+        .import-plan-total strong {
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+
+        .import-plan-list {
+            margin: 10px 0 12px;
+        }
+
+        .import-plan-row {
+            border-radius: 20px;
+        }
+
+        .import-plan-row > .import-plan-name {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .import-plan-name small {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.65;
+        }
+
+        .import-plan-row > .import-plan-n {
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .import-plan-row.is-none {
+            cursor: default;
+        }
+
+        .import-plan-row.is-none > .import-plan-n {
+            opacity: 0.6;
+            font-size: 0.8rem;
+        }
+
+        .import-plan-warn {
+            margin: 0 0 12px;
+            padding: 10px 16px;
+            border-radius: 18px;
+            background: rgba(224, 108, 108, 0.14);
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .import-review {
+            margin-bottom: 8px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .dark .import-review {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .import-review summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .import-review summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .import-review summary > span {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .import-review summary small {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.65;
+        }
+
+        .import-review summary svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            opacity: 0.5;
+            transition: transform 0.2s;
+        }
+
+        .import-review[open] summary svg {
+            transform: rotate(180deg);
+        }
+
+        .import-review-body {
+            padding: 0 18px 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .import-review-body > p {
+            margin: 0 0 6px;
+            opacity: 0.75;
+        }
+
+        .import-review-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            border-top: 1px solid rgba(127, 127, 127, 0.22);
+            cursor: pointer;
+        }
+
+        .import-review-item.is-fixed {
+            cursor: default;
+        }
+
+        .import-review-item input[type="checkbox"] {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            margin: 2px 0 0;
+            accent-color: var(--primary-color);
+        }
+
+        .import-review-item > span {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .import-review-item em {
+            display: block;
+            font-style: normal;
+            opacity: 0.65;
         }
 
         /* 動画追加方法ダイアログ */
@@ -14420,10 +14664,15 @@
             100% { transform: scale(1); }
         }
 
-        /* 開いているあいだ、タイマー以外を薄くする */
-        #timerPage.burst-fade > :not(.timer-wrapper),
+        /* 開いているあいだ、タイマー以外を薄くする
+           (数字は .timer-stage の台の中にあるので、台ごと薄くすると数字まで薄くなる。
+           .timer-tray と .timer-options-row はスマホで display: contents になり、不透明度が効かないので、中身のほうを薄くする) */
+        #timerPage.burst-fade > :not(.timer-stage, .timer-tray),
+        #timerPage.burst-fade > .timer-stage > :not(.timer-wrapper),
+        #timerPage.burst-fade > .timer-tray > :not(.timer-options-row),
+        #timerPage.burst-fade > .timer-tray > .timer-options-row > *,
         #timerPage.burst-fade #fullscreenTimerBtn,
-        #timerPage.burst-fade .timer-wrapper > .auto-stop-pill,
+        #timerPage.burst-fade .auto-stop-pill,
         body.burst-fade #mainMenu,
         body.burst-fade .container > h1,
         body.burst-fade .top-buttons,
@@ -14439,10 +14688,18 @@
         body.burst-open #currentClock,
         body.burst-open #miniPlayerPopup.visible,
         #timerPage.burst-open #fullscreenTimerBtn,
-        #timerPage.burst-open .timer-wrapper > .auto-stop-pill,
-        #timerPage.burst-open > :not(.timer-wrapper) {
+        #timerPage.burst-open .auto-stop-pill,
+        #timerPage.burst-open > :not(.timer-stage, .timer-tray),
+        #timerPage.burst-open > .timer-stage > :not(.timer-wrapper),
+        #timerPage.burst-open > .timer-tray > :not(.timer-options-row),
+        #timerPage.burst-open > .timer-tray > .timer-options-row > * {
             opacity: 0.12 !important;
             pointer-events: none;
+        }
+
+        /* 台の色は消しておく(残すと、同じ色の札が台に溶けて形が見えない) */
+        body #timerPage.burst-open > .timer-stage {
+            background-color: transparent !important;
         }
 
         .timer-burst {
@@ -18341,6 +18598,7 @@
 
         .book-meta {
             display: flex;
+            flex-wrap: wrap; /* 幅320pxの英語で「+5 today」がカードの外に出ていた */
             align-items: center;
             gap: 10px;
             font-size: 0.85rem;
@@ -18841,9 +19099,21 @@
             height: var(--field-h);
         }
 
+        /* 英語の数え方(pages / problems / chapters / words)はスマホの幅に収まらず、
+           右端の words が切れて押せなかった。英語だけ2つずつ2段にする */
         #bookEditOverlay .todo-seg {
             flex: 1;
             flex-wrap: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            :lang(en) #bookEditOverlay .todo-seg {
+                flex-wrap: wrap;
+            }
+
+            :lang(en) #bookEditOverlay .todo-seg > .todo-seg-btn {
+                flex: 1 0 40%;
+            }
         }
 
         #bookEditOverlay .todo-seg-btn {
@@ -20997,6 +21267,18 @@
             <div class="custom-confirm-buttons">
                 <button class="custom-confirm-cancel" id="dataSelectCancelBtn" data-i18n="cancelButton">キャンセル</button>
                 <button class="custom-confirm-ok" id="dataSelectOkBtn" data-i18n="okButton">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- データの取り込み: 足すか置きかえるかを選んで、何が変わるかを見てから進む -->
+    <div class="custom-confirm-overlay" id="importPlanOverlay">
+        <div class="custom-confirm-dialog import-plan" role="dialog" aria-modal="true" aria-labelledby="importPlanTitle">
+            <div class="custom-confirm-title" id="importPlanTitle" data-i18n="importDataTitle">データをインポート</div>
+            <div class="import-plan-body" id="importPlanBody"></div>
+            <div class="custom-confirm-buttons">
+                <button type="button" class="custom-confirm-cancel" id="importPlanCancel" data-i18n="cancelButton">キャンセル</button>
+                <button type="button" class="custom-confirm-ok" id="importPlanOk"></button>
             </div>
         </div>
     </div>
@@ -23356,6 +23638,7 @@
             </div>
         </div>
 
+        <script src="data-merge.js?v=1"></script>
         <script>
             let startTime = null;
             let pausedTime = 0;
@@ -23384,6 +23667,8 @@
             let ytPlayerPendingVideoId = null;
             let ytPlayerIsPlaying = false;
             let ytPlayerPendingSeekTime = 0;
+            // 残せなかったら、その場で知らせるもの(記録は endStudy が別に知らせる)
+            const SAVE_FAIL_NOTICE_KEYS = new Set(['todos', 'flashcards', 'books']);
             const NO_COOKIE_FALLBACK_KEYS = new Set([
                 'music_playlists_v2',
                 'calendar_memos'
@@ -23572,6 +23857,8 @@
                     musicSelectPrompt: '楽曲を選択してください',
                     volume: '音量',
                     playlist: 'プレイリスト',
+                    saveFailedShort: '保存できませんでした。保存できる場所がいっぱいです。',
+                    saveFailedSession: '保存できる場所がいっぱいで、この記録を残せませんでした。計測は消さずに一時停止にしてあります。いらない暗記カードやToDoなどを減らしてから、もう一度「終了」を押してください。',
                     playlistSaveFailedStorage: 'プレイリストの保存に失敗しました。ブラウザの容量不足、または保存制限の可能性があります。',
                     playlistLoadCorrupted: 'プレイリストデータの読み込みに失敗したため、初期状態で表示しています。',
                     playlistMissingFileData: '一部の曲データが見つからないため、表示できない曲があります。',
@@ -24006,7 +24293,6 @@
                     qrReceiveTitle: 'QRコードから受け取る',
                     qrGotPart: '{n}枚のうち{got}枚を受け取りました。残り: {list}枚目。PCで次のQRコードに進み、カメラで読み取ってください。',
                     qrReadFailed: 'QRコードのデータを読み取れませんでした。PCでQRコードを出し直して、1枚目からやり直してください。',
-                    qrImportNote: '選んだ項目は、このスマホに今あるものと置きかわります(足し合わせではありません)。音楽は今あるものを残して、YouTube動画だけ追加されます。取り込んだあとページを再読み込みします。5分以内なら元に戻せます。',
                     importData: 'データをインポート',
                     helpSection: 'ヘルプ',
                     showGuide: '使い方ガイドを再表示',
@@ -24092,9 +24378,59 @@
                     dataCatTodos: 'ToDo',
                     dataCatMusic: '音楽(YouTube動画のみ)',
                     exportMusicNote: '音楽はYouTube動画のみエクスポートされます。端末に保存した音声/動画ファイルは含まれません。',
-                    importReloadNote: '選んだ項目は、この端末に今あるものと置きかわります(足し合わせではありません)。音楽は今あるものを残して、YouTube動画だけ追加されます。取り込んだあとページを再読み込みします。5分以内なら元に戻せます。',
                     importDoneReload: 'インポートが完了しました。ページを再読み込みします。5分以内なら元に戻せます。',
                     importCountChange: '今 {c} → {n}',
+                    impModeLabel: '取り込み方',
+                    impAdd: '足す',
+                    impReplace: '置きかえる',
+                    impAddDesc: 'この端末にあるものは残して、ファイルにしかないものを足します。',
+                    impReplaceDesc: '選んだ項目は、この端末にあるものを消して、ファイルのものにします。音楽だけは、今あるものを残してYouTube動画を足します。',
+                    impReplaceSettings: '「設定」には、グループ・暗記カード・教材・カレンダーのメモ・目標も入っています。',
+                    impReplaceWarn: 'この端末の記録 {c}件({t})は消えて、ファイルの {n}件({u})になります。',
+                    impFileDate: '{d} に書き出したデータ',
+                    impTotal: 'この端末の勉強時間の合計',
+                    impNothing: '足すものはありません。ファイルの中身は、もうこの端末にあります。',
+                    impPlus: '+{n}件',
+                    impNone: '足すものなし',
+                    impHave: 'もうある {n}件',
+                    impUpdate: '合わせる {n}件',
+                    impUpdateTodo: 'チェックなどを合わせる {n}件',
+                    impUpdateBook: '進み具合を合わせる {n}件',
+                    impSec_history: '勉強記録',
+                    impSec_todos: 'ToDo',
+                    impSec_groups: 'グループ',
+                    impSec_memos: 'カレンダーのメモ',
+                    impSec_cards: '暗記カード',
+                    impSec_books: '教材',
+                    impSec_goals: '目標と受験日',
+                    impSec_music: '音楽(YouTube動画のみ)',
+                    impSettingsToo: 'テーマなどの設定もファイルに合わせる',
+                    impRev_overlap: '時間が重なっている記録 {n}件',
+                    impRev_overlapNote: '同じ時間を2回数えないように、重ならない分だけを足します。足さないものはチェックを外してください。',
+                    impRev_overlapSum: '{n}件を、重ならない分だけ足します',
+                    impRev_covered: '全部の時間が重なっている記録 {n}件',
+                    impRev_coveredNote: 'この端末の記録に、もう同じ時間が入っています。',
+                    impRev_coveredSum: '足しません',
+                    impRev_differ: '中身がちがう同じもの {n}件',
+                    impRev_differNote: 'どちらかで直したものです。チェックを付けると、ファイルのほうにします。',
+                    impRev_differSum: 'この端末のまま',
+                    impRev_differSumOn: '{n}件を、ファイルのほうにします',
+                    impRev_removed: 'この端末で消したもの {n}件',
+                    impRev_removedNote: 'もう一度入れるものに、チェックを付けてください。',
+                    impRev_removedSum: '足しません',
+                    impRev_removedSumOn: '{n}件を、もう一度入れます',
+                    impUnreadable: '読めなかったものが {n}件あります。それは足しません。',
+                    impAll: '全部',
+                    impMore: 'ほか {n}件',
+                    impMine: 'この端末: {x}',
+                    impFile: 'ファイル: {x}',
+                    impRunning: '計測中のセッション',
+                    impOverlapPart: '{t}のうち{u}を足す',
+                    impCardsIn: '{d}({n}枚)',
+                    impDone: '足し合わせが終わりました。ページを再読み込みします。5分以内なら元に戻せます。',
+                    impDoneNoUndo: '取り込みが終わりました。ページを再読み込みします。このブラウザでは、元に戻すための控えを残せませんでした。',
+                    impNoRoom: 'この端末の保存場所がいっぱいで、取り込めませんでした。今あるデータは、そのまま残っています。',
+                    impBrokenLocal: 'この端末に今あるデータを読めなかったので、足せませんでした。今あるデータは、そのまま残っています。',
                     videoAddTitle: '動画ファイルの追加',
                     videoAddMessage: '動画をどのように追加しますか?',
                     videoAddAsVideo: '動画として追加',
@@ -24111,7 +24447,7 @@
                     aboutCreditHtml: 'このサイトは<a href="https://kokyujene.super-hiko14.com/members/super-hiko14/">Super Hiko14</a>が開発しました。<br>※ 一部 AI が使用されています。',
                     qaContent: `<div class="qa-list">
                             <details class="qa-item"><summary>ツミキappの記録などはどこに保存されますか?</summary><p>勉強の記録や設定などのデータは、すべてブラウザのローカルストレージに保存され、外部には送られません。ただし、より良くするために Google アナリティクスで、開いたページや使った機能の回数など使われ方だけを匿名で集計しています(記録の中身は送りません)。</p></details>
-                            <details class="qa-item"><summary>他のデバイスへデータを移行したい、バックアップを取りたい。</summary><p>エクスポートで、データを JSON ファイルとして保存できます。別のデバイスでそのファイルをインポートすると移せます。インポートした項目は、そのデバイスに今あるものと置きかわります(足し合わせではありません)。まちがえたときは、5分以内なら元に戻せます。</p></details>
+                            <details class="qa-item"><summary>他のデバイスへデータを移行したい、バックアップを取りたい。</summary><p>エクスポートで、データを JSON ファイルとして保存できます。別のデバイスでそのファイルをインポートすると移せます。今あるものに「足す」か「置きかえる」かを選べます。まちがえたときは、5分以内なら元に戻せます。</p></details>
                             <details class="qa-item"><summary>音楽プレイヤーで再生できるファイル形式は?</summary><p>mp3, wav, flac, m4a, aac, ogg, webm などの一般的な音楽ファイルに対応しています。</p></details>
                             <details class="qa-item"><summary>タイマーを一時停止したままサイトを閉じてしまった場合は?</summary><p>大丈夫です。サイトを閉じてもタイマーは作動し続けます。</p></details>
                             <details class="qa-item"><summary>プレイヤーにYouTube動画を追加したい</summary><p>デフォルトだと設定でOFFになってるので、ONにすると動画/音楽追加のメニューにYouTubeの項目が追加されます。</p></details>
@@ -24698,6 +25034,8 @@
                     musicSelectPrompt: 'Select a track',
                     volume: 'Volume',
                     playlist: 'Playlist',
+                    saveFailedShort: 'Could not save. Storage is full.',
+                    saveFailedSession: 'Storage is full, so this session could not be saved. It is paused, not lost. Delete some flashcards or tasks you no longer need, then press End again.',
                     playlistSaveFailedStorage: 'Failed to save playlists. Storage quota may be exceeded or blocked.',
                     playlistLoadCorrupted: 'Playlist data could not be parsed, so default state is shown.',
                     playlistMissingFileData: 'Some track data is missing and cannot be shown.',
@@ -25115,7 +25453,6 @@
                     qrReceiveTitle: 'Receive from QR code',
                     qrGotPart: 'Received {got} of {n}. Remaining: {list}. Go to the next QR code on your computer and scan it.',
                     qrReadFailed: 'Could not read the QR code data. Show the QR codes again on your computer and start from the first one.',
-                    qrImportNote: 'The items you choose replace what is on this phone now (they are not merged). Existing music is kept; only YouTube videos are added. The page reloads after importing. You can undo this within 5 minutes.',
                     importData: 'Import Data',
                     helpSection: 'Help',
                     showGuide: 'Show User Guide',
@@ -25196,9 +25533,59 @@
                     dataCatTodos: 'To-Do',
                     dataCatMusic: 'Music (YouTube only)',
                     exportMusicNote: 'Only YouTube videos are exported for music. Audio/video files stored on this device are not included.',
-                    importReloadNote: 'The items you choose replace what is on this device now (they are not merged). Existing music is kept; only YouTube videos are added. The page reloads after importing. You can undo this within 5 minutes.',
                     importDoneReload: 'Import complete. The page will now reload. You can undo this within 5 minutes.',
                     importCountChange: 'now {c} → {n}',
+                    impModeLabel: 'How to import',
+                    impAdd: 'Add',
+                    impReplace: 'Replace',
+                    impAddDesc: 'Keeps everything on this device and adds only what the file has and this device does not.',
+                    impReplaceDesc: 'Deletes the items you choose on this device and uses the ones in the file. Music is the exception: yours is kept and YouTube videos are added.',
+                    impReplaceSettings: '“Settings” also includes groups, flashcards, study materials, calendar notes and goals.',
+                    impReplaceWarn: 'The {c} sessions on this device ({t}) will be deleted and replaced with {n} from the file ({u}).',
+                    impFileDate: 'Exported {d}',
+                    impTotal: 'Total study time on this device',
+                    impNothing: 'Nothing to add. Everything in the file is already on this device.',
+                    impPlus: '+{n}',
+                    impNone: 'Nothing to add',
+                    impHave: '{n} already here',
+                    impUpdate: '{n} updated',
+                    impUpdateTodo: '{n} with check marks or dates updated',
+                    impUpdateBook: '{n} with progress updated',
+                    impSec_history: 'Study sessions',
+                    impSec_todos: 'ToDos',
+                    impSec_groups: 'Groups',
+                    impSec_memos: 'Calendar notes',
+                    impSec_cards: 'Flashcards',
+                    impSec_books: 'Study materials',
+                    impSec_goals: 'Goals and exam date',
+                    impSec_music: 'Music (YouTube only)',
+                    impSettingsToo: 'Also use the theme and other settings from the file',
+                    impRev_overlap: 'Sessions with overlapping times: {n}',
+                    impRev_overlapNote: 'Only the part that does not overlap is added, so no time is counted twice. Uncheck any you do not want.',
+                    impRev_overlapSum: '{n} added without the overlapping part',
+                    impRev_covered: 'Sessions that overlap completely: {n}',
+                    impRev_coveredNote: 'The sessions on this device already cover this time.',
+                    impRev_coveredSum: 'Not added',
+                    impRev_differ: 'Same item, different details: {n}',
+                    impRev_differNote: 'These were edited on one of the devices. Check the ones where you want the version in the file.',
+                    impRev_differSum: 'Kept as on this device',
+                    impRev_differSumOn: '{n} changed to the version in the file',
+                    impRev_removed: 'Deleted on this device: {n}',
+                    impRev_removedNote: 'Check the ones you want back.',
+                    impRev_removedSum: 'Not added',
+                    impRev_removedSumOn: '{n} brought back',
+                    impUnreadable: '{n} items could not be read and will not be added.',
+                    impAll: 'All',
+                    impMore: '{n} more',
+                    impMine: 'This device: {x}',
+                    impFile: 'File: {x}',
+                    impRunning: 'the session running now',
+                    impOverlapPart: 'adds {u} of {t}',
+                    impCardsIn: '{d} ({n} cards)',
+                    impDone: 'Added. The page will now reload. You can undo this within 5 minutes.',
+                    impDoneNoUndo: 'Import complete. The page will now reload. This browser could not keep a copy for undo.',
+                    impNoRoom: 'There is not enough storage on this device, so nothing was imported. Your data has not changed.',
+                    impBrokenLocal: 'The data on this device could not be read, so nothing was added. Your data has not changed.',
                     videoAddTitle: 'Add Video Files',
                     videoAddMessage: 'How would you like to add the video(s)?',
                     videoAddAsVideo: 'Add as Video',
@@ -25641,7 +26028,7 @@
                     aboutCreditHtml: 'Developed by <a href="https://kokyujene.super-hiko14.com/members/super-hiko14/">Super Hiko14</a>.<br>* AI is used in some parts.',
                     qaContent: `<div class="qa-list">
                             <details class="qa-item"><summary>Where is data saved?</summary><p>Your study records, settings and other data are all saved in your browser's local storage and are never sent anywhere. To improve the app, we use Google Analytics to count how it is used, such as which pages are opened and which features are used, anonymously. Your records themselves are never sent.</p></details>
-                            <details class="qa-item"><summary>I want to migrate or back up my data.</summary><p>Export saves your data as a JSON file. Import that file on another device to move it there. Imported items replace what is on that device now (they are not merged). If you make a mistake, you can undo it within 5 minutes.</p></details>
+                            <details class="qa-item"><summary>I want to migrate or back up my data.</summary><p>Export saves your data as a JSON file. Import that file on another device to move it there. You can choose to add it to what is already there or replace it. If you make a mistake, you can undo it within 5 minutes.</p></details>
                             <details class="qa-item"><summary>What music file formats are supported?</summary><p>Supports mp3, wav, flac, m4a, aac, ogg, webm, and more.</p></details>
                             <details class="qa-item"><summary>What if I close the site while the timer is paused?</summary><p>No worries. The timer continues running even if the site is closed.</p></details>
                             <details class="qa-item"><summary>I want to add YouTube videos to the player</summary><p>By default, this feature is turned off in the settings, so if you turn it on, a YouTube option will be added to the menu for adding videos and music.</p></details>
@@ -26298,7 +26685,14 @@
             }
 
             async function getFileBlobFromDB(id) {
-                const db = await openMusicDB();
+                let db = await openMusicDB();
+                try {
+                    db.transaction('files', 'readonly');
+                } catch (e) {
+                    // 前に開いたつながりがブラウザに切られていたら、開き直す
+                    _musicDB = null;
+                    db = await openMusicDB();
+                }
                 return new Promise((resolve, reject) => {
                     const tx = db.transaction('files', 'readonly');
                     const store = tx.objectStore('files');
@@ -26354,7 +26748,20 @@
             // 通知の時刻にかかわる値が変わったら、閉じていても届ける通知の予定を送り直す
             const PUSH_WATCH_KEYS = new Set(['todos', 'notify_master', 'notify_todo_browser', 'notify_todo_lead', 'app_language']);
 
+            // 消したものの目じるし(中身は残さない)。別の端末のデータを足すときに、消したものがだまって戻らないようにする。
+            // 決まりは data-merge.js の trackRemoved。元に戻す･置きかえるの間は止める
+            const REMOVED_WATCH_KEYS = new Set(['studyHistory', 'todos', 'books', 'custom_groups', 'calendar_memos', 'flashcards']);
+            let removedTrackPaused = false;
+            function trackRemovedItems(key, value) {
+                if (removedTrackPaused || !REMOVED_WATCH_KEYS.has(key) || typeof TsumikiMerge === 'undefined') return;
+                try {
+                    const next = TsumikiMerge.trackRemoved(safeJsonParse(localStorage.getItem('removed_items'), {}), key, localStorage.getItem(key), value);
+                    if (next) localStorage.setItem('removed_items', JSON.stringify(next));
+                } catch (e) { }
+            }
+
             function saveData(key, value) {
+                trackRemovedItems(key, value);
                 if (PUSH_WATCH_KEYS.has(key) && typeof schedulePushSync === 'function') schedulePushSync();
                 try {
                     localStorage.setItem(key, value);
@@ -26369,9 +26776,41 @@
                         return false;
                     }
                     setCookie(key, value);
-                    return true;
+                    // Cookie に入るのは4KBまで。localStorage に前の値が残っているときも読めないので、本当に残せたかを読み直して確かめる
+                    const saved = getData(key) === String(value);
+                    if (!saved) {
+                        setCookie(key, '', -1);
+                        if (SAVE_FAIL_NOTICE_KEYS.has(key) && typeof showUndoMessage === 'function') showUndoMessage(getText('saveFailedShort'));
+                    }
+                    return saved;
                 }
             }
+
+            // 記録の並びから、読めないものを外す(空のもの・始めた日時のないもの)。終わりや長さだけがないものは補う
+            function cleanHistoryList(list) {
+                return (Array.isArray(list) ? list : []).filter(it => it && typeof it === 'object' && !isNaN(new Date(it.start || '').getTime())).map(it => {
+                    const start = new Date(it.start).getTime(), end = new Date(it.end || '').getTime();
+                    const okEnd = !isNaN(end), okDuration = typeof it.duration === 'number' && isFinite(it.duration);
+                    if (okEnd && okDuration) return it;
+                    const duration = okDuration ? it.duration : Math.max(0, Number(it.duration) || (okEnd ? end - start : 0));
+                    return Object.assign({}, it, { duration, end: okEnd ? it.end : new Date(start + duration).toISOString() });
+                });
+            }
+
+            // こわれた記録が1つでもあると、リストも統計も開けず、計測も終えられなくなる。
+            // 開いたときに読めるものだけにそろえ、もとの文字は studyHistory_broken に残しておく
+            (function repairStudyHistory() {
+                try {
+                    const raw = localStorage.getItem('studyHistory');
+                    if (raw === null) return;
+                    let list = null;
+                    try { list = JSON.parse(raw); } catch (e) { }
+                    const cleaned = cleanHistoryList(list);
+                    if (Array.isArray(list) && cleaned.length === list.length && cleaned.every((it, i) => it === list[i])) return;
+                    localStorage.setItem('studyHistory_broken', raw);
+                    localStorage.setItem('studyHistory', JSON.stringify(cleaned));
+                } catch (e) { }
+            })();
 
             function updateTsumikiLogoSources() {
                 const isDark = document.body.classList.contains('dark');
@@ -27160,7 +27599,7 @@
                 }
                 const w = Math.round(stage.offsetWidth), h = Math.round(stage.offsetHeight);
                 if (w < 40 || h < 40) return;
-                const done = getTodayRecordedMs() + goalLiveMs;
+                const done = getTodayRecordedMs() + getLiveTodayMs();
                 const count = Math.max(0, Math.min(BG_REVEAL_TILES,
                     Math.floor(done / getBgRevealTargetMs() * BG_REVEAL_TILES + 1e-6)));
                 if (!force && count === bgRevealState.count && w === bgRevealState.w && h === bgRevealState.h) return;
@@ -28089,6 +28528,14 @@
                 onGoalChanged();
             }
 
+            // 計測中の時間のうち、今日の分に数えるもの。
+            // 記録は始めた日のものになるので、前の日から続けている計測は今日に入れない(終えたとたんに減らないように)
+            function getLiveTodayMs() {
+                if (!(goalLiveMs > 0)) return 0;
+                const start = new Date(getData('studyStartTime') || '');
+                return isNaN(start.getTime()) || toLocalDateKey(start) === toLocalDateKey(new Date()) ? goalLiveMs : 0;
+            }
+
             // 今日すでに記録した時間(履歴が変わったときだけ数え直す)
             function getTodayRecordedMs() {
                 const raw = getData('studyHistory') || '[]';
@@ -28122,7 +28569,7 @@
                 const goalOn = isGoalEnabled();
                 const classic = document.body.classList.contains('timer-classic');
                 const goalMs = goalOn ? getGoalMinutes() * 60000 : 0;
-                const done = getTodayRecordedMs() + goalLiveMs;
+                const done = getTodayRecordedMs() + getLiveTodayMs();
                 const text = document.getElementById('timerGoalText');
                 if (!goalOn) {
                     updateGoalRing(null);
@@ -28148,6 +28595,28 @@
                 }
             }
             setInterval(() => updateGoalLine(), 30000); // 日付が変わったときなど
+
+            // 開いたまま日付が変わったら(スマホで次の日に開き直したときも)、見えているページを新しい日のものに描き直す
+            let shownDayKey = toLocalDateKey(new Date());
+            function refreshOnNewDay() {
+                const key = toLocalDateKey(new Date());
+                if (key === shownDayKey || multiTab.blocked) return;
+                shownDayKey = key;
+                updateGoalLine(true);
+                const page = getActivePageId();
+                if (page === 'todoPage' || page === 'calendarPage') {
+                    loadTodos();
+                    if (isTodoCalendarShown()) renderCalendar(calendarYear, calendarMonth);
+                } else if (page === 'statsPage') {
+                    loadStats();
+                    updateGraphs();
+                } else if (page === 'listPage') {
+                    updateGraphs();
+                }
+                if (!startTime && !lastEndedRecord) renderSessionIdleInfo();
+            }
+            setInterval(refreshOnNewDay, 20000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshOnNewDay(); });
 
             // 計測しているあいだに今日の目標に届いたら、音と通知で知らせる(1日1回)
             // 開いたときにもう届いていた日や、目標を変えた直後は鳴らさない
@@ -28430,7 +28899,7 @@
                 const items = [];
                 const toStats = vis.stats ? () => showPage('stats') : null;
 
-                const todayMs = getTodayRecordedMs() + goalLiveMs;
+                const todayMs = getTodayRecordedMs() + getLiveTodayMs();
                 items.push({ label: getText('burstToday'), value: formatChartHours(todayMs / 3600000), action: toStats });
 
                 const exam = getExamCountdown();
@@ -28443,7 +28912,7 @@
                 if (isGoalEnabled()) {
                     const left = getGoalMinutes() * 60000 - todayMs;
                     items.push(left > 0
-                        ? { label: getText('burstGoal'), value: getText('burstGoalLeft').replace('{t}', formatChartHours(left / 3600000)) }
+                        ? { label: getText('burstGoal'), value: getText('burstGoalLeft').replace('{t}', formatChartHours(ceilMinute(left) / 3600000)) }
                         : { label: getText('burstGoalDoneLabel'), value: getText('burstGoalDone') });
                 }
 
@@ -28548,7 +29017,8 @@
                     const ox = (a.w + b.w) / 2 + GAP - Math.abs(a.x - b.x);
                     const oy = (a.h + b.h) / 2 + GAP - Math.abs(a.y - b.y);
                     if (ox <= 0 || oy <= 0) return false;
-                    if (ox < oy) {
+                    // 横に並べる幅が画面にないときは縦に離す(横に押しても画面の端で戻されて、重なったまま終わっていた)
+                    if (ox < oy && a.w + b.w <= innerWidth - 2 * M) {
                         const s = a.x <= b.x ? 1 : -1;
                         b.x += s * ox * moveB; a.x -= s * ox * moveA;
                     } else {
@@ -29252,6 +29722,8 @@
             }
 
             function addGroupFromModal(name) {
+                name = cleanGroupName(name);
+                if (!name) return;
                 rememberCustomGroup(name);
                 if (currentAddGroupContext === 'timer') {
                     selectedTimerGroups.add(name);
@@ -29492,6 +29964,11 @@
                     focusState = 'focus'; // 新サイクルはフォーカスから始まるため遷移音を鳴らさない
                     saveData('studyBreakAccum', String(focusBreakAccumMs));
                     saveData('studyFocusAnchor', String(focusAnchorMs));
+                    // 「このサイクルの後」の自動停止も、新しいサイクルから数える
+                    if (timerAutoStopMode === 'cycle') {
+                        timerAutoStopCyclePhase = 0;
+                        saveTimerAutoStopState();
+                    }
                 }
 
                 saveData(key, String(next));
@@ -29861,6 +30338,12 @@
                 return { currentState, cycleElapsed, targetDuration, totalBreakTime, completedCycles, netStudyTime: wallElapsed - totalBreakTime };
             }
 
+            // 経過時間から休憩を引いた、実際の勉強時間
+            function getNetStudyTime(wallElapsed, anchorMs = focusAnchorMs) {
+                const breaks = focusEnabled ? computeFocusCycle(wallElapsed - anchorMs).totalBreakTime : 0;
+                return Math.max(0, wallElapsed - focusBreakAccumMs - breaks);
+            }
+
             function updateFocusProgressBar(fc) {
                 const progress = Math.min(100, (fc.cycleElapsed / fc.targetDuration) * 100);
                 const isBreak = fc.currentState === 'break';
@@ -30051,6 +30534,23 @@
                 }
             }
 
+            // 記録を保存できなかったとき: 計測を消さずに、終わった時刻で一時停止にして残す
+            function keepUnsavedSession(endTime, before) {
+                if (isPaused) {
+                    // 終わりに足した一時停止を、続いている形に戻す
+                    pauseHistory = before.pauses;
+                    currentPauseStartIso = before.pauseStart || endTime.toISOString();
+                    persistStudyPauseHistory();
+                } else {
+                    pauseStudy(endTime);
+                    // ここまでの時間も保存できなかったときは、読み直しても0に戻らないよう、計測中のままにしておく
+                    if (getData('studyPausedAccum') !== String(pausedTime)) saveData('studyPaused', 'false');
+                }
+                updateSettingsButtonState();
+                updateTimer();
+                customConfirm(getText('saveFailedSession'), getText('errorTitle'), 'warning.webp');
+            }
+
             // endAt: 終わった時刻(自動停止が遅れて動いたときに、予定の時刻を渡す)
             function endStudy(endAt) {
                 if (timerInterval) clearInterval(timerInterval);
@@ -30064,6 +30564,7 @@
                     }
                 }
                 const endTime = endAt instanceof Date && !isNaN(endAt.getTime()) ? endAt : new Date();
+                const beforeEnd = { pauses: pauseHistory.slice(), pauseStart: currentPauseStartIso };
                 if (isPaused) {
                     addCurrentPauseRange(endTime);
                 }
@@ -30099,7 +30600,12 @@
                         });
                         // 「このセッションを続ける」で続けた記録のメモは、そのまま引きつぐ
                         if (continuedSessionMemo) history[0].memo = continuedSessionMemo;
-                        saveData('studyHistory', JSON.stringify(history));
+                        if (!saveData('studyHistory', JSON.stringify(history))) {
+                            keepUnsavedSession(endTime, beforeEnd);
+                            return;
+                        }
+                        // リストで選んでいた記録は、先頭に1件増えた分だけ番号をずらす(別の記録が選ばれないように)
+                        shiftSelectedHistory(i => i + 1);
                         trackEvent('study_end', { minutes: Math.round(actualStudyTime / 60000) });
                         if (groupName) {
                             getItemGroups({ group: groupName }).forEach(g => rememberCustomGroup(g));
@@ -30339,9 +30845,11 @@
                         if (item.video) entry.isVideo = true;
                         musicFiles.push(entry);
                     } catch (e) {
+                        // 保管庫が一時的に開けないだけのことがある(スマホで裏に回したあとなど)。曲は一覧に残し、再生するときに読み直す
                         console.warn('Error loading track blob', item, e);
-                        missingCount += 1;
-                        missingIds.push(item.id);
+                        const entry = { url: '', title: normalizeMusicTitle(item.title || 'Unknown track'), id: item.id };
+                        if (item.video) entry.isVideo = true;
+                        musicFiles.push(entry);
                     }
                 }
                 if (missingCount > 0) {
@@ -31022,6 +31530,28 @@
                 const icon = !hasThumb && !isCurrent ? (item.isVideo ? PL_VIDEO_SVG : PL_NOTE_SVG) : '';
                 return `<span class="pl-lead${isCurrent ? ' is-current' : ''}${hasThumb ? ' has-thumb' : ''}" aria-hidden="true">${thumb}${icon}${eq}</span>`;
             }
+
+            // 数字の欄: 日本語入力のまま打った全角の数字(３５０)を半角に直す。
+            // 直さないと、欄ごとの「数字以外を消す」処理で打ったそばから消えてしまう。変換中は触らず、確定してから直す
+            (function acceptFullWidthDigits() {
+                const isNumBox = (el) => el && el.tagName === 'INPUT' && el.type === 'text'
+                    && el.getAttribute('inputmode') === 'numeric' && !el.classList.contains('time-drum-num'); // 時刻のドラムは自分で直している
+                const fix = (el) => {
+                    const half = el.value.normalize('NFKC');
+                    if (half !== el.value) el.value = half;
+                };
+                document.addEventListener('input', e => {
+                    if (!isNumBox(e.target)) return;
+                    if (e.isComposing) { e.stopImmediatePropagation(); return; }
+                    fix(e.target);
+                }, true);
+                document.addEventListener('compositionend', e => {
+                    if (!isNumBox(e.target)) return;
+                    fix(e.target);
+                    e.target.dispatchEvent(new Event('input', { bubbles: true }));
+                }, true);
+                document.addEventListener('change', e => { if (isNumBox(e.target)) fix(e.target); }, true);
+            })();
 
             function escapeHtml(s) {
                 return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
@@ -31920,6 +32450,19 @@
                 const audio = document.getElementById('audioPlayer');
                 if (!audio) return;
 
+                if (!track.url) {
+                    // 一覧を作ったときに読めなかった曲。もう一度読んでから再生する
+                    getFileBlobFromDB(track.id).then(blob => {
+                        if (!blob) return;
+                        track.url = URL.createObjectURL(blob);
+                        if (musicFiles[currentMusicIndex] === track) playMusic(currentMusicIndex);
+                    }).catch(() => { });
+                    audio.pause();
+                    loadPlaylist();
+                    updateMusicTitleDisplay();
+                    return;
+                }
+
                 if (audio.getAttribute('src') !== track.url) {
                     audio.src = track.url;
                 }
@@ -32224,9 +32767,8 @@
             const volumeBtn = document.getElementById('volumeBtn');
             const volumeSlider = document.getElementById('volumeSlider');
 
-            function formatAudioTime(msOrSec) {
-                let totalSeconds = Math.floor(msOrSec);
-                if (msOrSec > 1000) totalSeconds = Math.floor(msOrSec / 1000);
+            function formatAudioTime(sec) {
+                const totalSeconds = Number.isFinite(sec) ? Math.max(0, Math.floor(sec)) : 0;
                 const minutes = Math.floor(totalSeconds / 60);
                 const seconds = totalSeconds % 60;
                 return `${minutes}:${String(seconds).padStart(2, '0')}`;
@@ -33720,9 +34262,12 @@
                 let todos;
                 try { todos = JSON.parse(getData('todos') || '[]'); } catch (e) { todos = []; }
                 if (!Array.isArray(todos)) todos = [];
+                const readable = todos.filter(todo => todo && typeof todo === 'object');
+                const broken = readable.length !== todos.length;
+                todos = readable;
                 const normalized = normalizeTodoState(todos);
                 const reset = resetRepeatTodos(todos);
-                if (normalized || reset) saveData('todos', JSON.stringify(todos));
+                if (broken || normalized || reset) saveData('todos', JSON.stringify(todos));
                 return todos;
             }
 
@@ -35051,6 +35596,7 @@
                 }
 
                 if (type === 'dailyTimeline') {
+                    rollDailyTimelineDate();
                     const parts = dateStr.split('-').map(Number);
                     dailyTimelineDate = new Date(parts[0], parts[1] - 1, parts[2]);
                     dailyTimelineDate.setHours(0, 0, 0, 0);
@@ -35690,6 +36236,12 @@
                 let history = getData('studyHistory');
                 history = history ? JSON.parse(history) : [];
                 allHistoryItems = [...history];
+                // 終えたばかりの記録を消したら、タイマーに出ている「続ける」「終わりの時刻を直す」も片づける
+                if (!startTime && lastEndedRecord && findLastEndedRecord(allHistoryItems) < 0) {
+                    lastEndedRecord = null;
+                    renderSessionIdleInfo();
+                    hideTsumikiDrop(true);
+                }
                 updateHistoryTimelineLegacyNotice(allHistoryItems);
                 if (selectedGroup) history = history.filter(item => getItemGroups(item).includes(selectedGroup));
                 history = filterBySearch(history, searchTerm);
@@ -35882,6 +36434,27 @@
                 else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
                 else if (e.key.toLowerCase() === 'e' && n === 1 && isManualRecordEnabled()) { e.preventDefault(); editSelectedRecord(); }
             });
+
+            // 記録が増えたり減ったりして番号が変わるとき、選んでいる番号も合わせる(map が -1 を返したものは外す)
+            function shiftSelectedHistory(map) {
+                selectedItems = new Set([...selectedItems].map(map).filter(i => i >= 0));
+                if (lastHistorySelectedIndex !== null) {
+                    const next = map(lastHistorySelectedIndex);
+                    lastHistorySelectedIndex = next >= 0 ? next : null;
+                }
+            }
+
+            // 画面で選んだ記録(items)が、いまの履歴の何番目かを中身で探す
+            // (確認を出しているあいだに計測が終わるなどして、番号がずれていることがある)
+            function findHistoryIndices(items, history) {
+                const rest = new Map();
+                history.forEach((it, i) => {
+                    const k = JSON.stringify(it);
+                    if (!rest.has(k)) rest.set(k, []);
+                    rest.get(k).push(i);
+                });
+                return items.map(it => (rest.get(JSON.stringify(it)) || []).shift()).filter(i => i !== undefined);
+            }
 
             function cancelSelection() {
                 if (selectedItems.size === 0) return;
@@ -36879,7 +37452,12 @@
                 let history = safeJsonParse(getData('studyHistory') || '[]', []);
                 if (!Array.isArray(history)) history = [];
                 if (st.index >= 0) {
-                    // 開いている間に別のタブなどで記録が変わっていたら、違う記録を書きかえないようにやめる
+                    // 開いている間に計測が終わるなどして番号がずれていたら、同じ記録を探す
+                    if (JSON.stringify(history[st.index]) !== JSON.stringify(st.orig)) {
+                        const moved = findHistoryIndices([st.orig], history)[0];
+                        if (moved !== undefined) st.index = moved;
+                    }
+                    // 別のタブなどで記録そのものが変わっていたら、違う記録を書きかえないようにやめる
                     if (JSON.stringify(history[st.index]) !== JSON.stringify(st.orig)) {
                         closeManualRecord();
                         selectedItems.clear();
@@ -37003,6 +37581,7 @@
 
                 history.splice(i, 1);
                 saveData('studyHistory', JSON.stringify(history));
+                shiftSelectedHistory(n => (n === i ? -1 : n > i ? n - 1 : n));
 
                 if (timerInterval) {
                     clearInterval(timerInterval);
@@ -37189,13 +37768,13 @@
                 let n = 0;
                 for (let o = todayMs > 0 ? 0 : -1; (byDate[day(o)] || 0) > 0; o--) n++;
                 if (n >= 2) facts.push(todayMs > 0 ? fill(L.streakNow, { n }) : fill(L.streakGo, { n, m: n + 1 }));
-                // 今週(月曜から)と先週
+                // 今週と先週。週は日曜はじまり(統計・「今週」ページ・検索の「今週」とそろえる)
                 const now = new Date();
-                const dow = (now.getDay() + 6) % 7;
+                const dow = now.getDay();
                 let thisWeek = 0, lastWeek = 0;
                 for (let o = 0; o <= dow; o++) thisWeek += byDate[day(-o)] || 0;
                 for (let o = dow + 1; o <= dow + 7; o++) lastWeek += byDate[day(-o)] || 0;
-                if (lastWeek >= 600000 && thisWeek < lastWeek && dow >= 2) facts.push(fill(L.weekLeft, { t: t(lastWeek - thisWeek) }));
+                if (lastWeek >= 600000 && thisWeek < lastWeek && dow >= 2) facts.push(fill(L.weekLeft, { t: t(ceilMinute(lastWeek - thisWeek)) }));
                 else if (lastWeek >= 600000 && thisWeek >= lastWeek) facts.push(fill(L.weekOver, { t: t(thisWeek) }));
                 else if (thisWeek >= 600000 && todayMs < thisWeek) facts.push(fill(L.weekTotal, { t: t(thisWeek) }));
                 // しばらく空いたとき
@@ -37320,7 +37899,9 @@
                     if (delta < 0 && (isPaused || pauseHistory.length > 0)) return { error: getText('timeFixErrPaused') };
                     const elapsed = getCurrentWallElapsed() + delta;
                     if (elapsed < 0) return { error: getText('timeFixErrFuture') };
-                    return { ms, delta, duration: elapsed };
+                    // 前へ直した分は、フォーカスモードの休憩を入れずに足す(途中でオンにしたときと同じ)
+                    const anchor = delta >= 0 ? focusAnchorMs + delta : Math.max(0, focusAnchorMs + delta);
+                    return { ms, delta, anchor, duration: getNetStudyTime(elapsed, anchor) };
                 }
                 const history = safeJsonParse(getData('studyHistory') || '[]', []);
                 const i = Array.isArray(history) ? findLastEndedRecord(history) : -1;
@@ -37382,6 +37963,16 @@
                     else startTime -= res.delta;                    // 後ろへ(一時停止前だけ): 数えはじめを遅らせる
                     saveData('studyPausedAccum', String(pausedTime));
                     saveData('studyRunningAnchor', String(Math.max(startTime, res.ms)));
+                    if (focusEnabled) {
+                        focusAnchorMs = res.anchor;
+                        saveData('studyFocusAnchor', String(focusAnchorMs));
+                        focusState = computeFocusCycle(getCurrentWallElapsed() - focusAnchorMs).currentState; // 切り替わりの音は鳴らさない
+                    }
+                    // 予約してある自動停止は、残り時間を変えない(足した分で、すぐに止まらないように)
+                    if (timerAutoStopMode === 'time') {
+                        timerAutoStopBaseMs += res.delta;
+                        saveTimerAutoStopState();
+                    }
                     closeTimeFix();
                     renderRunningSessionInfo();
                     updateTimer();
@@ -37415,12 +38006,13 @@
             async function deleteSelected() {
                 const targets = getVisibleSelectedHistoryIndices();
                 if (targets.length === 0) return;
+                const targetItems = targets.map(i => allHistoryItems[i]);
                 const confirmed = await customConfirm(getText('deleteSelectedConfirm').replace('{n}', targets.length), getText('deleteConfirmTitle'), 'delete.webp');
                 if (confirmed) {
                     const undoBefore = undoCapture();
                     let history = getData('studyHistory');
                     history = history ? JSON.parse(history) : [];
-                    const indicesToDelete = targets.sort((a, b) => b - a);
+                    const indicesToDelete = findHistoryIndices(targetItems, history).sort((a, b) => b - a);
                     indicesToDelete.forEach(index => { history.splice(index, 1); });
                     saveData('studyHistory', JSON.stringify(history));
                     selectedItems.clear();
@@ -37436,7 +38028,7 @@
                 if (targets.length === 0) return;
                 let history = getData('studyHistory');
                 history = history ? JSON.parse(history) : [];
-                targets.forEach(index => {
+                findHistoryIndices(targets.map(i => allHistoryItems[i]), history).forEach(index => {
                     if (history[index]) history[index].group = newGroup;
                 });
                 saveData('studyHistory', JSON.stringify(history));
@@ -37769,6 +38361,11 @@
                 saveData('custom_groups', JSON.stringify([...new Set(groups)]));
             }
 
+            // グループは「,」「、」で区切って記録するので、名前の中には入れない(空白に直す)
+            function cleanGroupName(name) {
+                return String(name == null ? '' : name).replace(/[,、\s]+/g, ' ').trim();
+            }
+
             function rememberCustomGroup(name) {
                 if (!name) return;
                 const groups = getStoredGroups();
@@ -37980,8 +38577,13 @@
                 return stats;
             }
 
+            // 「あと◯分」のように残りを出すときは、切り上げておく
+            function ceilMinute(ms) {
+                return Math.ceil(ms / 60000) * 60000;
+            }
+
             function formatGroupDuration(ms) {
-                const totalMin = Math.round(ms / 60000);
+                const totalMin = Math.floor(ms / 60000);
                 // 数秒だけの記録が「0分」に見えないように
                 if (ms > 0 && totalMin === 0) return currentLanguage === 'ja' ? '1分未満' : '<1m';
                 const h = Math.floor(totalMin / 60);
@@ -38162,7 +38764,7 @@
 
             function addManagedGroup() {
                 const input = document.getElementById('groupAddInput');
-                const name = (input && input.value || '').trim();
+                const name = cleanGroupName(input && input.value);
                 if (!name) return;
                 if (getAllKnownGroups().includes(name)) {
                     showGroupManageMessage(getText('groupExists').replace('{name}', name));
@@ -38188,7 +38790,7 @@
             async function saveGroupRename() {
                 const oldName = editingGroupName;
                 const input = document.getElementById('groupRenameInput');
-                const newName = (input && input.value || '').trim();
+                const newName = cleanGroupName(input && input.value);
                 if (!oldName || !newName || newName === oldName) {
                     cancelGroupRename();
                     return;
@@ -38204,7 +38806,7 @@
             async function mergeSelectedGroups() {
                 const selected = getSelectedManagedGroups();
                 const input = document.getElementById('groupMergeInput');
-                const newName = (input && input.value || '').trim();
+                const newName = cleanGroupName(input && input.value);
                 if (selected.length < 2 || !newName) return;
                 const ok = await customConfirm(
                     getText('groupRenameConfirm').replace('{n}', String(selected.length)).replace('{name}', newName),
@@ -38313,8 +38915,18 @@
 
             let dailyTimelineDate = new Date();
             dailyTimelineDate.setHours(0, 0, 0, 0);
+            let dailyTimelineToday = dailyTimelineDate.getTime(); // 最後に見たときの「今日」
+
+            // 「今日」を見たまま日付が変わったら、新しい今日へ進める(アプリを開いたままにしている人のため)
+            function rollDailyTimelineDate() {
+                const today = startOfLocalDay(new Date()).getTime();
+                if (today === dailyTimelineToday) return;
+                if (dailyTimelineDate.getTime() === dailyTimelineToday) dailyTimelineDate = new Date(today);
+                dailyTimelineToday = today;
+            }
 
             function changeDailyTimelineDate(offset) {
+                rollDailyTimelineDate();
                 dailyTimelineDate.setDate(dailyTimelineDate.getDate() + offset);
                 renderDailyTimeline();
                 // 進んだ向きから、すっと入ってくる
@@ -38340,6 +38952,7 @@
                 const section = document.getElementById('dailyTimelineSection');
                 if (section) section.hidden = !isHistoryTimelineEnabled();
                 if (!isHistoryTimelineEnabled()) return;
+                rollDailyTimelineDate();
 
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
@@ -38381,11 +38994,18 @@
                     const sStart = Math.max(new Date(item.start).getTime(), dayStart);
                     const sEnd = Math.min(new Date(item.end).getTime(), dayEnd);
                     const group = getItemGroups(item)[0] || '';
+                    const itemStart = new Date(item.start), itemEnd = new Date(item.end);
+                    // 記録の時間には、フォーカスモードの休憩が入っていない。帯の長さではなく記録の時間に合わせて数える(日をまたぐ記録は割合で分ける)
+                    const wallStudy = buildStudySegmentsFromPauses(itemStart, itemEnd, normalizeHistoryPauseRanges(item, itemStart, itemEnd))
+                        .reduce((sum, seg) => sum + (seg.end - seg.start), 0);
+                    const duration = Number(item.duration);
+                    const ratio = wallStudy > 0 && Number.isFinite(duration) ? Math.max(0, duration / wallStudy) : 1;
                     const push = (from, to) => {
                         if (to <= from) return;
+                        const ms = (to - from) * ratio;
                         segments.push({ start: from, end: to, group });
-                        totalStudy += to - from;
-                        groupTotals.set(group, (groupTotals.get(group) || 0) + (to - from));
+                        totalStudy += ms;
+                        groupTotals.set(group, (groupTotals.get(group) || 0) + ms);
                     };
 
                     if (hasPauseMetadata(item)) {
@@ -38491,6 +39111,11 @@
                     else if (d.getTime() !== today.getTime()) run = 0;
                 }
 
+                // 最長の連続は、全部の記録から出す(1年より長く続けている人で、いまの連続より短くならないように)
+                const streakNow = calculateStreak();
+                const bestStreak = computePersonalBests(history).streak;
+                best = Math.max(best, streakNow, bestStreak ? bestStreak.n : 0);
+
                 const buildCells = shownWeeks => {
                     let cells = '';
                     let lastMonth = -1;
@@ -38530,7 +39155,7 @@
                 section.innerHTML = `<div class="year-heatmap-card">
                         <div class="stats-summary">
                             ${summaryItem(getText('totalTime'), formatChartHours(totalMs / 3600000))}
-                            ${summaryItem(getText('consecutiveDays'), calculateStreak() + daysUnit, best > 0 ? getText('heatmapBestStreakShort').replace('{n}', best + daysUnit) : '')}
+                            ${summaryItem(getText('consecutiveDays'), streakNow + daysUnit, best > 0 ? getText('heatmapBestStreakShort').replace('{n}', best + daysUnit) : '')}
                             ${summaryItem(getText('totalSessions'), history.length)}
                         </div>
                         <div class="year-heatmap-body">
@@ -38923,6 +39548,7 @@
                     showUndoMessage(getText('undoFailed'));
                     return;
                 }
+                removedTrackPaused = true; // 戻すときに消えるものは、消したものとして残さない
                 for (const k of e.keys) {
                     const b = e.before[k], a = e.after[k];
                     let c = null;
@@ -38949,6 +39575,7 @@
                     if (v === null) { try { localStorage.removeItem(k); } catch (err) { } }
                     else saveData(k, v);
                 }
+                removedTrackPaused = false;
                 undoEntries = undoEntries.filter(x => x.id !== id);
                 undoDbRun('readwrite', st => st.delete(id)).catch(() => { });
                 if (e.reload) {
@@ -39337,6 +39964,7 @@
             const EXPORT_SKIP_LOCALSTORAGE_KEYS = new Set([
                 'last_backup_at',
                 'studyHistory',
+                'studyHistory_broken', // 読めなかった記録の控え(この端末だけのもの)
                 'todos',
                 'studyStartTime',
                 'studyPaused',
@@ -39362,6 +39990,7 @@
                 'todo_notified',
                 'settings_tab',
                 'qr_transfer_pending',
+                'removed_items',
                 'notify_push',
                 'push_sync_state',
                 // 背景の画像そのものに付く値(画像は端末の中だけにある)
@@ -39401,6 +40030,7 @@
                 'todo_notified',
                 'settings_tab',
                 'qr_transfer_pending',
+                'removed_items',
                 'notify_push',
                 'push_sync_state',
                 // 背景の画像そのものに付く値(画像は端末の中だけにある)
@@ -39484,8 +40114,8 @@
                     ? parsedData.settings
                     : {};
 
-                const studyHistory = Array.isArray(parsedData.studyHistory) ? parsedData.studyHistory : [];
-                const todos = Array.isArray(parsedData.todos) ? parsedData.todos : [];
+                const studyHistory = cleanHistoryList(parsedData.studyHistory);
+                const todos = (Array.isArray(parsedData.todos) ? parsedData.todos : []).filter(t => t && typeof t === 'object');
 
                 return {
                     studyHistory,
@@ -39768,39 +40398,338 @@
                 }
             }
 
-            // 読み込んだデータ(ファイルでもQRコードでも同じ形)から、入れる項目を選んでもらって取り込む
-            async function runImportFlow(parsedData, noteKey = 'importReloadNote') {
-                const normalized = buildNormalizedImportData(parsedData);
-                const { studyHistory, todos, settings, legacy, music } = normalized;
+            // ══ データの取り込み(足す / 置きかえる) ══
+            // 足す: 今あるものを残して、ファイルにしかないものを足す(決まりは data-merge.js)。
+            // 置きかえる: 選んだ項目を、ファイルのものにする。
+            // どちらも、何が変わるかを見せてから進み、途中で失敗したら全部もとに戻す
+            const IMPORT_REVIEW_KINDS = ['overlap', 'covered', 'differ', 'removed'];
+            const IMPORT_REVIEW_SHOW = 200;
+            let importPlan = null;
 
-                // データに含まれる項目だけを選択肢として表示
-                // 履歴とToDoは「今いくつ → 取り込むといくつ」を見せる(置きかわることが分かるように)
-                const countNow = (key) => { const v = safeJsonParse(getData(key) || '[]', []); return Array.isArray(v) ? v.length : 0; };
-                const items = [];
-                if (normalized.hasSettings) items.push({ key: 'settings', labelKey: 'dataCatSettings' });
-                if (normalized.hasHistory) items.push({ key: 'history', labelKey: 'dataCatHistory', count: studyHistory.length, current: countNow('studyHistory') });
-                if (normalized.hasTodos) items.push({ key: 'todos', labelKey: 'dataCatTodos', count: todos.length, current: countNow('todos') });
-                if (music.length > 0) items.push({ key: 'music', labelKey: 'dataCatMusic', count: music.reduce((n, p) => n + p.tracks.length, 0) });
-                if (items.length === 0) throw new Error(getText('invalidFileFormat'));
+            // この端末に今あるもの。読めない形になっていたら、上から書いて消してしまわないように止める
+            function readImportMine() {
+                readTodos(); // 前の形の予定をToDoへ移しておく
+                const list = (key) => {
+                    const raw = getData(key);
+                    if (raw === null || raw === '') return [];
+                    let v = null;
+                    try { v = JSON.parse(raw); } catch (e) { }
+                    if (!Array.isArray(v)) throw new Error(getText('impBrokenLocal'));
+                    return v;
+                };
+                const music = safeJsonParse(getData('music_playlists_v2') || 'null', null);
+                return TsumikiMerge.readContent(list('studyHistory'), list('todos'), getData,
+                    music && Array.isArray(music.playlists) && music.playlists.length ? music.playlists : [{ id: 'default', name: getText('playlist'), tracks: [] }]);
+            }
 
-                const selected = await openDataSelectDialog({
-                    titleKey: 'importSelectTitle',
-                    noteKey,
-                    items
+            // 計測中のセッション(終えたときに記録になるので、同じ時間のものを足さない)
+            function getImportRunning() {
+                if (!startTime) return null;
+                const now = new Date().toISOString();
+                return {
+                    start: getData('studyStartTime'), end: now, duration: getCurrentWallElapsed(),
+                    pauses: pauseHistory.concat(currentPauseStartIso ? [{ start: currentPauseStartIso, end: now }] : [])
+                };
+            }
+
+            function buildImportMerge(plan) {
+                const mine = readImportMine();
+                return {
+                    mine,
+                    res: TsumikiMerge.merge(mine, plan.theirs, {
+                        include: plan.include, choices: plan.choices, running: getImportRunning(), trackIds: true,
+                        removed: safeJsonParse(getData('removed_items') || 'null', {}), playlistName: getText('playlist')
+                    })
+                };
+            }
+
+            function importRecordText(r) {
+                const s = new Date(r.start), e = new Date(r.end);
+                const groups = getItemGroups(r).join(', ') || getUncategorizedLabel();
+                return `${formatDate(s)} ${formatDateTime(s)}–${isNaN(e.getTime()) ? '' : formatSessionEdgeTime(e, s)} ${groups} (${formatChartHours((Number(r.duration) || 0) / 3600000)})`
+                    + (typeof r.memo === 'string' && r.memo.trim() ? ` 「${r.memo.trim()}」` : '');
+            }
+
+            function importItemText(it, side) {
+                const v = side === 'mine' ? it.mine : it.theirs;
+                if (it.section === 'history') return importRecordText(v);
+                if (it.section === 'todos') {
+                    const p = v.period || {};
+                    return String(v.text) + (p.start || p.end ? ` (${[p.start, p.end].filter(Boolean).map(d => String(d).split('T')[0]).filter((d, i, a) => a.indexOf(d) === i).join(' – ')})` : '')
+                        + ({ daily: 1, weekly: 1, monthly: 1 }[v.repeat] ? ` ${getText('repeat' + v.repeat[0].toUpperCase() + v.repeat.slice(1))}` : '');
+                }
+                if (it.section === 'memos') return `${it.day} ${v}`;
+                if (it.section === 'cards') return v.card ? `${v.deck}: ${v.card.front || '□'} / ${v.card.back || ''}` : getText('impCardsIn').replace('{d}', () => v.deck).replace('{n}', v.cards);
+                if (it.section === 'books') return `${v.name} ${Number(v.done) || 0}/${Number(v.total) || 0}`;
+                return String(v);
+            }
+
+            function importReviewItemHtml(it) {
+                const esc = (s) => escapeHtml(s);
+                const mine = it.running ? getText('impRunning') : it.mine ? importItemText(it, 'mine') : '';
+                const mineLine = mine ? `<em>${esc(getText('impMine').replace('{x}', () => mine))}</em>` : '';
+                let body;
+                if (it.kind === 'differ') {
+                    body = `${esc(getText('impFile').replace('{x}', () => importItemText(it, 'theirs')))}${mineLine}`;
+                } else {
+                    body = esc(importItemText(it, 'theirs'));
+                    if (it.kind === 'overlap') {
+                        const part = getText('impOverlapPart').replace('{t}', formatChartHours((it.left + it.cut) / 3600000)).replace('{u}', formatChartHours(it.left / 3600000));
+                        body += `<em>${esc(part)}</em>`;
+                    }
+                    body += mineLine;
+                }
+                if (it.kind === 'covered') return `<div class="import-review-item is-fixed"><span>${body}</span></div>`;
+                return `<label class="import-review-item"><input type="checkbox" data-key="${esc(it.key)}"${it.on ? ' checked' : ''}><span>${body}</span></label>`;
+            }
+
+            function importReviewHtml(kind, items) {
+                const on = items.filter(it => it.on).length;
+                const sum = getText('impRev_' + kind + (kind !== 'overlap' && on ? 'SumOn' : 'Sum')).replace('{n}', on);
+                const all = kind !== 'covered' && items.length > 1
+                    ? `<label class="import-review-item"><input type="checkbox" data-all="${kind}"${on === items.length ? ' checked' : ''}><span>${escapeHtml(getText('impAll'))}</span></label>` : '';
+                const more = items.length > IMPORT_REVIEW_SHOW ? `<p>${escapeHtml(getText('impMore').replace('{n}', items.length - IMPORT_REVIEW_SHOW))}</p>` : '';
+                return `<details class="import-review" data-kind="${kind}"${importPlan.open.has(kind) ? ' open' : ''}>`
+                    + `<summary><span>${escapeHtml(getText('impRev_' + kind).replace('{n}', items.length))}<small>${escapeHtml(sum)}</small></span>`
+                    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>'
+                    + `<div class="import-review-body"><p>${escapeHtml(getText('impRev_' + kind + 'Note'))}</p>${all}${items.slice(0, IMPORT_REVIEW_SHOW).map(importReviewItemHtml).join('')}${more}</div></details>`;
+            }
+
+            function importRowHtml(key, name, small, n, checked) {
+                const none = checked === null;
+                return `<label class="data-select-row import-plan-row${none ? ' is-none' : ''}">`
+                    + `<input type="checkbox" data-row="${key}"${none ? ' disabled' : checked ? ' checked' : ''}>`
+                    + `<span class="import-plan-name">${escapeHtml(name)}${small ? `<small>${escapeHtml(small)}</small>` : ''}</span>`
+                    + (n ? `<span class="import-plan-n">${escapeHtml(n)}</span>` : '') + '</label>';
+            }
+
+            function importTotalHtml(before, after) {
+                const t = (ms) => formatChartHours(ms / 3600000);
+                const diff = after - before;
+                return `<div class="import-plan-total"><small>${escapeHtml(getText('impTotal'))}</small><span>${escapeHtml(t(before))} → <strong>${escapeHtml(t(after))}</strong></span>`
+                    + (Math.abs(diff) >= 60000 ? `<span>${diff > 0 ? '+' : '−'}${escapeHtml(t(Math.abs(diff)))}</span>` : '') + '</div>';
+            }
+
+            function renderImportAdd(plan) {
+                const { res } = buildImportMerge(plan);
+                let changes = 0;
+                const rows = TsumikiMerge.SECTIONS.map(name => {
+                    const r = res.report[name];
+                    const reviewed = res.review.some(it => it.section === name);
+                    if (!r.added && !r.changed && !r.same && !reviewed && plan.include[name] !== false) return '';
+                    const on = plan.include[name] !== false;
+                    if (on) changes += r.added + r.changed + (r.decks || 0);
+                    const small = [
+                        r.changed ? getText(name === 'todos' ? 'impUpdateTodo' : name === 'books' ? 'impUpdateBook' : 'impUpdate').replace('{n}', r.changed) : '',
+                        r.same ? getText('impHave').replace('{n}', r.same) : ''
+                    ].filter(Boolean).join(currentLanguage === 'en' ? ', ' : ' ・ ');
+                    const none = on && !r.added && !r.changed && !r.decks && !reviewed;
+                    return importRowHtml(name, getText('impSec_' + name), small, r.added ? getText('impPlus').replace('{n}', r.added) : none ? getText('impNone') : '', none ? null : on);
+                }).join('');
+                if (plan.settingsToo) changes++;
+                const reviews = IMPORT_REVIEW_KINDS.map(kind => {
+                    const items = res.review.filter(it => it.kind === kind);
+                    return items.length ? importReviewHtml(kind, items) : '';
+                }).join('');
+                plan.review = res.review;
+                return {
+                    ok: changes > 0,
+                    html: importTotalHtml(res.totalBefore, res.totalAfter)
+                        + (changes ? '' : `<p class="import-plan-desc">${escapeHtml(getText('impNothing'))}</p>`)
+                        + reviews
+                        + `<div class="data-select-list import-plan-list">${rows}`
+                        + (plan.normalized.hasSettings ? importRowHtml('settingsToo', getText('impSettingsToo'), '', '', plan.settingsToo) : '') + '</div>'
+                        + (res.unreadable ? `<p class="import-plan-desc">${escapeHtml(getText('impUnreadable').replace('{n}', res.unreadable))}</p>` : '')
+                };
+            }
+
+            function renderImportReplace(plan) {
+                const n = plan.normalized, sel = plan.replace;
+                const now = (key) => { const v = safeJsonParse(getData(key) || '[]', []); return Array.isArray(v) ? v : []; };
+                const ms = (list) => list.reduce((t, it) => t + (Number(it && it.duration) || 0), 0);
+                const mine = now('studyHistory');
+                const change = (c, k) => getText('importCountChange').replace('{c}', c).replace('{n}', k);
+                const rows = [];
+                if (n.hasSettings) rows.push(importRowHtml('settings', getText('dataCatSettings'), getText('impReplaceSettings'), '', sel.has('settings')));
+                if (n.hasHistory) rows.push(importRowHtml('history', getText('dataCatHistory'), '', change(mine.length, n.studyHistory.length), sel.has('history')));
+                if (n.hasTodos) rows.push(importRowHtml('todos', getText('dataCatTodos'), '', change(now('todos').length, n.todos.length), sel.has('todos')));
+                if (n.music.length) rows.push(importRowHtml('music', getText('dataCatMusic'), '', getText('impPlus').replace('{n}', n.music.reduce((t, p) => t + p.tracks.length, 0)), sel.has('music')));
+                const hist = n.hasHistory && sel.has('history');
+                const t = (list) => formatChartHours(ms(list) / 3600000);
+                return {
+                    ok: sel.size > 0,
+                    html: (hist ? importTotalHtml(ms(mine), ms(n.studyHistory)) : '')
+                        + (hist && mine.length ? `<p class="import-plan-warn">${escapeHtml(getText('impReplaceWarn').replace('{c}', mine.length).replace('{t}', t(mine)).replace('{n}', n.studyHistory.length).replace('{u}', t(n.studyHistory)))}</p>` : '')
+                        + `<div class="data-select-list import-plan-list">${rows.join('')}</div>`
+                };
+            }
+
+            function renderImportPlan() {
+                const plan = importPlan;
+                const body = document.getElementById('importPlanBody');
+                if (!plan || !body) return;
+                const add = plan.mode === 'add';
+                const view = add ? renderImportAdd(plan) : renderImportReplace(plan);
+                const seg = plan.canAdd ? `<div class="todo-seg" role="radiogroup" aria-label="${escapeHtml(getText('impModeLabel'))}">${[['add', 'impAdd'], ['replace', 'impReplace']].map(([v, k]) =>
+                    `<button type="button" class="todo-seg-btn${plan.mode === v ? ' active' : ''}" role="radio" aria-checked="${plan.mode === v}" data-mode="${v}">${escapeHtml(getText(k))}</button>`).join('')}</div>` : '';
+                const at = new Date(plan.data.exportedAt || NaN);
+                const top = body.scrollTop;
+                body.innerHTML = (isNaN(at.getTime()) ? '' : `<p class="import-plan-file">${escapeHtml(getText('impFileDate').replace('{d}', formatDateTimeLong(at)))}</p>`)
+                    + seg + `<p class="import-plan-desc">${escapeHtml(getText(add ? 'impAddDesc' : 'impReplaceDesc'))}</p>` + view.html;
+                body.scrollTop = top;
+                const ok = document.getElementById('importPlanOk');
+                ok.textContent = getText(add ? 'impAdd' : 'impReplace');
+                ok.disabled = !view.ok;
+                document.getElementById('importPlanTitle').textContent = getText('importDataTitle');
+                document.getElementById('importPlanCancel').textContent = getText('cancelButton');
+            }
+
+            function closeImportPlan(go) {
+                document.getElementById('importPlanOverlay').classList.remove('show');
+                const plan = importPlan;
+                importPlan = null;
+                if (plan) plan.resolve(go ? plan : null);
+            }
+
+            (function () {
+                const overlay = document.getElementById('importPlanOverlay');
+                const body = document.getElementById('importPlanBody');
+                if (!overlay || !body) return;
+                document.getElementById('importPlanCancel').addEventListener('click', () => closeImportPlan(false));
+                document.getElementById('importPlanOk').addEventListener('click', () => closeImportPlan(true));
+                overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) closeImportPlan(false); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && importPlan) closeImportPlan(false); });
+                // 描き直しても、押していたところに戻す(キーボードで続けて選べるように)
+                const redraw = (selector) => {
+                    try { renderImportPlan(); } catch (e) {
+                        closeImportPlan(false);
+                        customConfirm(`${getText('importFailed')}: ${e.message}`, getText('errorTitle'), 'warning.webp');
+                        return;
+                    }
+                    body.querySelector(selector)?.focus();
+                };
+                body.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-mode]');
+                    if (!btn || !importPlan) return;
+                    importPlan.mode = btn.dataset.mode;
+                    redraw(`button[data-mode="${btn.dataset.mode}"]`);
                 });
-                if (!selected || selected.size === 0) return;
+                body.addEventListener('change', (e) => {
+                    const box = e.target, plan = importPlan;
+                    if (!plan || box.type !== 'checkbox') return;
+                    const { row, key, all } = box.dataset;
+                    if (row) {
+                        if (row === 'settingsToo') plan.settingsToo = box.checked;
+                        else if (plan.mode === 'add') plan.include[row] = box.checked;
+                        else if (box.checked) plan.replace.add(row);
+                        else plan.replace.delete(row);
+                        redraw(`input[data-row="${row}"]`);
+                    } else if (all) {
+                        plan.review.filter(it => it.kind === all).forEach(it => { plan.choices[it.key] = box.checked; });
+                        redraw(`input[data-all="${all}"]`);
+                    } else if (key) {
+                        plan.choices[key] = box.checked;
+                        redraw(`input[data-key="${CSS.escape(key)}"]`);
+                    }
+                });
+                body.addEventListener('toggle', (e) => {
+                    if (!importPlan || !e.target.dataset || !e.target.dataset.kind) return;
+                    importPlan.open[e.target.open ? 'add' : 'delete'](e.target.dataset.kind);
+                }, true);
+            })();
 
-                const undoBefore = undoCapture();
-                if (selected.has('history')) saveData('studyHistory', JSON.stringify(studyHistory));
-                if (selected.has('todos')) saveData('todos', JSON.stringify(todos));
-                if (selected.has('settings')) applyImportedSettings(settings, legacy);
-                if (selected.has('settings') && legacy && legacy.flashcardImages) await fcImportImages(legacy.flashcardImages);
-                if (selected.has('music')) mergeImportedMusic(music);
+            // 途中で保存できなかったとき、取り込む前の姿にそっくり戻す
+            function restoreImportBefore(before) {
+                const now = undoCapture();
+                const keys = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter(k => (before[k] ?? null) !== (now[k] ?? null));
+                // 先に消して場所を空けてから、もとの値を書く
+                keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
+                keys.forEach(k => { if (before[k] !== undefined) try { localStorage.setItem(k, before[k]); } catch (e) { } });
+                return keys;
+            }
+
+            // saveData は、いっぱいで入らないときに Cookie へ逃がす。大きいデータは入りきらないので、ここでは使わない
+            function writeImportKey(key, value) {
+                if (value === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, value);
+                if (localStorage.getItem(key) !== value) throw new Error('storage');
+            }
+
+            async function applyImportAdd(plan) {
+                // 見ている間に記録が増えていてもよいように、いまのデータで組み立て直す(選んだことはそのまま)
+                const { mine, res } = buildImportMerge(plan);
+                const keys = TsumikiMerge.changedKeys(mine, res.content);
+                if (TsumikiMerge.canon(mine.music) !== TsumikiMerge.canon(res.content.music)) {
+                    const raw = safeJsonParse(getData('music_playlists_v2') || 'null', null);
+                    keys.music_playlists_v2 = JSON.stringify({ ...(raw && typeof raw === 'object' ? raw : { currentPlaylistId: 'default' }), playlists: res.content.music });
+                }
+                Object.entries(keys).forEach(([k, v]) => {
+                    trackRemovedItems(k, v); // もう一度入れたものは、消した目じるしを外す
+                    writeImportKey(k, v);
+                });
+                if (plan.settingsToo) {
+                    const drop = new Set(TsumikiMerge.CONTENT_SETTING_KEYS);
+                    const only = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !drop.has(k)));
+                    applyImportedSettings(only(plan.normalized.settings), only(plan.normalized.legacy));
+                }
+                const images = plan.normalized.legacy.flashcardImages;
+                if (images && typeof images === 'object' && res.images.length) {
+                    const want = {};
+                    for (const id of res.images) if (images[id] && !(await fcGetImageUrl(id))) want[id] = images[id];
+                    await fcImportImages(want);
+                }
+            }
+
+            async function applyImportReplace(plan) {
+                const { studyHistory, todos, settings, legacy, music } = plan.normalized;
+                const sel = plan.replace;
+                if (sel.has('history')) writeImportKey('studyHistory', JSON.stringify(studyHistory));
+                if (sel.has('todos')) writeImportKey('todos', JSON.stringify(todos));
+                if (sel.has('settings')) {
+                    ['calendar_memos', 'flashcards', 'books', 'custom_groups'].forEach(k => { if (typeof settings[k] === 'string') writeImportKey(k, settings[k]); });
+                    applyImportedSettings(settings, legacy);
+                    if (legacy && legacy.flashcardImages) await fcImportImages(legacy.flashcardImages);
+                }
+                if (sel.has('music')) mergeImportedMusic(music);
+            }
+
+            // 読み込んだデータ(ファイルでもQRコードでも同じ形)から、入れ方と項目を選んでもらって取り込む
+            async function runImportFlow(parsedData) {
+                const normalized = buildNormalizedImportData(parsedData);
+                const canAdd = typeof TsumikiMerge !== 'undefined';
+                const replace = new Set(['settings', 'history', 'todos', 'music'].filter(k => ({ settings: normalized.hasSettings, history: normalized.hasHistory, todos: normalized.hasTodos, music: normalized.music.length > 0 })[k]));
+                // まだ何もない端末(引っ越し先)では、設定まで全部入る「置きかえる」を先に出す
+                const empty = canAdd && !startTime && TsumikiMerge.isEmpty(readImportMine());
+                const plan = await new Promise((resolve, reject) => {
+                    importPlan = {
+                        resolve, data: parsedData, normalized, canAdd, mode: canAdd && !empty ? 'add' : 'replace', replace,
+                        theirs: canAdd ? TsumikiMerge.readExport(parsedData) : null, include: {}, choices: {}, settingsToo: false, open: new Set(), review: []
+                    };
+                    try { renderImportPlan(); } catch (e) { importPlan = null; reject(e); return; }
+                    document.getElementById('importPlanBody').scrollTop = 0;
+                    document.getElementById('importPlanOverlay').classList.add('show');
+                });
+                if (!plan) return;
+
+                const before = undoCapture();
+                try {
+                    removedTrackPaused = plan.mode !== 'add';
+                    await (plan.mode === 'add' ? applyImportAdd(plan) : applyImportReplace(plan));
+                    // 新しいグループの色も今決めておく(元に戻したときに、色だけ残らないように)
+                    try { if (isGroupColorEnabled()) ensureGroupColors(getAllKnownGroups()); } catch (e) { }
+                } catch (e) {
+                    restoreImportBefore(before);
+                    throw e && e.message !== 'storage' && e.name !== 'QuotaExceededError' ? e : new Error(getText('impNoRoom'));
+                } finally {
+                    removedTrackPaused = false;
+                }
                 // 読み直したあとも5分間は「インポート前に戻す」ができるように、保存を待ってから読み直す
-                await undoRecord(undoBefore, { label: 'undoImport', reload: true, announce: true });
+                const entry = await undoRecord(before, { label: 'undoImport', reload: true, announce: true });
+                let kept = !entry;
+                if (entry) try { kept = !!(await undoDbRun('readonly', st => st.get(entry.id))); } catch (e) { }
 
                 // 設定UIと実際の状態のズレ/言語混在を防ぐため、リロードで全体を再初期化する
-                await customConfirm(getText('importDoneReload'), getText('importDataTitle'), 'import.webp');
+                await customConfirm(getText(!kept ? 'impDoneNoUndo' : plan.mode === 'add' ? 'impDone' : 'importDoneReload'), getText('importDataTitle'), 'import.webp');
                 location.reload();
             }
 
@@ -40887,7 +41816,7 @@
                     let text = '';
                     for (let i = 1; i <= pend.total; i++) text += pend.parts[i];
                     const data = await qrxUnpack(text);
-                    await runImportFlow(data, 'qrImportNote');
+                    await runImportFlow(data);
                 } catch (e) {
                     await customConfirm(getText('qrReadFailed'), getText('qrReceiveTitle'));
                 }
@@ -43023,11 +43952,11 @@
                 });
 
                 window.addEventListener('pagehide', () => {
-                    saveMusicResumeStateForReload();
+                    if (!multiTab.blocked) saveMusicResumeStateForReload();
                 });
 
                 window.addEventListener('beforeunload', () => {
-                    saveMusicResumeStateForReload();
+                    if (!multiTab.blocked) saveMusicResumeStateForReload();
                 });
 
                 (function () {
@@ -43145,6 +44074,14 @@
                         const style = window.getComputedStyle(p);
                         return style.display !== 'none';
                     })?.id;
+
+                    // Tab で選んだボタンの上のスペースは、そのボタンを押すキーとして使う(マウスで押したあとのスペースは、これまでどおり)
+                    if (e.code === 'Space') {
+                        const focused = document.activeElement;
+                        try {
+                            if (focused && focused !== document.body && focused.matches('button, a[href], summary, [role="button"], [role="switch"], [tabindex]') && focused.matches(':focus-visible')) return;
+                        } catch (err) { /* :focus-visible がないブラウザ */ }
+                    }
 
                     // 音楽ページのショートカット
                     if (activePageId === 'musicPage') {
@@ -44267,7 +45204,12 @@
             // ── 同じブラウザの別のタブで開いているとき ──
             // 記録は同じ localStorage に入るので、2つのタブで同時に使うと、あとから保存した方で上書きされてしまう。
             // BroadcastChannel でほかのタブを見つけたらお知らせを出し、「このタブで使う」でほかのタブを止める
-            const multiTab = { ch: null, id: Math.random().toString(36).slice(2), others: new Set(), blocked: false, dismissed: false };
+            const multiTab = { ch: null, id: Math.random().toString(36).slice(2), others: new Set(), blocked: false, dismissed: false, stale: false };
+            // ほかのタブが記録や計測を変えたら、このタブの画面は古い。「このタブで使う」のときに読み直す
+            const MULTI_TAB_WATCH_KEYS = new Set(['studyHistory', 'todos', 'flashcards', 'books', 'auto_stop_timer_state', ...STORED_SESSION_STATE_KEYS]);
+            window.addEventListener('storage', e => {
+                if (e.key === null || MULTI_TAB_WATCH_KEYS.has(e.key)) multiTab.stale = true;
+            });
 
             function showMultiTabBar() {
                 if (multiTab.blocked || multiTab.dismissed || multiTab.others.size === 0) return;
@@ -44284,8 +45226,8 @@
             }
 
             function claimThisTab() {
-                if (multiTab.blocked) {
-                    // 止まっていたタブは、ほかのタブで変わった記録を読み直すために開き直してから取る
+                if (multiTab.blocked || multiTab.stale) {
+                    // 止まっていたタブや、ほかのタブで記録が変わったタブは、それを読み直すために開き直してから取る
                     try { sessionStorage.setItem('tsumiki_claim_tab', '1'); } catch (e) { }
                     location.reload();
                     return;
@@ -44322,6 +45264,11 @@
                         const overlay = document.getElementById('multiTabOverlay');
                         if (overlay) overlay.classList.add('show');
                         if (typeof timerInterval !== 'undefined' && timerInterval) clearInterval(timerInterval);
+                        // 自動停止の予約も、このタブでは動かさない(向こうの計測を止めたり終えたりしないように。保存してある予約は向こうのもの)
+                        if (timerAutoStopInterval) clearInterval(timerAutoStopInterval);
+                        if (musicAutoStopInterval) clearInterval(musicAutoStopInterval);
+                        timerAutoStopMode = null;
+                        musicAutoStopRemainingMs = null;
                         try { document.getElementById('audioPlayer')?.pause(); } catch (err) { }
                     }
                 };
@@ -45386,8 +46333,9 @@
                 };
             }
 
+            // 分より下は切り捨てる(タイマーや記録1つずつの表示と同じ。四捨五入だと、記録は2分なのに合計は3分、目標まであと20秒なのに「2時間 / 目標 2時間」になる)
             function formatChartHours(hours) {
-                const totalM = Math.round(hours * 60);
+                const totalM = Math.floor(hours * 60 + 1e-6);
                 const h = Math.floor(totalM / 60);
                 const m = totalM % 60;
                 if (currentLanguage === 'en') return h > 0 ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
@@ -46226,7 +47174,7 @@
                 const daysEl = document.getElementById('weekDays');
                 daysEl.innerHTML = week.days.map(d => {
                     const cls = ['week-day', d.isToday ? 'is-today' : '', d.isFuture ? 'is-future' : ''].join(' ');
-                    const min = Math.round(d.ms / 60000);
+                    const min = Math.floor(d.ms / 60000);
                     const time = d.ms > 0 ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}` : (d.isFuture ? '' : '–');
                     return `<div class="${cls}">${getText('weekday_' + REPEAT_WEEKDAY_KEYS[d.date.getDay()])}<span class="week-day-time">${time}</span></div>`;
                 }).join('');
@@ -47521,7 +48469,7 @@
             // ── 文字の形 ──
             // 大きな時間: 312時間40分 / 312h 40m(単位は小さく)
             function recapTimeHtml(ms) {
-                const total = Math.round(ms / 60000);
+                const total = Math.floor(ms / 60000); // ほかの画面と同じく切り捨て(四捨五入だと1分ずれて見える)
                 const h = Math.floor(total / 60), m = total % 60;
                 const en = currentLanguage === 'en';
                 const hu = `<small>${en ? 'h' : '時間'}</small>`, mu = `<small>${en ? 'm' : '分'}</small>`;
@@ -47916,7 +48864,7 @@
                 if (ms <= 0) return '0';
                 const hours = ms / 3600000;
                 if (hours >= 1) return `${Math.round(hours)}${en ? 'h' : '時間'}`;
-                return `${Math.max(1, Math.round(ms / 60000))}${en ? 'm' : '分'}`;
+                return `${Math.max(1, Math.floor(ms / 60000))}${en ? 'm' : '分'}`;
             }
 
             function recapMonthsHtml(r) {
@@ -49183,6 +50131,10 @@
                     : '<div class="fcx-deck-name">' + escapeHtml(group.name) + '</div>'
                     + '<button type="button" class="todo-icon-btn" title="' + getText('fcRenameDeck') + '" aria-label="' + getText('fcRenameDeck') + '" onclick="fcStartDeckRename()">' + getEditIconSvg() + '</button>'
                     + '<button type="button" class="trash-btn" title="' + getText('deleteButton') + '" aria-label="' + getText('deleteButton') + '" onclick="deleteFlashcardGroup(fcCurrentGroupId)">' + getTrashIconSvg() + '</button>';
+                // カードを書いている途中に描き直しても、打った文字を残す
+                var draftFront = fcFormOpen ? document.getElementById('fcFrontInput') : null;
+                var draftBack = draftFront ? document.getElementById('fcBackInput') : null;
+                var draft = draftFront ? { front: draftFront.value, back: draftBack ? draftBack.value : '' } : null;
                 var html = '<div class="fcx-deck-title-row">' + title + '</div>'
                     + '<div class="fcx-toolbar">'
                     + '<button type="button" class="primary" onclick="fcOpenCardForm(null)">＋ ' + getText('fcAddCard') + '</button>'
@@ -49197,6 +50149,11 @@
                     + (n ? '<div class="fcx-card-count">' + getText('fcCardsCount').replace('{n}', n) + '</div>' : '')
                     + '<div class="fcx-list fc-card-list" id="fcCardList"></div>';
                 fcRenderBody(html, renderFlashcardCardList);
+                if (draft && document.getElementById('fcFrontInput')) {
+                    document.getElementById('fcFrontInput').value = draft.front;
+                    document.getElementById('fcBackInput').value = draft.back;
+                    fcHydrateImages(document.getElementById('fcCardFormWrap'));
+                }
                 if (fcRenamingDeck) {
                     var input = document.getElementById('fcDeckRenameInput');
                     if (input) { input.focus(); input.select(); }
@@ -49865,8 +50822,9 @@
                             displayParts.push({ '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ', '^': ' ^ ' }[tk.value] || ' ' + tk.value + ' ');
                         } else {
                             var v = fcResolveToken(tk);
-                            exprParts.push(String(v));
-                            displayParts.push(String(v));
+                            // 負の数はかっこで包む(「3 - -2」や「-2 ** 2」は、そのままでは計算できない)
+                            exprParts.push(v < 0 ? '(' + v + ')' : String(v));
+                            displayParts.push(v < 0 && tokens.length > 1 ? '(' + v + ')' : String(v));
                         }
                     }
                     var result;
@@ -52143,7 +53101,7 @@
             }
 
             function hasAnyBrowserNotifyEnabled() {
-                return ['todo', 'autostop', 'focus'].some(event => isNotifyEnabled(event, 'browser'));
+                return ['todo', 'autostop', 'focus', 'goal'].some(event => isNotifyEnabled(event, 'browser'));
             }
 
             function toggleNotifyMaster() {
@@ -53067,7 +54025,7 @@
                 if (audio) audio.addEventListener('timeupdate', function () { musicAutoStopTick(); });
 
                 // 残り時間はリロード時に保存
-                window.addEventListener('pagehide', saveMusicAutoStopState);
+                window.addEventListener('pagehide', () => { if (!multiTab.blocked) saveMusicAutoStopState(); });
 
                 // ── 初期化と予約の復元 ──
                 window.addEventListener('load', function () {
