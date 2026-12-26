@@ -23390,6 +23390,10 @@
                         onchange="importData(event)">
                 </div>
                 <div class="data-management" style="margin-top: 12px;">
+                    <button type="button" class="secondary" onclick="openDataEditor()" data-i18n="dataEditorButton">データを編集するページへ</button>
+                </div>
+                <div class="setting-note" style="margin-top: 8px;" data-i18n="dataEditorNote">エクスポートしたファイルの記録やToDo、設定を直せます。2つのファイルを並べて足すこともできます。直したファイルは、ここの「データをインポート」で戻します。</div>
+                <div class="data-management" style="margin-top: 12px;">
                     <button type="button" class="secondary" onclick="openQrTransfer()" data-i18n="qrButton">スマホへ移す(QRコード)</button>
                     <button type="button" class="secondary" onclick="openQrScan()" data-i18n="qrScanButton">QRコードを読み取る</button>
                 </div>
@@ -24267,6 +24271,8 @@
                     groupRenameConfirm: '選択した{n}個のグループを「{name}」にまとめますか?(記録のグループも変わります)',
                     groupDeleteConfirm: '選択した{n}個のグループを削除しますか?(記録は未分類になります)',
                     exportData: 'データをエクスポート',
+                    dataEditorButton: 'データを編集するページへ',
+                    dataEditorNote: 'エクスポートしたファイルの記録やToDo、設定を直せます。2つのファイルを並べて足すこともできます。直したファイルは、ここの「データをインポート」で戻します。',
                     qrButton: 'スマホへ移す(QRコード)',
                     qrButtonNote: 'PCで「スマホへ移す」を押してQRコードを出し、スマホのカメラか、スマホのツミキappの「QRコードを読み取る」で読み取ります。ホーム画面に追加して使っているときは「QRコードを読み取る」を使ってください。データはQRコードの中に入っていて、サーバーには送られません。',
                     qrScanButton: 'QRコードを読み取る',
@@ -25427,6 +25433,8 @@
                     groupRenameConfirm: 'Merge {n} selected groups into "{name}"? (Records are updated too)',
                     groupDeleteConfirm: 'Delete {n} selected groups? (Their records become uncategorized)',
                     exportData: 'Export Data',
+                    dataEditorButton: 'Open the data editor',
+                    dataEditorNote: 'Edit the sessions, ToDos and settings in an exported file, or put two files side by side and combine them. Bring the edited file back with "Import Data" here.',
                     qrButton: 'Move to phone (QR code)',
                     qrButtonNote: 'Press "Move to phone" on your computer to show QR codes, then scan them with your phone camera or with "Scan QR code" in Tsumiki on your phone. If you added Tsumiki to your home screen, use "Scan QR code". The data is inside the QR codes and is not sent to any server.',
                     qrScanButton: 'Scan QR code',
@@ -54371,6 +54379,12 @@
             // お問い合わせ(about.tsumiki.app/contact)。アプリの言語のまま開く
             function openContactPage() {
                 var url = 'https://about.tsumiki.app/contact/?from=app' + (currentLanguage === 'en' ? '&lang=en' : '');
+                window.open(url, '_blank', 'noopener');
+            }
+
+            // 書き出したデータの編集ページ(about.tsumiki.app/data)。アプリの言語のまま開く
+            function openDataEditor() {
+                var url = 'https://about.tsumiki.app/data/' + (currentLanguage === 'en' ? '?lang=en' : '');
                 window.open(url, '_blank', 'noopener');
             }
 
