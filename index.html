@@ -14471,6 +14471,60 @@
             }
         }
 
+        /* ── 季節の飾り: メニューと、ページのいちばん上の台とのすき間に下げる ──
+           旗の絵は、台のふちに少しだけかかる。すき間が足りない画面だけ、足りない分の高さをとる */
+        .season-garland {
+            position: relative;
+            z-index: 1;
+            height: 4px;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .season-garland[hidden],
+        body.editor-mode .season-garland {
+            display: none;
+        }
+
+        .season-garland canvas {
+            position: absolute;
+            bottom: -5px;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        @media (max-width: 480px) {
+            body:not(.menu-mode-bottom) .season-garland {
+                height: 18px;
+            }
+        }
+
+        body.menu-mode-bottom .season-garland {
+            height: 26px;
+        }
+
+        /* 計測中は、目に入りすぎないように薄くする */
+        body.session-running:not(.session-paused) .season-garland {
+            opacity: 0.55;
+        }
+
+        body.burst-open .season-garland {
+            opacity: 0.12;
+        }
+
+        .season-garland.is-new canvas {
+            animation: seasonGarlandIn 0.6s ease-out;
+        }
+
+        @keyframes seasonGarlandIn {
+            from { opacity: 0; transform: translateY(-6px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .season-garland { transition: none; }
+            .season-garland.is-new canvas { animation: none; }
+        }
+
         /* ── 1日の目標: タイマーの下の小さな1行 ── */
         .goal-line {
             display: flex;
@@ -21839,6 +21893,9 @@
 
         <div class="editor-hidden-strip" id="editorHiddenStrip"></div>
 
+        <!-- 季節の飾り(絵は renderSeasonGarland が描く) -->
+        <div class="season-garland" id="seasonGarland" aria-hidden="true" hidden><canvas width="10" height="10"></canvas></div>
+
         <div id="timerPage" class="page active">
             <!-- 今週・今月の目標(設定でONにしたときだけ。押すと書きかえられる) -->
             <div class="goal-board" id="timerGoalBoard" data-editor-target="goalBoard" hidden></div>
@@ -22729,6 +22786,13 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
+                <div class="toggle-item">
+                    <span data-i18n="seasonGarlandSetting">季節の飾り</span>
+                    <div class="toggle-switch" id="toggleSeasonGarland" onclick="toggleSeasonGarland()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" id="seasonGarlandNote"></div>
             </div>
             <!-- カスタムCSS: 自分で書いたCSSを、アプリのいちばん後ろに足す -->
             <div class="settings-section" id="customCssSection">
@@ -24060,6 +24124,14 @@
                     tsumikiDropOpen: '積み木を見る',
                     tsumikiDropClose: '閉じる',
                     loadingAnimSetting: 'ローディングアニメーションを表示',
+                    seasonGarlandSetting: '季節の飾り',
+                    seasonGarlandNote: '季節の行事のころに、画面の上のほうに小さな旗を飾ります。',
+                    seasonGarlandNow: 'いまは「{s}」({b}まで)です。',
+                    seasonGarlandNext: '次は「{s}」({a}から{b}まで)です。',
+                    seasonDay: '{m}月{d}日',
+                    seasonNewyear: 'お正月',
+                    seasonSetsubun: '節分',
+                    seasonHinamatsuri: 'ひなまつり',
                     stopMusicOnTimerEnd: 'タイマー終了時に音楽を一時停止',
                     musicResumeOnTapAfterReload: 'ページ再読み込み後に画面タップで音楽を自動再開',
                     musicResumeWindowLabel: 'タップ再開の有効時間',
@@ -25222,6 +25294,15 @@
                     tsumikiDropOpen: 'Open blocks',
                     tsumikiDropClose: 'Close',
                     loadingAnimSetting: 'Show Loading Animation on Start',
+                    seasonGarlandSetting: 'Seasonal decorations',
+                    seasonGarlandNote: 'Hangs small flags near the top of the screen around Japanese seasonal events. ',
+                    seasonGarlandNow: 'Now: {s} (until {b}).',
+                    seasonGarlandNext: 'Next: {s} ({a} to {b}).',
+                    seasonDay: '{m} {d}',
+                    seasonMonths: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
+                    seasonNewyear: 'New Year',
+                    seasonSetsubun: 'Setsubun',
+                    seasonHinamatsuri: 'Hinamatsuri',
                     stopMusicOnTimerEnd: 'Pause music when timer ends',
                     musicResumeOnTapAfterReload: 'Resume music on tap after reload',
                     musicResumeWindowLabel: 'Tap resume window',
@@ -26374,6 +26455,7 @@
                 updateMenuModeSettingsUI();
                 renderBgSettingsUI();
                 renderQrTransfer();
+                syncSeasonGarlandSetting();
                 renderGraphSegs();
                 updateGoalLine(true);
                 todoCalendarScroller = null;
@@ -28611,6 +28693,8 @@
                 if (key === shownDayKey || multiTab.blocked) return;
                 shownDayKey = key;
                 updateGoalLine(true);
+                syncSeasonGarlandSetting();
+                renderSeasonGarland();
                 const page = getActivePageId();
                 if (page === 'todoPage' || page === 'calendarPage') {
                     loadTodos();
@@ -39886,6 +39970,7 @@
                 'todo_filter_bar',
                 'tsumiki_group_colors',
                 'tsumiki_drop_card',
+                'season_garland',
                 'group_colors',
                 'group_color_none',
                 'icon_style',
@@ -39930,6 +40015,7 @@
                 'todo_filter_bar',
                 'tsumiki_group_colors',
                 'tsumiki_drop_card',
+                'season_garland',
                 'notify_master',
                 'notify_todo_browser',
                 'notify_todo_sound',
@@ -43827,6 +43913,8 @@
                 // 現在時刻の時計(デフォルトON)
                 syncClockToggle();
                 applyClockVisibility();
+                // 季節の飾り(デフォルトOFF)
+                initSeasonGarland();
                 // カスタム背景(デフォルトOFF)
                 initCustomBg();
                 renderThemeCustomUI();
@@ -47853,6 +47941,201 @@
                 }
             }
 
+
+            // ── 季節の飾り: お正月・節分・ひなまつりのころだけ、メニューの下に小さな旗を下げる(標準はオフ) ──
+            // 積み木と同じように、小さなドット絵を canvas に描いて整数倍に広げる。1回描いたら動かない
+            function isSeasonGarlandEnabled() {
+                return getData('season_garland') === 'true';
+            }
+
+            let seasonGarlandDrawn = '';
+            function renderSeasonGarland() {
+                const box = document.getElementById('seasonGarland');
+                const canvas = box && box.firstElementChild;
+                if (!canvas) return;
+                const now = new Date();
+                const season = isSeasonGarlandEnabled() ? seasonOn(now) : null;
+                box.hidden = !season;
+                if (!season) { seasonGarlandDrawn = ''; return; }
+                const width = box.clientWidth;
+                if (!width) return;
+                const dark = document.body.classList.contains('dark');
+                const dpr = window.devicePixelRatio || 1;
+                const k = Math.max(1, Math.floor(2 * dpr + 1e-6)) / dpr;
+                const iw = Math.floor(width / k + 1e-6);
+                const string = getComputedStyle(document.body).getPropertyValue(dark ? '--primary-color-dark' : '--primary-color').trim() || '#9db4c8';
+                // 12月に出る分は、次の年のお正月の飾り
+                const year = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
+                const key = [season.id, year, dark, string, iw, k].join('|');
+                if (key === seasonGarlandDrawn) return;
+                const first = seasonGarlandDrawn === '';
+                seasonGarlandDrawn = key;
+                canvas.width = iw;
+                canvas.height = SEASON_H;
+                canvas.style.width = iw * k + 'px';
+                canvas.style.left = Math.floor((width - iw * k) / 2 * dpr) / dpr + 'px';
+                drawSeasonGarland(canvas.getContext('2d'), iw, season, { dark, string, year });
+                if (first) {
+                    box.classList.add('is-new');
+                    setTimeout(() => box.classList.remove('is-new'), 700);
+                }
+            }
+
+            function syncSeasonGarlandSetting() {
+                const toggle = document.getElementById('toggleSeasonGarland');
+                if (toggle) toggle.classList.toggle('active', isSeasonGarlandEnabled());
+                const note = document.getElementById('seasonGarlandNote');
+                if (!note) return;
+                const now = new Date();
+                const on = seasonOn(now);
+                const season = on || nextSeason(now);
+                const day = ([month, date]) => getText('seasonDay').replace('{m}', currentLanguage === 'en' ? getText('seasonMonths').split(' ')[month - 1] : month).replace('{d}', date);
+                note.textContent = getText('seasonGarlandNote') + getText(on ? 'seasonGarlandNow' : 'seasonGarlandNext')
+                    .replace('{s}', getText(season.labelKey)).replace('{a}', day(season.from)).replace('{b}', day(season.to));
+            }
+
+            function toggleSeasonGarland() {
+                saveData('season_garland', isSeasonGarlandEnabled() ? 'false' : 'true');
+                syncSeasonGarlandSetting();
+                renderSeasonGarland();
+            }
+
+            function initSeasonGarland() {
+                const box = document.getElementById('seasonGarland');
+                if (!box) return;
+                syncSeasonGarlandSetting();
+                renderSeasonGarland();
+                // テーマ・ライト/ダークを変えたとき、幅が変わったとき(隠れていたあいだも)に描き直す
+                if (typeof MutationObserver === 'function') {
+                    new MutationObserver(renderSeasonGarland).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+                }
+                window.addEventListener('resize', renderSeasonGarland);
+                if (typeof ResizeObserver === 'function') new ResizeObserver(renderSeasonGarland).observe(box);
+            }
+
+            // 13×11 のドット絵。1文字が1ドットで、色は SEASON_INKS の文字
+            const SEASON_ART = {
+                // お正月
+                mochi: ['......g......', '.....oog.....', '.....ooO.....', '....wwwww....', '...wwwwwwW...', '...WWWWWWW...', '..wwwwwwwww..', '.wwwwwwwwwwW.', '.WWWWWWWWWWW.', '.tttttttttnn.', '...ttttttn...'],
+                fuji: ['.........rr..', '........rrrr.', '.....ww.rrrr.', '....wwww.rr..', '....wwwww....', '...bwbwwb....', '...bbbbwbb...', '..bbbbbbbbb..', '..bbbbbbbbbB.', '.bbbbbbbbbbB.', 'bbbbbbbbbbbBB'],
+                daruma: ['....rrrrr....', '...rrrrrrr...', '..rrwwwwwrr..', '..rwkkwkkwr..', '.rrwwkwkwwrR.', '.rrwwwwwwwrR.', '.rrrwwkwwrrR.', '.rryrrrrryrR.', '.rrryrrryrrR.', '..rrrryrrrR..', '...RRRRRRR...'],
+                sheep: ['....www......', '..wwwwwww....', '.wwwwwwwwtt..', '.wwwwwwwsssn.', 'wwwwwwwwsksn.', 'wwwwwwwwssss.', 'wwwwwwwwwss..', '.WwwwwwwWW...', '..WWWWWWW....', '...n.n.n.n...', '...n.n.n.n...'],
+                koma: ['......n......', '......n......', '..rrrrrrrrr..', '.rwwwwwwwwwR.', '.rryyyyyyyrR.', '..rwwwwwwwR..', '...rrrrrrR...', '....rrrrR....', '.....rrR.....', '......n......', '......n......'],
+                kadomatsu: ['.....ww......', '.....www.....', '.ww..lgG.ww..', '.www.lgG.www.', '.lgG.GGG.lgG.', '.lgG.lgG.lgG.', '.GGG.lgG.GGG.', '.lgG.lgG.lgG.', '.nnnnnnnnnnN.', '.ttttrrrtttn.', '.nnnnnnnnnnN.'],
+                fan: ['.............', '....yyyyy....', '..yyrryyyyy..', '.yyrrrryywyy.', 'yyyyrryyywwyy', '.yyyyyyyyyyY.', '..nYyyyyyYn..', '...n.nnn.n...', '....n.n.n....', '.....nnn.....', '......r......'],
+                // 節分
+                redOni: ['...y.....y...', '..yy.kkk.yy..', '..kkkkkkkkk..', '.kkrrkkkrrkk.', '.krrrrrrrrrk.', '.rrkkrrrkkrr.', '.rrwkrrrkwrr.', '.rrrrrRrrrrr.', '.rRwwwwwwwRr.', '..rrwrrrwrr..', '...RRRRRRR...'],
+                blueOni: ['......y......', '.....yyy.....', '..nnnnynnnn..', '.nnbbnnnbbnn.', '.nbbbbbbbbbn.', '.bbkkbbbkkbb.', '.bbwkbbbkwbb.', '.bbbbbBbbbbb.', '.bBwwwwwwwBb.', '..bbbbbbbbb..', '...BBBBBBB...'],
+                beans: ['.....y..y....', '...y..yy..y..', '..yyYyyYyyy..', '.yyyyYyyyYyy.', 'ttttttttttttn', 'ntttttttttttn', 'ntttrrrrrttnn', 'ntttrtttrttnn', 'ntttrrrrrttnn', 'nttttttttttnn', '.nnnnnnnnnnn.'],
+                holly: ['..g.......g..', '.ggg.....ggg.', '.glgg...ggGg.', 'ggglgg.ggGggg', '.ggglgggGggg.', 'ggggglgGggggg', '.gggg.rr.ggg.', '..g..rrrr.g..', '.....rRrRr...', '....rrR.rr...', '....rr.......'],
+                ehomaki: ['.............', '...kkkkkkk...', '..kwwwwwwwk..', '.kwwwyywwwwk.', '.kwwryygwwwkk', '.kwrrppggwwkk', '.kwwrppgwwwkk', '.kwwwyywwwwkk', '..kwwwwwwwkk.', '...kkkkkkkk..', '....kkkkkk...'],
+                otafuku: ['....kkkkk....', '..kkkkkkkkk..', '.kkkkwwwkkkk.', '.kkwwwwwwwkk.', '.kwkkwwwkkwk.', '.kwwwwwwwwwk.', '.wppwwwwwppw.', '.wppwwrwwppw.', '..wwwrrrwww..', '...wwwwwwW...', '....WWWWW....'],
+                // ひなまつり
+                emperor: ['......k......', '.....kkk.....', '....kkkkk....', '....sssss....', '....sksks....', '....sssss....', '...bbwwwbb...', '..bbbbwbbbb..', '.bbbbyyybbbB.', '.bbbbbybbbbB.', 'bbbbbbbbbbbBB'],
+                empress: ['....y.y.y....', '....yyyyy....', '...kkkkkkk...', '...ksssssk...', '...ksksksk...', '...ksssssk...', '...ppwwwpp...', '..pppywyppp..', '.pppyrrryppP.', '.pppprrrpppP.', 'pppppprpppPPP'],
+                bonbori: ['....nnnnn....', '...wwwwwww...', '..wwwpwwwwW..', '..wwpppwwwW..', '..wwwpwwpwW..', '...wwwwwwW...', '....nnnnn....', '......n......', '......n......', '......n......', '....nnnnn....'],
+                hishimochi: ['......p......', '....ppppp....', '..ppppppppp..', 'ppppppppppppp', 'wPpppppppppPw', 'gwwPpppppPwwg', 'gggwwPpPwwggg', '..gggwwwggg..', '....ggggg....', '......G......', '.............'],
+                peach: ['.....ppp.....', '....ppppp....', '.pp.ppppp.pp.', 'ppppppPppppp.', 'ppppPyyyPppp.', '.pppyyryyppp.', '..ppPyyyPpp..', '..pppPpPppp..', '.pppppppppp..', '.ppppp.ppppp.', '..ppp...ppp..'],
+                clam: ['.............', '....WwwwW....', '..WwWwwWwwW..', '.wwWwwpwwWww.', 'wwWwwpppwwWww', 'wWwwwwpwwwwWw', 'wwwyyyyyyywww', '.WwwwwwwwwwW.', '..WWwwwwwWW..', '....WWWWW....', '.............']
+            };
+
+            // 色(明るい画面, 暗い画面)。グループの色と同じ、くすんだ淡い調子にそろえる
+            const SEASON_INKS = {
+                w: ['#ffffff', '#dcdfe5'], W: ['#d5dbe4', '#b3b9c4'],
+                r: ['#d6938c', '#b9766f'], R: ['#bb7770', '#985d58'],
+                o: ['#e5ad78', '#c48d5b'], O: ['#cb905c', '#a57447'],
+                y: ['#e6cd86', '#c5ab66'], Y: ['#ccae62', '#a38a4a'],
+                g: ['#98b98f', '#789a70'], G: ['#789b71', '#5d7d57'], l: ['#c0d6b2', '#9dba8e'],
+                b: ['#8facc6', '#7190ab'], B: ['#6f8fab', '#577590'],
+                p: ['#e5a9b8', '#c48797'], P: ['#cc8799', '#a46a7a'],
+                t: ['#d6b995', '#b3966f'], n: ['#ad8d70', '#8c6f55'], N: ['#8f7259', '#6f5743'],
+                s: ['#f5dcc6', '#dcbfa6'], k: ['#5f6472', '#363a46']
+            };
+            // from〜to は [月, 日]。年をまたいでもよい。cloth は旗の色: 絵のある旗, 無地1, 無地2
+            // flags は真ん中に近い順(幅が狭いと、うしろのものから出なくなる)
+            const SEASONS = [
+                {
+                    id: 'newyear', labelKey: 'seasonNewyear', from: [12, 28], to: [1, 7],
+                    cloth: [['#d3dfea', '#3d4857'], ['#e2b3ab', '#774f4b'], ['#ead9a9', '#766840']],
+                    flags: year => ['mochi', year === 2027 ? 'sheep' : 'koma', 'fuji', 'daruma', 'kadomatsu', 'fan']
+                },
+                {
+                    id: 'setsubun', labelKey: 'seasonSetsubun', from: [1, 25], to: [2, 3],
+                    cloth: [['#f3e6cb', '#575042'], ['#bcd3b6', '#4f684b'], ['#e6bfa9', '#755342']],
+                    flags: () => ['redOni', 'beans', 'holly', 'blueOni', 'ehomaki', 'otafuku']
+                },
+                {
+                    id: 'hinamatsuri', labelKey: 'seasonHinamatsuri', from: [2, 15], to: [3, 3],
+                    cloth: [['#f7e8df', '#5a4a4d'], ['#eabdc9', '#7a535e'], ['#c4d8ba', '#526a4c']],
+                    flags: () => ['emperor', 'empress', 'bonbori', 'hishimochi', 'peach', 'clam']
+                }
+            ];
+            const SEASON_FLAG_W = 17;
+            const SEASON_FLAG_ROWS = [17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 15, 11, 7, 3];
+            const SEASON_SAG = 5;
+            const SEASON_H = 1 + SEASON_SAG + SEASON_FLAG_ROWS.length;
+
+            function seasonOn(date) {
+                const md = (date.getMonth() + 1) * 100 + date.getDate();
+                return SEASONS.find(s => {
+                    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+                    return a <= b ? md >= a && md <= b : md >= a || md <= b;
+                }) || null;
+            }
+
+            // いま、またはこれからいちばん早く始まる季節
+            function nextSeason(date) {
+                const md = (date.getMonth() + 1) * 100 + date.getDate();
+                const wait = s => (s.from[0] * 100 + s.from[1] - md + 1300) % 1300;
+                return SEASONS.slice().sort((a, b) => wait(a) - wait(b))[0];
+            }
+
+            // iw ドットの幅に旗を何枚、どこに下げるか。枚数は奇数にして左右をそろえ、1枚おきに絵の旗にする
+            function seasonFlagSpots(iw) {
+                const edge = 5;
+                let n = Math.max(3, Math.floor((iw - edge * 2 + 5) / (SEASON_FLAG_W + 5)));
+                if (n % 2 === 0) n--;
+                n = Math.min(n, 11);
+                const step = (iw - edge * 2 - SEASON_FLAG_W) / (n - 1);
+                const spots = Array.from({ length: n }, (_, i) => ({ x: Math.round(edge + i * step), art: i % 2 === 0 ? -1 : null, i }));
+                const mid = (n - 1) / 2;
+                spots.filter(s => s.art === -1)
+                    .sort((a, b) => Math.abs(a.i - mid) - Math.abs(b.i - mid) || a.i - b.i)
+                    .forEach((s, order) => { s.art = order; });
+                return spots;
+            }
+
+            function drawSeasonGarland(ctx, iw, season, opts) {
+                const tone = opts.dark ? 1 : 0;
+                const names = season.flags(opts.year);
+                const dot = (color, x, y, w = 1, h = 1) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+                const sag = x => { const t = (x + 0.5) / iw * 2 - 1; return Math.round(SEASON_SAG * (1 - t * t)); };
+                ctx.clearRect(0, 0, iw, SEASON_H);
+                seasonFlagSpots(iw).forEach(({ x, art, i }) => {
+                    const top = sag(x + SEASON_FLAG_W / 2) + 1;
+                    const cloth = season.cloth[art === null ? 1 + ((i - 1) / 2) % 2 : 0][tone];
+                    SEASON_FLAG_ROWS.forEach((w, row) => {
+                        const left = x + (SEASON_FLAG_W - w) / 2;
+                        dot(cloth, left, top + row, w);
+                        // 積み木と同じ、左が明るく右が暗い面
+                        dot('rgba(255,255,255,' + (tone ? 0.1 : 0.45) + ')', left, top + row);
+                        dot('rgba(40,45,65,' + (tone ? 0.22 : 0.1) + ')', left + w - 1, top + row);
+                    });
+                    // ひもを通すところ
+                    dot('rgba(40,45,65,' + (tone ? 0.18 : 0.08) + ')', x, top + 1, SEASON_FLAG_W);
+                    const grid = art === null ? null : SEASON_ART[names[art]];
+                    if (grid) grid.forEach((line, row) => {
+                        for (let c = 0; c < line.length; c++) {
+                            if (line[c] !== '.') dot(SEASON_INKS[line[c]][tone], x + 2 + c, top + 2 + row);
+                        }
+                    });
+                });
+                for (let x = 3; x < iw - 3; x++) dot(opts.string, x, sag(x));
+                // 両はしの結び目
+                [0, 1].forEach(right => {
+                    [[2, 0, 2, 2], [1, 2, 1, 1], [0, 3, 1, 1], [3, 2, 1, 2]].forEach(([x, y, w, h]) => dot(opts.string, right ? iw - x - w : x, y, w, h));
+                });
+            }
 
             // ── 勉強を終えたときの積み木カード: その回で増えた積み木が、小さな山の上に落ちてくる ──
             // 増えなかった回は、次の1個までの進み具合を見せる。押すと積み木ページを開く
