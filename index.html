@@ -5262,6 +5262,78 @@
             margin-top: 12px;
         }
 
+        /* 説明は、項目の名前の横の「?」を押すと、そのすぐ下に出る */
+        .setting-tip:not(.is-open):not(.is-hit) {
+            display: none;
+        }
+
+        .setting-note.setting-tip {
+            margin-bottom: 12px;
+        }
+
+        .settings-panel .setting-note {
+            text-align: left;
+        }
+
+        .menu-setting-card .setting-tip + .toggle-item {
+            margin-top: 0;
+        }
+
+        .tip-name {
+            padding-right: 28px;
+        }
+
+        button.tip-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 20px;
+            height: 20px;
+            min-height: 0;
+            padding: 0;
+            border-radius: 999px;
+            background: color-mix(in srgb, currentColor 12%, transparent);
+            color: inherit;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            opacity: 0.65;
+        }
+
+        .tip-btn::before {
+            content: '?';
+        }
+
+        /* 名前が折り返しても、「?」だけが次の行に落ちないように(右の余白に重ねる) */
+        .tip-name + .tip-btn {
+            margin-left: -22px;
+        }
+
+        .tip-btn[aria-expanded="true"] {
+            background: color-mix(in srgb, currentColor 30%, transparent);
+            opacity: 1;
+        }
+
+        @media (hover: hover) {
+            .tip-btn:hover {
+                opacity: 1;
+            }
+        }
+
+        .bg-range-head .tip-btn {
+            margin: 0 auto 0 -6px;
+        }
+
+        .data-management .tip-btn {
+            align-self: center;
+        }
+
+        .menu-add-break-btn + .tip-btn {
+            margin-left: 10px;
+        }
+
         .menu-order-warning {
             color: #e06c6c;
             opacity: 1;
@@ -13512,6 +13584,74 @@
             opacity: 0.85 !important;
         }
 
+        /* 小窓ボタン: 全画面ボタンの左どなり */
+        #miniWinBtn {
+            position: absolute;
+            right: 40px;
+            bottom: 4px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            border-radius: 0;
+            color: inherit;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s;
+        }
+
+        #miniWinBtn[hidden] {
+            display: none;
+        }
+
+        #miniWinBtn:hover {
+            opacity: 0.85;
+        }
+
+        #miniWinBtn[aria-pressed="true"] {
+            color: var(--primary-color);
+            opacity: 1;
+        }
+
+        .dark #miniWinBtn[aria-pressed="true"] {
+            color: var(--primary-color-dark);
+        }
+
+        #timerPage.burst-open #miniWinBtn {
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        body:not(.timer-classic) #timerPage #miniWinBtn {
+            top: -42px;
+            right: 26px;
+            bottom: auto;
+        }
+
+        /* ボタンが2つ並ぶぶん、まん中の「集中･1サイクル目」をせまくする */
+        body:not(.timer-classic) #timerPage .timer-wrapper:has(#miniWinBtn:not([hidden])) .timer-phase {
+            max-width: calc(100% - 156px);
+        }
+
+        /* せまい画面では台の左上に置く(自動停止のコンパクト表示が左上にいるときは、右のまま) */
+        @media (max-width: 480px) {
+            body:not(.timer-classic) #timerPage #miniWinBtn {
+                right: 30px;
+            }
+
+            body:not(.timer-classic):not(.auto-stop-compact) #timerPage #miniWinBtn {
+                right: auto;
+                left: -8px;
+            }
+
+            body:not(.timer-classic):not(.auto-stop-compact) #timerPage .timer-wrapper:has(#miniWinBtn:not([hidden])) .timer-phase {
+                max-width: calc(100% - 84px);
+            }
+        }
+
         /* フォーカスモードプログレスバー */
         .focus-progress-bar {
             width: 100%;
@@ -17582,6 +17722,178 @@
             }
         }
 
+        /* ── 設定: 夜は自動でダークにする ── */
+        #autoDarkBody {
+            margin-top: 14px;
+            --dial: var(--primary-color);
+        }
+
+        .dark #autoDarkBody {
+            --dial: var(--primary-color-dark);
+        }
+
+        .auto-dark-times {
+            display: flex;
+            gap: 10px;
+        }
+
+        .auto-dark-times > div {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+
+        .auto-dark-times span[data-i18n] {
+            opacity: 0.7;
+        }
+
+        .auto-dark-times .time-drum {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 152px;
+            padding: 4px 8px;
+            font-size: 1rem;
+        }
+
+        .auto-dark-times .time-drum-col {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0;
+        }
+
+        .auto-dark-dial {
+            position: relative;
+            width: 100%;
+            max-width: 290px;
+            aspect-ratio: 1;
+            margin: 16px auto 4px;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .auto-dark-dial svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .auto-dark-track {
+            fill: none;
+            stroke: color-mix(in srgb, currentColor 9%, transparent);
+            stroke-width: 50;
+        }
+
+        .auto-dark-band {
+            fill: none;
+            stroke: var(--dial);
+            stroke-width: 42;
+            stroke-linecap: round;
+            transition: stroke-width 0.18s ease-out;
+        }
+
+        .auto-dark-blocks {
+            fill: none;
+            stroke: #fff;
+            stroke-opacity: 0.38;
+            stroke-width: 8;
+        }
+
+        .auto-dark-dial.is-held .auto-dark-band {
+            stroke-width: 47;
+        }
+
+        .auto-dark-tick {
+            stroke: currentColor;
+            stroke-opacity: 0.22;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        .auto-dark-tick.is-big {
+            stroke-opacity: 0.5;
+        }
+
+        .auto-dark-hour {
+            fill: currentColor;
+            fill-opacity: 0.5;
+            font-size: 13px;
+            text-anchor: middle;
+        }
+
+        .auto-dark-hour.is-big {
+            fill-opacity: 0.9;
+        }
+
+        .auto-dark-now {
+            fill: var(--dial);
+        }
+
+        .auto-dark-length {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-variant-numeric: tabular-nums;
+            pointer-events: none;
+        }
+
+        .auto-dark-knob {
+            position: absolute;
+            width: 46px;
+            height: 46px;
+            margin: -23px 0 0 -23px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .auto-dark-knob img {
+            width: 21px;
+            height: 21px;
+            filter: brightness(0) invert(1);
+            pointer-events: none;
+            transition: transform 0.18s ease-out;
+        }
+
+        .auto-dark-knob.is-held img {
+            transform: scale(1.3);
+        }
+
+        .auto-dark-dial.is-held,
+        .auto-dark-dial.is-held .auto-dark-knob {
+            cursor: grabbing;
+        }
+
+        .auto-dark-knob:focus {
+            outline: none;
+        }
+
+        .auto-dark-knob:focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auto-dark-band,
+            .auto-dark-knob img {
+                transition: none;
+            }
+        }
+
         /* ── 設定: 背景 ── */
         .bg-setting-body {
             margin-top: 14px;
@@ -17883,6 +18195,7 @@
         }
 
         .bg-range-row + .bg-range-row,
+        .bg-range-row + .setting-tip + .bg-range-row,
         .todo-seg + .bg-range-row {
             margin-top: 14px;
         }
@@ -20202,6 +20515,7 @@
             .daily-timeline-nav-btn,
             .daily-timeline-cal-btn,
             .storage-persist-btn,
+            .tip-btn,
             .undo-bar-close,
             .playlist-add-btn,
             .playlist-select-toggle {
@@ -20227,6 +20541,7 @@
             .daily-timeline-cal-btn::after,
             .inline-clear-btn::after,
             .storage-persist-btn::after,
+            .tip-btn::after,
             .undo-bar-close::after,
             .playlist-add-btn::after,
             .playlist-select-toggle::after {
@@ -21067,8 +21382,49 @@
 
 <body class="light" data-theme="blue">
     <script>
+        // 夜は自動でダークにする。時間帯が切り替わったときに1回だけ mode を書きかえる
+        // (手で変えたぶんは、次に切り替わるまでそのまま)
+        window.tsumikiAutoDark = (function () {
+            var DAY = 1440;
+            function get(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+            function minutes(raw, fallback) {
+                var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(raw || '');
+                return m ? m[1] * 60 + +m[2] : fallback;
+            }
+            function read() {
+                var from = minutes(get('auto_dark_from'), 22 * 60), to = minutes(get('auto_dark_to'), 7 * 60);
+                if (from === to) { from = 22 * 60; to = 7 * 60; }
+                return { on: get('auto_dark_enabled') === 'true', from: from, to: to };
+            }
+            function current() {
+                var s = read(), now = new Date();
+                var m = now.getHours() * 60 + now.getMinutes();
+                var dark = (m - s.from + DAY) % DAY < (s.to - s.from + DAY) % DAY;
+                var began = dark ? s.from : s.to;
+                var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (began > m ? 1 : 0));
+                return {
+                    on: s.on, dark: dark, next: dark ? s.to : s.from,
+                    id: [day.getFullYear(), day.getMonth() + 1, day.getDate(), s.from, s.to, dark ? 'dark' : 'light'].join('-')
+                };
+            }
+            function sync() {
+                var c = current();
+                if (c.on && get('auto_dark_last') !== c.id) {
+                    try {
+                        localStorage.setItem('mode', c.dark ? 'dark' : 'light');
+                        localStorage.setItem('auto_dark_last', c.id);
+                    } catch (e) { }
+                }
+                return c;
+            }
+            return { read: read, current: current, sync: sync };
+        })();
+
         // 初回描画前にテーマ/モードを適用してフラッシュを防ぐ
         try {
+            window.tsumikiAutoDark.sync();
             var _m = localStorage.getItem('mode');
             var _t = localStorage.getItem('theme');
             var _normalizedTheme = (_t || '').trim().toLowerCase();
@@ -21914,6 +22270,10 @@
                             d="M234.26 783q-24.2 0-40.73-16.53Q177 749.94 177 725.74V598.5h25.5v127q0 12 10 22t22 10h127v25.5H234.26Zm364.24 0v-25.5h127q12 0 22-10t10-22v-127H783v127.24q0 24.2-16.53 40.73Q749.94 783 725.74 783H598.5ZM177 361.5v-127.24q0-24.2 16.53-40.73Q210.06 177 234.26 177H361.5v25.5h-127q-12 0-22 10t-10 22v127H177Zm580.5 0v-127q0-12-10-22t-22-10h-127V177h127.24q24.2 0 40.73 16.53Q783 210.06 783 234.26v127.24h-25.5Z" />
                     </svg>
                 </button>
+                <button type="button" id="miniWinBtn" onclick="toggleMiniWin()" aria-pressed="false" aria-label="小窓で出す"
+                    title="小窓で出す" data-i18n-aria="miniWinButton" data-i18n-title="miniWinButton" hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.5V7a2.5 2.5 0 0 0-2.5-2.5h-13A2.5 2.5 0 0 0 3 7v10a2.5 2.5 0 0 0 2.5 2.5h4" /><rect x="12.5" y="13.5" width="9" height="6.5" rx="1.8" fill="currentColor" /></svg>
+                </button>
             </div>
             <div class="focus-progress-bar" id="mainFocusProgressBar">
                 <div class="focus-progress-fill" id="mainFocusProgressFill"></div>
@@ -22424,6 +22784,7 @@
                 <!-- 使う機能: 音楽とToDoを使うかどうか。オフにするとメニューにも出ず、関係する設定もしまう -->
                 <div class="menu-setting-card">
                     <div class="menu-setting-label" data-i18n="featureUseLabel">使う機能</div>
+                    <div class="menu-setting-note setting-tip" data-i18n="featureUseNote">オフにすると、メニューにも出さず、その設定もしまっておきます。</div>
                     <div class="toggle-item">
                         <span data-i18n="musicUseSetting">音楽プレイヤー</span>
                         <div class="toggle-switch" id="toggleMusic" onclick="togglePageFeature('music')">
@@ -22436,31 +22797,30 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="menu-setting-note" data-i18n="featureUseNote">オフにすると、メニューにも出さず、その設定もしまっておきます。</div>
                 </div>
 
                 <div class="menu-setting-card">
                     <div class="menu-setting-label" data-i18n="menuOrderLabel">メニューに出すページと並び順</div>
-                    <div class="menu-setting-note" data-i18n="menuOrderNote">スイッチでメニューに出すページを選び、左のつまみを動かして並べ替えます。</div>
+                    <div class="menu-setting-note setting-tip" data-i18n="menuOrderNote">スイッチでメニューに出すページを選び、左のつまみを動かして並べ替えます。</div>
                     <div class="menu-order-list" id="menuOrderList"></div>
                     <div class="menu-setting-note menu-order-warning" id="menuOrderWarning"></div>
                     <button type="button" class="secondary menu-add-break-btn" onclick="addMenuBreak()"
                         data-i18n="menuAddBreak">＋ 改行を入れる</button>
-                    <div class="menu-setting-note" data-i18n="menuBreakNote">好きな所で折り返したいときだけ使います。入れた改行は一覧に出るので、つまみで位置を決めます。</div>
+                    <div class="menu-setting-note setting-tip" data-i18n="menuBreakNote">好きな所で折り返したいときだけ使います。入れた改行は一覧に出るので、つまみで位置を決めます。</div>
                 </div>
 
                 <!-- 見た目: 位置 → 表示のしかた → 並べ方。「1行」「1段」の設定はここにまとめる -->
                 <div class="menu-setting-card">
                     <div class="menu-setting-label" data-i18n="menuPositionLabel">位置</div>
+                    <div class="menu-setting-note setting-tip" id="menuPositionNote"></div>
                     <div class="todo-seg" id="menuPositionSeg" role="radiogroup"></div>
-                    <div class="menu-setting-note" id="menuPositionNote"></div>
                     <div class="toggle-item">
                         <span data-i18n="topbarAutoHideSetting">下へスクロールしたら上のボタンを隠す</span>
                         <div class="toggle-switch" id="toggleTopbarAutoHide" onclick="toggleTopbarAutoHideSetting()">
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="menu-setting-note" data-i18n="topbarAutoHideNote">時計・右上のボタン・上に固定したメニューを、下へスクロールしているあいだ隠します。上へ戻すとまた出ます。</div>
+                    <div class="menu-setting-note setting-tip" data-i18n="topbarAutoHideNote">時計・右上のボタン・上に固定したメニューを、下へスクロールしているあいだ隠します。上へ戻すとまた出ます。</div>
                     <div class="menu-setting-label menu-setting-label-next" data-i18n="menuDisplayStyleLabel">表示のしかた</div>
                     <div class="todo-seg" id="menuDisplaySeg" role="radiogroup"></div>
                     <div class="toggle-item" id="menuFitItem">
@@ -22469,15 +22829,12 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="menu-setting-note" data-i18n="menuFitNote">ボタンを同じ幅にして、折り返さずに1段に並べます。</div>
                     <div class="toggle-item" id="menuWideOverflowItem">
                         <span data-i18n="menuWideOverflowLabel">広い画面では1行にまとめる</span>
                         <div class="toggle-switch" id="toggleMenuWideOverflow" onclick="onMenuWideOverflowToggle()">
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="menu-setting-note" id="menuWideOverflowNote" data-i18n="menuWideOverflowNote">
-                        画面が広いとき、メニューを折り返さずに1行で表示します</div>
                 </div>
 
                 <div class="menu-setting-card">
@@ -22487,7 +22844,7 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="menu-setting-note" data-i18n="menuSwipeNote">スマホやタブレットで、メニューの並び順に次・前のページへ移ります。</div>
+                    <div class="menu-setting-note setting-tip" data-i18n="menuSwipeNote">スマホやタブレットで、メニューの並び順に次・前のページへ移ります。</div>
                 </div>
             </div>
 
@@ -22511,7 +22868,7 @@
                         style="padding: 8px 20px; font-size: 0.9rem; border-radius: 24px;"
                         data-i18n="editorModeEnter">開始</button>
                 </div>
-                <div class="setting-note" data-i18n="editorModeContextHint">
+                <div class="setting-note setting-tip" data-i18n="editorModeContextHint">
                     エディターモードを開始しなくても、各要素を右クリックするとクイック設定を開けます。</div>
             </div>
 
@@ -22606,6 +22963,43 @@
                     <div class="setting-note" style="margin: 8px 0 0;" data-i18n="themeFromImageNote">画像は色を調べるだけで、保存しません。</div>
                 </div>
             </div>
+            <!-- 夜は自動でダークにする(円の目盛りは initAutoDark が描く) -->
+            <div class="settings-section" id="autoDarkSection">
+                <h2 data-i18n="autoDarkTitle">ダークモード</h2>
+                <div class="toggle-item">
+                    <span data-i18n="autoDarkSetting">夜は自動でダークにする</span>
+                    <div class="toggle-switch" id="toggleAutoDark" onclick="toggleAutoDark()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note" id="autoDarkNote" role="status"></div>
+                <div class="menu-setting-card" id="autoDarkBody" hidden>
+                    <div class="auto-dark-times">
+                        <div>
+                            <span data-i18n="autoDarkFrom">暗くする時刻</span>
+                            <div class="time-drum" id="autoDarkFrom" data-mode="time" data-value="22:00" aria-label="暗くする時刻" data-i18n-aria="autoDarkFrom"></div>
+                        </div>
+                        <div>
+                            <span data-i18n="autoDarkTo">明るくする時刻</span>
+                            <div class="time-drum" id="autoDarkTo" data-mode="time" data-value="07:00" aria-label="明るくする時刻" data-i18n-aria="autoDarkTo"></div>
+                        </div>
+                    </div>
+                    <div class="auto-dark-dial" id="autoDarkDial">
+                        <svg viewBox="0 0 300 300" aria-hidden="true">
+                            <circle class="auto-dark-track" cx="150" cy="150" r="122"/>
+                            <g id="autoDarkScale"></g>
+                            <circle class="auto-dark-now" id="autoDarkNow" r="4"/>
+                            <path class="auto-dark-band" id="autoDarkBand"/>
+                            <path class="auto-dark-blocks" id="autoDarkBlocks"/>
+                        </svg>
+                        <div class="auto-dark-length" id="autoDarkLength"></div>
+                        <div class="auto-dark-knob" data-end="from" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1435"
+                            aria-label="暗くする時刻" data-i18n-aria="autoDarkFrom"><img src="moon.webp" alt="" draggable="false"></div>
+                        <div class="auto-dark-knob" data-end="to" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1435"
+                            aria-label="明るくする時刻" data-i18n-aria="autoDarkTo"><img src="sun.webp" alt="" draggable="false"></div>
+                    </div>
+                </div>
+            </div>
             <!-- 中身の位置(広い画面だけ)。背景の画像を使っていなくても選べる -->
             <div class="settings-section" id="bgContentCard">
                 <h2 data-i18n="bgContentLabel">中身の位置</h2>
@@ -22622,7 +23016,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="bgSettingNote">好きな画像を背景にできます。画像はこの端末の中だけに保存され、バックアップには入りません。</div>
+                <div class="setting-note" data-i18n="bgSettingNote">画像はこの端末の中だけに保存され、バックアップには入りません。</div>
                 <div class="bg-setting-body" id="bgSettingBody" hidden>
                     <div class="menu-setting-card">
                         <div class="bg-preview is-empty" id="bgPreview" tabindex="0" aria-label="背景の画像。ドラッグか矢印キーで見せたい場所を動かせます"
@@ -22671,6 +23065,7 @@
                                 <input type="range" class="bg-range" id="bgVeilRange" min="0" max="95" step="1"
                                     oninput="onBgRange('veil', this.value)">
                             </div>
+                            <div class="menu-setting-note setting-tip" data-i18n="bgVeilNote">「なじませる」を上げるほど、画像がページの色にとけこみます。</div>
                             <div class="bg-range-row">
                                 <div class="bg-range-head">
                                     <label for="bgBlurRange" data-i18n="bgBlurLabel">ぼかす</label>
@@ -22679,7 +23074,6 @@
                                 <input type="range" class="bg-range" id="bgBlurRange" min="0" max="24" step="1"
                                     oninput="onBgRange('blur', this.value)">
                             </div>
-                            <div class="menu-setting-note" data-i18n="bgVeilNote">「なじませる」を上げるほど、画像がページの色にとけこみます。</div>
                         </div>
 
                         <div class="toggle-item">
@@ -22688,14 +23082,14 @@
                                 <div class="toggle-slider"></div>
                             </div>
                         </div>
+                        <div class="setting-note setting-tip" data-i18n="bgThemeNote">ボタンやパネルの色を、画像から取った色に置きかえます。OFFにすると、選んでいたテーマカラーに戻ります。</div>
                         <div class="bg-swatches" id="bgSwatches" role="group" aria-label="画像から取った色"
                             data-i18n-aria="bgSwatchesAria"></div>
-                        <div class="setting-note" data-i18n="bgThemeNote">ボタンやパネルの色を、画像から取った色に置きかえます。OFFにすると、選んでいたテーマカラーに戻ります。</div>
 
                         <div class="menu-setting-card" style="margin-top: 14px;">
                             <div class="menu-setting-label" data-i18n="bgStudyLabel">勉強中の見え方</div>
+                            <div class="menu-setting-note setting-tip" data-i18n="bgStudyNote">休憩と一時停止のあいだは、元の見え方に戻ります。</div>
                             <div class="todo-seg" id="bgStudySeg" role="radiogroup"></div>
-                            <div class="menu-setting-note" data-i18n="bgStudyNote">休憩と一時停止のあいだは、元の見え方に戻ります。</div>
                         </div>
 
                         <div class="toggle-item">
@@ -22704,7 +23098,7 @@
                                 <div class="toggle-slider"></div>
                             </div>
                         </div>
-                        <div class="setting-note" id="bgRevealNote"></div>
+                        <div class="setting-note setting-tip" id="bgRevealNote"></div>
                     </div>
                 </div>
             </div>
@@ -22792,7 +23186,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" id="seasonGarlandNote"></div>
+                <div class="setting-note setting-tip" id="seasonGarlandNote"></div>
             </div>
             <!-- カスタムCSS: 自分で書いたCSSを、アプリのいちばん後ろに足す -->
             <div class="settings-section" id="customCssSection">
@@ -22814,7 +23208,7 @@
                         <button type="button" class="secondary" onclick="resetCustomCss()" data-i18n="customCssReset">リセット</button>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="customCssNote">書いたCSSは入力したそばから反映され、この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開くと、カスタムCSSなしで開けます。</div>
+                <div class="setting-note" data-i18n="customCssNote">この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開いてください。</div>
             </div>
 
             </div>
@@ -22863,7 +23257,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="timerClassicNote">数字をのせる台を使わず、自動停止とグループを別々の段に並べます。止まっているときも「開始ボタンを押して…」や前回の学習を表示します。</div>
+                <div class="setting-note setting-tip" data-i18n="timerClassicNote">数字をのせる台を使わず、自動停止とグループを別々の段に並べます。止まっているときも「開始ボタンを押して…」や前回の学習を表示します。</div>
                 <div class="toggle-item">
                     <span data-i18n="autoStopMenuBtnSetting">自動停止</span>
                     <div class="toggle-switch active" id="toggleAutoStopMenuBtn" onclick="toggleAutoStopMenuBtnSetting()">
@@ -22876,7 +23270,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="autoStopCompactNote">アイコンだけにして、タイマーでは時計の左下、音楽では曲名の右に置きます。予約中は色が付きます。</div>
+                <div class="setting-note setting-tip" data-i18n="autoStopCompactNote">アイコンだけにして、タイマーでは時計の左下、音楽では曲名の右に置きます。予約中は色が付きます。</div>
                 <div class="toggle-item">
                     <span data-i18n="endConfirmSetting">長いセッション終了時に確認</span>
                     <div class="toggle-switch" id="toggleEndConfirm" onclick="toggleEndConfirmSetting()">
@@ -22888,7 +23282,6 @@
                     <input type="text" id="endConfirmThresholdInput" class="auto-stop-presets-input" inputmode="numeric"
                         placeholder="30" onchange="updateEndConfirmThresholdFromInput()">
                 </div>
-                <div class="setting-note" data-i18n="endConfirmThresholdNote">この時間以上のセッションを終了する際に確認ダイアログを表示します</div>
                 <div class="toggle-item">
                     <span data-i18n="autoStopLogSetting">自動停止をセッション情報に記録</span>
                     <div class="toggle-switch" id="toggleAutoStopLog" onclick="toggleAutoStopLogSetting()">
@@ -22916,7 +23309,7 @@
                         <input type="text" class="auto-stop-preset-box" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="4" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 3)" onchange="updateAutoStopPresetsFromInput()">
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="autoStopPresetsNote">カンマ区切りで最大4件(例: 5,10,30)</div>
+                <div class="setting-note setting-tip" data-i18n="autoStopPresetsNote">カンマ区切りで最大4件(例: 5,10,30)</div>
             </div>
 
             <div class="settings-section">
@@ -22933,21 +23326,21 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="sessionGreetingNote">止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。</div>
+                <div class="setting-note setting-tip" data-i18n="sessionGreetingNote">止まっているあいだ、タイマーの下に朝･昼･夜に合わせた一言を出します。</div>
                 <div class="toggle-item">
                     <span data-i18n="sessionCustomRunning">自分で書いた文を、計測中も出す</span>
                     <div class="toggle-switch" id="toggleSessionCustomRunning" onclick="toggleSessionCustomRunning()">
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="sessionCustomRunningNote">タイマーの下に出せる自分の文を、タイマーが動いているあいだも出します。</div>
+                <div class="setting-note setting-tip" data-i18n="sessionCustomRunningNote">タイマーの下に出せる自分の文を、タイマーが動いているあいだも出します。</div>
                 <div class="toggle-item">
                     <span data-i18n="sessionMemoSetting">終えるときに、やったことをメモする</span>
                     <div class="toggle-switch" id="toggleSessionMemo" onclick="toggleSessionMemoSetting()">
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="sessionMemoNote">オンにすると、終えたときに一言メモを書けます(書かずに閉じてもOK)。メモは履歴のカードに出ます。</div>
+                <div class="setting-note setting-tip" data-i18n="sessionMemoNote">オンにすると、終えたときに一言メモを書けます(書かずに閉じてもOK)。メモは履歴のカードに出ます。</div>
                 <div class="toggle-item">
                     <span data-i18n="groupInputShowSetting">グループ名入力欄を表示</span>
                     <div class="toggle-switch" id="toggleGroupInput" onclick="toggleGroupInputVisible()">
@@ -22976,7 +23369,16 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" id="keepScreenOnNote" data-i18n="keepScreenOnNote">タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。</div>
+                <div class="setting-note setting-tip" data-i18n="keepScreenOnNote">タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。</div>
+                <div class="setting-note" id="keepScreenOnUnsupported" data-i18n="keepScreenOnUnsupported" hidden>このブラウザは画面を消さない機能に対応していません</div>
+                <div class="toggle-item" id="miniWinItem">
+                    <span data-i18n="miniWinSetting">タブを移ったら小窓を出す</span>
+                    <div class="toggle-switch" id="toggleMiniWin" onclick="toggleMiniWinSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note setting-tip" id="miniWinTip" data-i18n="miniWinTip">タイマーと、流している曲の小さな窓が、ほかのタブの上に浮きます。ツミキappのタブに戻ると消えます。タイマーの右上のボタンで出した小窓は、閉じるまで残ります。</div>
+                <div class="setting-note" id="miniWinNote"></div>
                 <div class="toggle-item">
                     <span data-i18n="tsumikiDropSetting">勉強を終えたら積み木を見せる</span>
                     <div class="toggle-switch" id="toggleTsumikiDrop" onclick="toggleTsumikiDropSetting()">
@@ -22996,6 +23398,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
+                <div class="setting-note setting-tip" data-i18n="goalSettingNote">タイマーの下に今日の進み具合を小さく出し、グラフ(週・月)に目標の線を引きます。届かない日があっても大丈夫です。</div>
                 <div class="goal-setting-body" id="goalSettingBody" hidden>
                     <div class="focus-stepper goal-stepper">
                         <button type="button" class="stepper-btn" id="goalMinusBtn" onclick="stepGoalMinutes(-1)" aria-label="目標を15分減らす" data-i18n-aria="goalMinusAria"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg></button>
@@ -23003,7 +23406,6 @@
                         <button type="button" class="stepper-btn" id="goalPlusBtn" onclick="stepGoalMinutes(1)" aria-label="目標を15分増やす" data-i18n-aria="goalPlusAria"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="6" x2="12" y2="18"/><line x1="6" y1="12" x2="18" y2="12"/></svg></button>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="goalSettingNote">タイマーの下に今日の進み具合を小さく出し、グラフ(週・月)に目標の線を引きます。届かない日があっても大丈夫です。</div>
             </div>
 
             <!-- 今週・今月の目標: 自分で書いた目標を、タイマーの上に大きく出す -->
@@ -23015,6 +23417,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
+                <div class="setting-note setting-tip" data-i18n="goalBoardNote">タイマーの上に、自分で決めた目標を大きく出します。</div>
                 <div class="goal-setting-body goal-board-setting-body" id="goalBoardSettingBody" hidden>
                     <div class="toggle-item">
                         <span data-i18n="goalBoardWhich">出す目標</span>
@@ -23037,8 +23440,8 @@
                         <input type="text" id="goalBoardMonthInput" maxlength="60" placeholder="例: 英検2級の過去問を3回分" data-i18n-placeholder="goalBoardMonthPlaceholder"
                             onchange="saveGoalBoardFromInput('month')" onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); this.blur(); }">
                     </label>
+                    <div class="setting-note" data-i18n="goalBoardResetNote">週(日曜日から)や月が変わると、空に戻ります。</div>
                 </div>
-                <div class="setting-note" data-i18n="goalBoardNote">タイマーの上に、自分で決めた目標を大きく出します。</div>
             </div>
 
             <div class="settings-section" id="examSettingsSection">
@@ -23049,6 +23452,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
+                <div class="setting-note setting-tip" data-i18n="examSettingNote">タイマーの下と、タイマーを押したときに「受験まで あと○日」を出します。名前は「共通テスト」などに変えられます。</div>
                 <div class="goal-setting-body" id="examSettingBody" hidden>
                     <div class="exam-setting-row">
                         <button type="button" class="secondary exam-date-btn" id="examDateBtn" onclick="openExamDatePicker()"></button>
@@ -23056,7 +23460,6 @@
                             aria-label="名前" data-i18n-aria="examNameAria" onchange="saveExamName()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }">
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="examSettingNote">タイマーの下と、タイマーを押したときに「受験まで あと○日」を出します。名前は「共通テスト」などに変えられます。</div>
             </div>
 
             <div class="settings-section" id="flashcardSettingsSection">
@@ -23067,7 +23470,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="fcClassicNote">わかった/まだ のボタン・前のカードへ戻るボタン・終わった後の理解度を出さず、めくって次へ進むだけにします。</div>
+                <div class="setting-note setting-tip" data-i18n="fcClassicNote">わかった/まだ のボタン・前のカードへ戻るボタン・終わった後の理解度を出さず、めくって次へ進むだけにします。</div>
             </div>
 
                 <div class="settings-panel-title" data-i18n="settingsTabRecords">記録</div>
@@ -23079,7 +23482,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="listClassicNote">記録のカードを、開始･一時停止･終了を1行ずつ並べる前の形にします。</div>
+                <div class="setting-note setting-tip" data-i18n="listClassicNote">記録のカードを、開始･一時停止･終了を1行ずつ並べる前の形にします。</div>
                 <div class="toggle-item">
                     <span data-i18n="historyTimelineToggle">タイムラインバー表示(履歴カード･統計の日別)</span>
                     <div class="toggle-switch" id="toggleHistoryTimeline" onclick="toggleHistoryTimeline()">
@@ -23087,16 +23490,14 @@
                     </div>
                 </div>
                 <div class="setting-note" id="historyTimelineLegacyNote" data-i18n="historyTimelineLegacyNote"
-                    style="display: none;">
-                    4/22より前の記録は表示されません。
-                </div>
+                    style="display: none;">一時停止のデータがない記録と、4月22日より前の記録には出ません。</div>
                 <div class="toggle-item">
                     <span data-i18n="manualRecordToggle">記録の手動入力と編集</span>
                     <div class="toggle-switch" id="toggleManualRecord" onclick="toggleManualRecordSetting()">
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="manualRecordNote">リストに「記録を追加」が出ます。記録を1つだけ選ぶと「編集」もできます。タイマーを押し忘れたときや、時間を直したいときに。</div>
+                <div class="setting-note setting-tip" data-i18n="manualRecordNote">リストに「記録を追加」が出ます。記録を1つだけ選ぶと「編集」もできます。タイマーを押し忘れたときや、時間を直したいときに。</div>
             </div>
 
             <div class="settings-section" id="graphSettingsSection">
@@ -23159,8 +23560,7 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" data-i18n="groupManagementHint">
-                    グループを削除しても記録は消えず「未分類」になります。記録を消してもグループは残ります。</div>
+                <div class="setting-note" data-i18n="groupManagementHint">グループを削除しても記録は消えず、「未分類」になります。</div>
             </div>
 
             </div>
@@ -23242,7 +23642,7 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="setting-note" data-i18n="musicClassicNote">追加ボタンをいちばん上に置き、曲を1つずつ枠で囲む、前の並べ方に戻します。</div>
+                    <div class="setting-note setting-tip" data-i18n="musicClassicNote">追加ボタンをいちばん上に置き、曲を1つずつ枠で囲む、前の並べ方に戻します。</div>
                     <div class="toggle-item">
                         <span data-i18n="stopMusicOnTimerEnd">タイマー終了時に音楽を一時停止</span>
                         <div class="toggle-switch" id="toggleStopMusicOnTimerEnd" onclick="toggleStopMusicOnTimerEnd()">
@@ -23263,9 +23663,6 @@
                             <span data-i18n="musicResumeWindowMinutes">分</span>
                         </div>
                     </div>
-                    <div class="setting-note" data-i18n="musicResumeWindowNote">
-                        設定した時間を過ぎると、再開は手動になります。
-                    </div>
                     <div class="toggle-item">
                         <span data-i18n="youtubeVideoEnabled">音楽にYoutube動画を追加</span>
                         <div class="toggle-switch" id="toggleYoutubeVideo" onclick="toggleYoutubeVideoSetting()">
@@ -23281,9 +23678,8 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="setting-note" id="spotifyNote" style="display:none;" data-i18n="spotifyNote">
-                        Spotifyの曲･アルバム･プレイリストのURLを、曲の並びに入れられます。このブラウザでSpotifyにログインしていると1曲まるごと、していないと試聴(約30秒)になります。音量はSpotifyの側で変えてください。
-                    </div>
+                    <div class="setting-note setting-tip" data-i18n="spotifyTip">Spotifyの曲･アルバム･プレイリストのURLを、曲の並びに入れられます。音量はSpotifyの側で変えてください。</div>
+                    <div class="setting-note" id="spotifyNote" style="display:none;" data-i18n="spotifyNote">このブラウザでSpotifyにログインしていないと、試聴(約30秒)になります。</div>
                     <div class="sp-login-row" id="spotifyLoginRow" style="display:none;">
                         <a class="sp-login" href="https://accounts.spotify.com/login" target="_blank" rel="noopener noreferrer" data-i18n="spotifyLogin">Spotifyにログイン</a>
                     </div>
@@ -23339,7 +23735,7 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="setting-note" data-i18n="miniPlayerMinimalNote">YouTubeや動画のときは、動画だけを小さく出します(上のつまみで動かせます)。音楽(mp3など)のときはミニプレイヤーを出しません。</div>
+                    <div class="setting-note setting-tip" data-i18n="miniPlayerMinimalNote">YouTubeや動画のときは、動画だけを小さく出します(上のつまみで動かせます)。音楽(mp3など)のときはミニプレイヤーを出しません。</div>
                 </div><!-- /#musicRelatedSettings -->
             </div>
 
@@ -23418,8 +23814,8 @@
                             <div class="select-arrow">▾</div>
                         </div>
                     </div>
-                    <div class="setting-note" data-i18n="notifyTodoNote">
-                        ToDoの時刻は、追加するときの「通知」か、各ToDoの設定ボタンから決められます。通知はこのページを開いている間に届きます。</div>
+                    <div class="setting-note setting-tip" data-i18n="notifyTodoTip">ToDoの時刻は、追加するときの「通知」か、各ToDoの設定ボタンから決められます。</div>
+                    <div class="setting-note" data-i18n="notifyTodoNote">通知は、ツミキappを開いている間に届きます。</div>
                     <!-- 閉じていても届ける: 通知の時刻だけを通知サーバー(tsumiki-push)に預けて、Web Push で送ってもらう -->
                     <div class="toggle-item">
                         <span data-i18n="notifyPushSetting">閉じていてもToDoを通知する</span>
@@ -23427,7 +23823,7 @@
                             <div class="toggle-slider"></div>
                         </div>
                     </div>
-                    <div class="setting-note" data-i18n="notifyPushNote">ツミキappを閉じていても、ToDoの時刻に通知が届きます。通知の時刻だけを通知サーバーに預けます(ToDoの文字は送りません)。iPhoneは、ホーム画面に追加したツミキappで使えます。2週間ツミキappを開かないと止まります。</div>
+                    <div class="setting-note" data-i18n="notifyPushNote">通知の時刻だけを通知サーバーに預けます(ToDoの文字は送りません)。iPhoneでは、ホーム画面に追加すると使えます。2週間開かないと止まります。</div>
                     <button type="button" class="secondary" style="width: 100%; margin-top: 6px;"
                         onclick="sendTestNotification()" data-i18n="notifyTest">テスト通知を送る</button>
                 </div>
@@ -23456,12 +23852,12 @@
                 <div class="data-management" style="margin-top: 12px;">
                     <button type="button" class="secondary" onclick="openDataEditor()" data-i18n="dataEditorButton">データを編集するページへ</button>
                 </div>
-                <div class="setting-note" style="margin-top: 8px;" data-i18n="dataEditorNote">エクスポートしたファイルの記録やToDo、設定を直せます。2つのファイルを並べて足すこともできます。直したファイルは、ここの「データをインポート」で戻します。</div>
+                <div class="setting-note setting-tip" style="margin-top: 8px;" data-i18n="dataEditorNote">エクスポートしたファイルの記録やToDo、設定を直せます。2つのファイルを並べて足すこともできます。直したファイルは、ここの「データをインポート」で戻します。</div>
                 <div class="data-management" style="margin-top: 12px;">
                     <button type="button" class="secondary" onclick="openQrTransfer()" data-i18n="qrButton">スマホへ移す(QRコード)</button>
                     <button type="button" class="secondary" onclick="openQrScan()" data-i18n="qrScanButton">QRコードを読み取る</button>
                 </div>
-                <div class="setting-note" style="margin-top: 8px;" data-i18n="qrButtonNote">PCで「スマホへ移す」を押してQRコードを出し、スマホのカメラか、スマホのツミキappの「QRコードを読み取る」で読み取ります。ホーム画面に追加して使っているときは「QRコードを読み取る」を使ってください。データはQRコードの中に入っていて、サーバーには送られません。</div>
+                <div class="setting-note" style="margin-top: 8px;" data-i18n="qrButtonNote">PCで出したQRコードを、スマホで読み取ります。データはサーバーに送られません。</div>
                 <div class="setting-note" id="lastBackupNote" style="margin: 10px 0 14px;"></div>
                 <div class="undo-list-wrap" id="undoListWrap" hidden>
                     <div class="undo-list-title" data-i18n="undoListTitle">元に戻せる操作(5分以内)</div>
@@ -23474,7 +23870,7 @@
                     </span>
                     <button type="button" class="storage-persist-btn" id="storagePersistBtn" onclick="onStoragePersistClick()" data-i18n="storagePersistBtn" hidden>有効にする</button>
                 </div>
-                <div class="setting-note" data-i18n="storagePersistNote">空き容量が足りないときなどに、ブラウザが記録を消してしまうのを防ぎます。ホーム画面に追加して使っている場合は、もともと消えにくくなっています。</div>
+                <div class="setting-note setting-tip" data-i18n="storagePersistNote">空き容量が足りないときなどに、ブラウザが記録を消してしまうのを防ぎます。ホーム画面に追加して使っている場合は、もともと消えにくくなっています。</div>
                 <!-- 押し間違えないよう、リストのページではなくここに置く -->
                 <button type="button" class="secondary settings-clear-history" onclick="clearHistory()"
                     data-i18n="clearHistory">すべての履歴をクリア</button>
@@ -23488,9 +23884,8 @@
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note" style="margin-top: -5px; margin-bottom: 10px;" data-i18n="safetyFilterNote">
-                    つらい気持ちを表す言葉を入力したとき、相談窓口の案内を控えめに表示します。入力した内容はこの端末の中だけで確かめ、どこにも送りません。
-                </div>
+                <div class="setting-note setting-tip" data-i18n="safetyFilterTip">つらい気持ちを表す言葉を入力したとき、相談窓口の案内を控えめに表示します。暗記カードや教材の欄では、勉強に出てくる言葉(「自殺」など)には反応しません。</div>
+                <div class="setting-note" style="margin-top: -5px; margin-bottom: 10px;" data-i18n="safetyFilterNote">入力した内容はこの端末の中だけで確かめ、どこにも送りません。</div>
                 <button type="button" class="toggle-item safety-open-row" onclick="openSafetySupportBanner()">
                     <span data-i18n="safetyOpenNow">相談窓口を見る</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
@@ -23795,7 +24190,6 @@
                     menuDisplayIcon: 'アイコン',
                     menuDisplayIconText: '両方',
                     menuWideOverflowLabel: '広い画面では1行にまとめる',
-                    menuWideOverflowNote: '画面が広いとき、メニューを折り返さずに1行で表示します',
                     menuBreakLineLabel: '改行',
                     menuOrderLabel: 'メニューに出すページと並び順',
                     menuOrderNote: 'スイッチでメニューに出すページを選び、左のつまみを動かして並べ替えます。',
@@ -23804,7 +24198,8 @@
 
                     // セーフティフィルター
                     safetyFilter: 'セーフティフィルターを有効にする',
-                    safetyFilterNote: 'つらい気持ちを表す言葉を入力したとき、相談窓口の案内を控えめに表示します。暗記カードや教材の欄では、勉強に出てくる言葉(「自殺」など)には反応しません。入力した内容はこの端末の中だけで確かめ、どこにも送りません。',
+                    safetyFilterNote: '入力した内容はこの端末の中だけで確かめ、どこにも送りません。',
+                    safetyFilterTip: 'つらい気持ちを表す言葉を入力したとき、相談窓口の案内を控えめに表示します。暗記カードや教材の欄では、勉強に出てくる言葉(「自殺」など)には反応しません。',
                     safetyOpenNow: '相談窓口を見る',
                     safetyNoticeAria: '相談窓口のご案内',
                     safetyNoticeTitle: 'ひとりで抱えこまないでください',
@@ -23940,7 +24335,8 @@
                     addSpotify: 'Spotifyを追加',
                     spotifyEnabled: 'プレイリストにSpotifyを追加',
                     spotifyLogin: 'Spotifyにログイン',
-                    spotifyNote: 'Spotifyの曲･アルバム･プレイリストのURLを、曲の並びに入れられます。このブラウザでSpotifyにログインしていると1曲まるごと、していないと試聴(約30秒)になります。音量はSpotifyの側で変えてください。',
+                    spotifyNote: 'このブラウザでSpotifyにログインしていないと、試聴(約30秒)になります。',
+                    spotifyTip: 'Spotifyの曲･アルバム･プレイリストのURLを、曲の並びに入れられます。音量はSpotifyの側で変えてください。',
                     spotifyInvalidUrl: 'SpotifyのURLを入れてください(open.spotify.com/track/… や /playlist/… など)',
                     spotifyUrlOk_track: 'この曲を追加します',
                     spotifyUrlOk_album: 'このアルバムを追加します',
@@ -23987,7 +24383,6 @@
                     autoStopCompactNote: 'アイコンだけにして、タイマーでは時計の左下、音楽では曲名の右に置きます。予約中は色が付きます。',
                     endConfirmSetting: '長いセッション終了時に確認',
                     endConfirmThresholdLabel: '確認するしきい値(分)',
-                    endConfirmThresholdNote: 'この時間以上のセッションを終了する際に確認ダイアログを表示します',
                     endConfirmMessage: 'セッションを終了して記録しますか?',
                     autoStopLogSetting: '自動停止をセッション情報に記録',
                     autoStopStopMusic: 'タイマー自動停止時に音楽も停止',
@@ -24022,6 +24417,7 @@
                     musicSettingsTitle: '音楽プレイヤー設定',
                     settingsSearchPlaceholder: '設定を検索',
                     settingsSearchEmpty: '一致する設定がありません',
+                    settingTipAria: '「{name}」の説明',
 
                     // ToDoリスト
                     todoPlaceholder: '新しいタスクを入力',
@@ -24109,10 +24505,29 @@
                     themeFromImageNote: '画像は色を調べるだけで、保存しません。',
                     themeImageFailed: 'この画像は読み込めませんでした。',
                     themeImageNoColor: 'この画像からは色を取れませんでした(白黒に近い画像です)。',
+                    autoDarkTitle: 'ダークモード',
+                    autoDarkSetting: '夜は自動でダークにする',
+                    autoDarkNote: '決めた時刻になると、自動でダークモードになります。',
+                    autoDarkUntil: 'いまはダークです。{t} に明るくなります。',
+                    autoDarkFromNext: 'いまはライトです。{t} にダークになります。',
+                    autoDarkByHand: 'いまは手で切り替えています。{t} からまた自動になります。',
+                    autoDarkFrom: '暗くする時刻',
+                    autoDarkTo: '明るくする時刻',
                     lockSettingsDuringTimer: 'タイマー作動中は設定を固定',
                     keepScreenOnSetting: '計測中は画面を消さない',
                     keepScreenOnNote: 'タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。',
                     keepScreenOnUnsupported: 'このブラウザは画面を消さない機能に対応していません',
+                    miniWinButton: '小窓で出す',
+                    miniWinSetting: 'タブを移ったら小窓を出す',
+                    miniWinTip: 'タイマーと、流している曲の小さな窓が、ほかのタブの上に浮きます。ツミキappのタブに戻ると消えます。タイマーの右上のボタンで出した小窓は、閉じるまで残ります。',
+                    miniWinNote: '出るのは、ツミキappに入れた音楽が鳴っているときと、ボタンを押してすぐ移ったときです。',
+                    miniWinNoteNoAuto: 'このブラウザで出るのは、ボタンを押してすぐ移ったときだけです。',
+                    miniWinDone: '記録しました',
+                    miniWinFailed: '保存できませんでした。ツミキappのタブを見てください。',
+                    miniWinMoved: '別のタブで計測が変わりました',
+                    miniWinOpenFailed: '小窓を出せませんでした',
+                    miniWinPrev: '前の曲',
+                    miniWinNext: '次の曲',
                     tsumikiDropSetting: '勉強を終えたら積み木を見せる',
                     tsumikiDropGained: '積み木が{n}個ふえました',
                     tsumikiDropGainedOne: '積み木が1個ふえました',
@@ -24136,7 +24551,6 @@
                     musicResumeOnTapAfterReload: 'ページ再読み込み後に画面タップで音楽を自動再開',
                     musicResumeWindowLabel: 'タップ再開の有効時間',
                     musicResumeWindowMinutes: '分',
-                    musicResumeWindowNote: '設定した時間を過ぎると、再開は手動になります。',
                     editorModeMiniPlayer: 'ミニプレイヤー',
                     miniPlayerEnabled: 'ミニプレイヤーを表示',
                     miniPlayerOpenMusic: '音楽ページに戻る',
@@ -24201,7 +24615,7 @@
                     timeFixErrPaused: '一時停止したあとは、前の時刻にだけ直せます',
                     timeFixErrBeforeStart: '始めた時刻より後にしてください',
                     historyTimelineToggle: 'タイムラインバー表示(履歴カード･統計の日別)',
-                    historyTimelineLegacyNote: '一時停止データがない履歴ではタイムラインバーは表示されません。4月22日より前の記録は表示されません。',
+                    historyTimelineLegacyNote: '一時停止のデータがない記録と、4月22日より前の記録には出ません。',
                     graphDisplay: 'グラフ表示',
                     studyGraph: '勉強時間のグラフ表示',
                     graphType: 'グラフの種類',
@@ -24237,7 +24651,8 @@
                     goalBoardMonthPlaceholder: '例: 英検2級の過去問を3回分',
                     goalBoardAddWeek: '今週の目標を決める',
                     goalBoardAddMonth: '今月の目標を決める',
-                    goalBoardNote: 'タイマーの上に、自分で決めた目標を大きく出します。計測中も出たままです。週(日曜日から)や月が変わると空に戻るので、そのときの目標を決め直せます。タイマーの画面で目標を押しても書きかえられます。',
+                    goalBoardNote: 'タイマーの上に、自分で決めた目標を大きく出します。計測中も出たままです。タイマーの画面で目標を押しても書きかえられます。',
+                    goalBoardResetNote: '週(日曜日から)や月が変わると、空に戻ります。',
                     goalBoardEditor: '今週・今月の目標',
                     sessionCustomRunning: '自分で書いた文を、計測中も出す',
                     sessionCustomRunningNote: 'タイマーの下に出せる自分の文(鉛筆のボタンで書く文)を、タイマーが動いているあいだも、開始時刻の上に出します。',
@@ -24307,7 +24722,7 @@
                     groupManagement: 'グループ管理',
                     groupManagementAria: '管理対象グループ',
                     groupSelectAll: 'すべて選択',
-                    groupManagementHint: 'グループを削除しても記録は消えず「未分類」になります。記録を消してもグループは残ります。',
+                    groupManagementHint: 'グループを削除しても記録は消えず、「未分類」になります。',
                     groupAddPlaceholder: '新しいグループ名',
                     menuPositionLabel: '位置',
                     menuPositionNormal: '上',
@@ -24317,7 +24732,6 @@
                     menuPositionNoteFixed: 'スクロールしても画面の上に残ります',
                     menuPositionNoteBottom: '画面の下にいつも表示します(スマホで片手操作しやすい配置)',
                     menuFitSetting: 'ボタンを1段に詰める',
-                    menuFitNote: 'ボタンを同じ幅にして、折り返さずに1段に並べます。',
                     menuSwipeSetting: '左右にスワイプしてページを切り替える',
                     topbarAutoHideSetting: '下へスクロールしたら上のボタンを隠す',
                     topbarAutoHideNote: '時計・右上のボタン・上に固定したメニューを、下へスクロールしているあいだ隠します。上へ戻すとまた出ます。',
@@ -24346,7 +24760,7 @@
                     dataEditorButton: 'データを編集するページへ',
                     dataEditorNote: 'エクスポートしたファイルの記録やToDo、設定を直せます。2つのファイルを並べて足すこともできます。直したファイルは、ここの「データをインポート」で戻します。',
                     qrButton: 'スマホへ移す(QRコード)',
-                    qrButtonNote: 'PCで「スマホへ移す」を押してQRコードを出し、スマホのカメラか、スマホのツミキappの「QRコードを読み取る」で読み取ります。ホーム画面に追加して使っているときは「QRコードを読み取る」を使ってください。データはQRコードの中に入っていて、サーバーには送られません。',
+                    qrButtonNote: 'PCで出したQRコードを、スマホで読み取ります。データはサーバーに送られません。',
                     qrScanButton: 'QRコードを読み取る',
                     qrScanTitle: 'QRコードを読み取る',
                     qrScanStarting: 'カメラを準備しています…',
@@ -24632,9 +25046,10 @@
                     notifyLead15: '15分前',
                     notifyLead30: '30分前',
                     notifyLead60: '1時間前',
-                    notifyTodoNote: 'ToDoの時刻は、追加するときの「通知」か、各ToDoの設定ボタンから決められます。通知はこのページを開いている間に届きます。',
+                    notifyTodoNote: '通知は、ツミキappを開いている間に届きます。',
+                    notifyTodoTip: 'ToDoの時刻は、追加するときの「通知」か、各ToDoの設定ボタンから決められます。',
                     notifyPushSetting: '閉じていてもToDoを通知する',
-                    notifyPushNote: 'ツミキappを閉じていても、ToDoの時刻に通知が届きます。通知の時刻だけを通知サーバーに預けます(ToDoの文字は送りません)。iPhoneは、ホーム画面に追加したツミキappで使えます。2週間ツミキappを開かないと止まります。',
+                    notifyPushNote: '通知の時刻だけを通知サーバーに預けます(ToDoの文字は送りません)。iPhoneでは、ホーム画面に追加すると使えます。2週間開かないと止まります。',
                     notifyPushNeedHome: 'iPhoneでは、ホーム画面に追加したツミキappで使えます。Safariの共有ボタンから「ホーム画面に追加」をして、そこから開いてください。',
                     notifyPushUnsupported: 'このブラウザでは、閉じているときの通知を使えません。',
                     notifyPushDenied: '通知が許可されていません。ブラウザやスマホの設定で、ツミキappの通知を許可してください。',
@@ -24678,7 +25093,7 @@
                     // カスタム背景
                     bgSettingTitle: '背景',
                     bgSettingToggle: '背景に画像を使う',
-                    bgSettingNote: '好きな画像を背景にできます。画像はこの端末の中だけに保存され、バックアップには入りません。',
+                    bgSettingNote: '画像はこの端末の中だけに保存され、バックアップには入りません。',
                     customCssTitle: 'カスタムCSS',
                     cssPickStart: '画面から選ぶ',
                     cssPickHint: '変えたいところを押してください。',
@@ -24700,7 +25115,7 @@
                     customCssPlaceholder: '/* 例 */\nbody { letter-spacing: 0.02em; }',
                     customCssReset: 'リセット',
                     customCssResetConfirm: '書いたCSSを消して、元の見た目に戻しますか?',
-                    customCssNote: '書いたCSSは入力したそばから反映され、この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開くと、カスタムCSSなしで開けます。',
+                    customCssNote: 'この端末に保存されます。表示がくずれて戻せなくなったら、アドレスの最後に ?nocss を付けて開いてください。',
                     customCssOff: 'いまはOFFです。ONにすると反映されます。',
                     customCssNoCss: '?nocss で開いているので、いまは反映していません。',
                     customCssSaveFailed: '保存できませんでした(長すぎるかもしれません)。',
@@ -24974,7 +25389,8 @@
 
                     // Safety Filter
                     safetyFilter: 'Enable Safety Filter',
-                    safetyFilterNote: 'Quietly shows where to get support when you type words that suggest you are struggling. In flashcards and study materials, topic words you may be studying are ignored. What you type is checked only on this device and never sent anywhere.',
+                    safetyFilterNote: 'What you type is checked only on this device and never sent anywhere.',
+                    safetyFilterTip: 'Quietly shows where to get support when you type words that suggest you are struggling. In flashcards and study materials, topic words you may be studying are ignored.',
                     safetyOpenNow: 'View support contacts',
                     safetyNoticeAria: 'Support contacts',
                     safetyNoticeTitle: 'You don’t have to carry it alone',
@@ -25004,7 +25420,6 @@
                     menuDisplayIcon: 'Icon',
                     menuDisplayIconText: 'Both',
                     menuWideOverflowLabel: 'Keep on one line on wide screens',
-                    menuWideOverflowNote: 'On wide screens, the menu stays on one line instead of wrapping',
                     menuBreakLineLabel: 'Line break',
                     menuOrderLabel: 'Pages in the menu and order',
                     menuOrderNote: 'Use the switches to choose which pages appear in the menu, and drag the handle to reorder.',
@@ -25127,7 +25542,8 @@
                     addSpotify: 'Add from Spotify',
                     spotifyEnabled: 'Add Spotify to Playlist',
                     spotifyLogin: 'Log in to Spotify',
-                    spotifyNote: 'Add Spotify track, album or playlist URLs to your list. If you are logged in to Spotify in this browser you get full tracks; otherwise about 30-second previews. Change the volume on the Spotify side.',
+                    spotifyNote: 'Unless you are logged in to Spotify in this browser, you get previews of about 30 seconds.',
+                    spotifyTip: 'Add Spotify track, album or playlist URLs to your list. Change the volume on the Spotify side.',
                     spotifyInvalidUrl: 'Enter a Spotify URL (open.spotify.com/track/…, /playlist/…, etc.)',
                     spotifyUrlOk_track: 'This track will be added',
                     spotifyUrlOk_album: 'This album will be added',
@@ -25174,7 +25590,6 @@
                     autoStopCompactNote: 'Shows only an icon: at the lower left of the clock on the timer, and to the right of the title in the music player. It turns colored while a stop is scheduled.',
                     endConfirmSetting: 'Confirm before ending long sessions',
                     endConfirmThresholdLabel: 'Confirm threshold (minutes)',
-                    endConfirmThresholdNote: 'Shows a confirmation dialog when ending a session longer than this',
                     endConfirmMessage: 'End this session and save the record?',
                     autoStopLogSetting: 'Log auto-stop in session info',
                     autoStopStopMusic: 'Also stop music on timer auto-stop',
@@ -25209,6 +25624,7 @@
                     musicSettingsTitle: 'Music Player Settings',
                     settingsSearchPlaceholder: 'Search settings',
                     settingsSearchEmpty: 'No matching settings',
+                    settingTipAria: 'About “{name}”',
 
                     // ToDo List
                     addButton: 'Add',
@@ -25279,10 +25695,29 @@
                     themeFromImageNote: 'The image is only used to find colors. It is not saved.',
                     themeImageFailed: 'This image could not be loaded.',
                     themeImageNoColor: 'No color could be taken from this image (it is close to black and white).',
+                    autoDarkTitle: 'Dark mode',
+                    autoDarkSetting: 'Turn dark automatically at night',
+                    autoDarkNote: 'Switches to dark mode at the time you choose.',
+                    autoDarkUntil: 'Dark now. Turns light at {t}.',
+                    autoDarkFromNext: 'Light now. Turns dark at {t}.',
+                    autoDarkByHand: 'You switched this by hand. Automatic again from {t}.',
+                    autoDarkFrom: 'Turn dark at',
+                    autoDarkTo: 'Turn light at',
                     lockSettingsDuringTimer: 'Lock Settings during Timer',
                     keepScreenOnSetting: 'Keep screen on while timing',
                     keepScreenOnNote: 'While the timer is running, your screen will not dim or lock on its own. It turns off as usual when paused or when you switch to another app.',
                     keepScreenOnUnsupported: 'This browser cannot keep the screen on',
+                    miniWinButton: 'Open mini window',
+                    miniWinSetting: 'Show mini window when I switch tabs',
+                    miniWinTip: 'A small window with the timer and the current song floats above your other tabs, and goes away when you come back to Tsumiki app. If you open it with the button at the top right of the timer, it stays until you close it.',
+                    miniWinNote: 'It appears while music you added to Tsumiki app is playing, or when you switch right after pressing a button.',
+                    miniWinNoteNoAuto: 'In this browser it only appears when you switch right after pressing a button.',
+                    miniWinDone: 'Saved',
+                    miniWinFailed: 'Could not save. Check the Tsumiki app tab.',
+                    miniWinMoved: 'The timer changed in another tab',
+                    miniWinOpenFailed: 'Could not open the mini window',
+                    miniWinPrev: 'Previous song',
+                    miniWinNext: 'Next song',
                     tsumikiDropSetting: 'Show blocks when you finish',
                     tsumikiDropGained: '{n} new blocks',
                     tsumikiDropGainedOne: '1 new block',
@@ -25307,7 +25742,6 @@
                     musicResumeOnTapAfterReload: 'Resume music on tap after reload',
                     musicResumeWindowLabel: 'Tap resume window',
                     musicResumeWindowMinutes: 'min',
-                    musicResumeWindowNote: 'After this time, resume is manual.',
                     editorModeMiniPlayer: 'Mini Player',
                     miniPlayerEnabled: 'Show Mini Player',
                     miniPlayerOpenMusic: 'Back to the music page',
@@ -25372,7 +25806,7 @@
                     timeFixErrPaused: 'After a pause, the start can only be moved earlier',
                     timeFixErrBeforeStart: 'It must be after the start time',
                     historyTimelineToggle: 'Show timeline bars (history cards & daily stats)',
-                    historyTimelineLegacyNote: 'Timeline bars are hidden for records without pause data. Records before 4/22 are not shown in this bar feature.',
+                    historyTimelineLegacyNote: 'Not shown for records without pause data or from before 4/22.',
                     graphDisplay: 'Graph Display',
                     studyGraph: 'Show Study Time Graph',
                     graphType: 'Graph Type',
@@ -25407,7 +25841,8 @@
                     goalBoardMonthPlaceholder: 'e.g. Do 3 past exam papers',
                     goalBoardAddWeek: 'Set a goal for this week',
                     goalBoardAddMonth: 'Set a goal for this month',
-                    goalBoardNote: 'Shows the goals you set in large text above the timer, also while it runs. They clear when a new week (from Sunday) or month starts, so you can set new ones. You can also tap a goal on the timer screen to change it.',
+                    goalBoardNote: 'Shows the goals you set in large text above the timer, also while it runs. You can also tap a goal on the timer screen to change it.',
+                    goalBoardResetNote: 'They clear when a new week (from Sunday) or month starts.',
                     goalBoardEditor: 'Weekly & monthly goals',
                     sessionCustomRunning: 'Keep your own text while timing',
                     sessionCustomRunningNote: 'Your own text under the timer (written with the pencil button) also stays while the timer runs, above the start time.',
@@ -25478,7 +25913,7 @@
                     groupManagement: 'Group Management',
                     groupManagementAria: 'Target groups for bulk action',
                     groupSelectAll: 'Select All',
-                    groupManagementHint: 'Deleting a group keeps its records (they become uncategorized). Groups stay even if their records are deleted.',
+                    groupManagementHint: 'Deleting a group keeps its records (they become uncategorized).',
                     groupAddPlaceholder: 'New group name',
                     menuPositionLabel: 'Position',
                     menuPositionNormal: 'Top',
@@ -25488,7 +25923,6 @@
                     menuPositionNoteFixed: 'Stays at the top while you scroll',
                     menuPositionNoteBottom: 'Always shown at the bottom (easy one-handed use on phones)',
                     menuFitSetting: 'Fit the buttons on one row',
-                    menuFitNote: 'Gives the buttons equal widths and lines them up in one row without wrapping.',
                     menuSwipeSetting: 'Swipe left or right to switch pages',
                     topbarAutoHideSetting: 'Hide the top buttons while scrolling down',
                     topbarAutoHideNote: 'Hides the clock, the top-right buttons and the pinned menu while you scroll down. They come back when you scroll up.',
@@ -25517,7 +25951,7 @@
                     dataEditorButton: 'Open the data editor',
                     dataEditorNote: 'Edit the sessions, ToDos and settings in an exported file, or put two files side by side and combine them. Bring the edited file back with "Import Data" here.',
                     qrButton: 'Move to phone (QR code)',
-                    qrButtonNote: 'Press "Move to phone" on your computer to show QR codes, then scan them with your phone camera or with "Scan QR code" in Tsumiki on your phone. If you added Tsumiki to your home screen, use "Scan QR code". The data is inside the QR codes and is not sent to any server.',
+                    qrButtonNote: 'Show the QR codes on your computer and scan them with your phone. The data is not sent to any server.',
                     qrScanButton: 'Scan QR code',
                     qrScanTitle: 'Scan QR Code',
                     qrScanStarting: 'Starting the camera…',
@@ -25772,9 +26206,10 @@
                     notifyLead15: '15 min before',
                     notifyLead30: '30 min before',
                     notifyLead60: '1 hour before',
-                    notifyTodoNote: 'Set a ToDo time with “Reminder” when adding it, or from each ToDo’s settings button. Notifications arrive while this page is open.',
+                    notifyTodoNote: 'Notifications arrive while Tsumiki is open.',
+                    notifyTodoTip: 'Set a ToDo time with “Reminder” when adding it, or from each ToDo’s settings button.',
                     notifyPushSetting: 'Notify ToDos even when closed',
-                    notifyPushNote: 'ToDo reminders arrive even when Tsumiki is closed. Only the reminder times are kept on the notification server (not the ToDo text). On iPhone, this works in Tsumiki added to your home screen. It stops if you do not open Tsumiki for 2 weeks.',
+                    notifyPushNote: 'Only the reminder times are kept on the notification server (not the ToDo text). On iPhone, add Tsumiki to your home screen to use this. It stops if you do not open Tsumiki for 2 weeks.',
                     notifyPushNeedHome: 'On iPhone, this works in Tsumiki added to your home screen. In Safari, tap Share → “Add to Home Screen”, then open it from there.',
                     notifyPushUnsupported: 'This browser cannot show notifications while closed.',
                     notifyPushDenied: 'Notifications are not allowed. Allow notifications for Tsumiki in your browser or phone settings.',
@@ -25820,7 +26255,7 @@
                     // Custom background
                     bgSettingTitle: 'Background',
                     bgSettingToggle: 'Use an image as the background',
-                    bgSettingNote: 'Put a picture you like behind the app. The image stays on this device and is not included in backups.',
+                    bgSettingNote: 'The image stays on this device and is not included in backups.',
                     customCssTitle: 'Custom CSS',
                     cssPickStart: 'Pick from screen',
                     cssPickHint: 'Tap the part you want to change.',
@@ -25842,7 +26277,7 @@
                     customCssPlaceholder: '/* example */\nbody { letter-spacing: 0.02em; }',
                     customCssReset: 'Reset',
                     customCssResetConfirm: 'Delete your CSS and go back to the original look?',
-                    customCssNote: 'Your CSS applies as you type and is saved on this device. If the screen breaks and you cannot undo it, open the app with ?nocss at the end of the address to start without custom CSS.',
+                    customCssNote: 'Saved on this device. If the screen breaks and you cannot undo it, open the app with ?nocss at the end of the address.',
                     customCssOff: 'Custom CSS is off. Turn it on to apply it.',
                     customCssNoCss: 'Opened with ?nocss, so it is not applied right now.',
                     customCssSaveFailed: 'Could not save (it may be too long).',
@@ -26454,6 +26889,7 @@
                 renderSettingsTabs();
                 updateMenuModeSettingsUI();
                 renderBgSettingsUI();
+                renderAutoDark();
                 renderQrTransfer();
                 syncSeasonGarlandSetting();
                 renderGraphSegs();
@@ -26557,6 +26993,7 @@
                 }
 
                 document.documentElement.lang = currentLanguage;
+                updateSettingTipNames();
 
                 updateTsumikiLogoSources();
 
@@ -26912,9 +27349,14 @@
             }
 
             function toggleTheme() {
+                setDarkMode(!document.body.classList.contains('dark'));
+                renderAutoDarkNow();
+            }
+
+            function setDarkMode(dark) {
                 const body = document.body;
                 const themeIcon = document.getElementById('themeIcon');
-                if (body.classList.contains('light')) {
+                if (dark) {
                     body.classList.remove('light');
                     body.classList.add('dark');
                     themeIcon.src = 'sun.webp';
@@ -26969,6 +27411,274 @@
                 updateDragHandleIcons();
                 // 優先度カラーが未カスタマイズなら、新しいテーマに追従して更新する
                 applyTodoPriorityColors();
+            }
+
+            // ══ 夜は自動でダークにする ══
+            const AUTO_DARK_DAY = 1440;
+            const AUTO_DARK_R = 122;
+            const AUTO_DARK_MIN = 60; // 円を回して決めるときの、いちばん短い時間
+            let autoDarkSeen = '';
+            let autoDarkApplyTimer = null;
+            let autoDarkTurn = 0; // 帯の中のブロックの位置。帯ごと回したぶんだけ進む
+
+            const autoDarkWrap = (m) => ((m % AUTO_DARK_DAY) + AUTO_DARK_DAY) % AUTO_DARK_DAY;
+
+            function autoDarkClock(m) {
+                return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+            }
+
+            function autoDarkPoint(m, r) {
+                const a = m / AUTO_DARK_DAY * 2 * Math.PI;
+                return { x: 150 + r * Math.sin(a), y: 150 - r * Math.cos(a) };
+            }
+
+            function autoDarkArc(from, to) {
+                const a = autoDarkPoint(from, AUTO_DARK_R), b = autoDarkPoint(to, AUTO_DARK_R);
+                return `M${a.x.toFixed(2)} ${a.y.toFixed(2)}A${AUTO_DARK_R} ${AUTO_DARK_R} 0 ${to - from > AUTO_DARK_DAY / 2 ? 1 : 0} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+            }
+
+            // from から len 分の帯を描く。回しているあいだは小数のまま渡して、指にぴったり付いてくるようにする
+            function drawAutoDark(from, len) {
+                const dial = document.getElementById('autoDarkDial');
+                if (!dial) return;
+                document.getElementById('autoDarkBand').setAttribute('d', autoDarkArc(from, from + len));
+                const blocks = document.getElementById('autoDarkBlocks');
+                const pad = 52.5, unit = 30, px = 2 * Math.PI * AUTO_DARK_R / AUTO_DARK_DAY;
+                blocks.style.display = len > pad * 2 + 10 ? '' : 'none';
+                if (len > pad * 2 + 10) {
+                    const phase = (((from + pad + 7.5 - autoDarkTurn) % unit) + unit) % unit;
+                    blocks.setAttribute('d', autoDarkArc(from + pad, from + len - pad));
+                    blocks.style.strokeDasharray = `8 ${(unit * px - 8).toFixed(3)}`;
+                    blocks.style.strokeDashoffset = (phase * px).toFixed(3);
+                }
+                dial.querySelectorAll('.auto-dark-knob').forEach(knob => {
+                    const m = knob.dataset.end === 'from' ? from : from + len;
+                    const p = autoDarkPoint(m, AUTO_DARK_R);
+                    knob.style.left = (p.x / 3).toFixed(3) + '%';
+                    knob.style.top = (p.y / 3).toFixed(3) + '%';
+                });
+            }
+
+            function showAutoDarkTimes(from, to) {
+                [['autoDarkFrom', from], ['autoDarkTo', to]].forEach(([id, m]) => {
+                    if (getTimeDrum(id) !== autoDarkClock(m)) setTimeDrum(id, autoDarkClock(m));
+                });
+                document.querySelectorAll('.auto-dark-knob').forEach(knob => {
+                    const m = knob.dataset.end === 'from' ? from : to;
+                    knob.setAttribute('aria-valuenow', String(m));
+                    knob.setAttribute('aria-valuetext', autoDarkClock(m));
+                });
+                const length = document.getElementById('autoDarkLength');
+                if (length) length.textContent = formatChartHours(autoDarkWrap(to - from) / 60);
+            }
+
+            function renderAutoDark() {
+                const s = window.tsumikiAutoDark.read();
+                setToggleActive('toggleAutoDark', s.on);
+                const body = document.getElementById('autoDarkBody');
+                if (!body) return;
+                body.hidden = !s.on;
+                drawAutoDark(s.from, autoDarkWrap(s.to - s.from));
+                showAutoDarkTimes(s.from, s.to);
+                mountTimeDrums(body);
+                renderAutoDarkNow();
+            }
+
+            function renderAutoDarkNow() {
+                const note = document.getElementById('autoDarkNote');
+                if (!note) return;
+                const now = new Date();
+                const p = autoDarkPoint(now.getHours() * 60 + now.getMinutes(), 88);
+                const dot = document.getElementById('autoDarkNow');
+                dot.setAttribute('cx', p.x.toFixed(2));
+                dot.setAttribute('cy', p.y.toFixed(2));
+                const c = window.tsumikiAutoDark.current();
+                let text = getText('autoDarkNote');
+                if (c.on) {
+                    const byHand = c.id === autoDarkSeen && document.body.classList.contains('dark') !== c.dark;
+                    text = getText(byHand ? 'autoDarkByHand' : c.dark ? 'autoDarkUntil' : 'autoDarkFromNext').replace('{t}', autoDarkClock(c.next));
+                }
+                if (note.textContent !== text) note.textContent = text;
+            }
+
+            // 時間帯が変わっていたら、見た目を合わせる
+            function checkAutoDark() {
+                if (multiTab.blocked) return;
+                const c = window.tsumikiAutoDark.sync();
+                if (c.on && c.id !== autoDarkSeen) {
+                    autoDarkSeen = c.id;
+                    setDarkMode(getData('mode') === 'dark');
+                }
+                renderAutoDarkNow();
+            }
+
+            function toggleAutoDark() {
+                const on = window.tsumikiAutoDark.read().on;
+                saveData('auto_dark_enabled', on ? 'false' : 'true');
+                saveData('auto_dark_last', '');
+                autoDarkSeen = '';
+                checkAutoDark();
+                renderAutoDark();
+            }
+
+            function saveAutoDark(from, to) {
+                saveData('auto_dark_from', autoDarkClock(from));
+                saveData('auto_dark_to', autoDarkClock(to));
+                renderAutoDark();
+            }
+
+            function onAutoDarkDrum(e) {
+                const s = window.tsumikiAutoDark.read(), end = e.target.id === 'autoDarkFrom' ? 'from' : 'to';
+                s[end] = parseTimeDrumValue(getTimeDrum(e.target));
+                queueAutoDarkCheck(700);
+                if (s.from === s.to) return; // 同じ時刻では決めない(通りすぎるだけなら、そのまま回せる)
+                saveData('auto_dark_from', autoDarkClock(s.from));
+                saveData('auto_dark_to', autoDarkClock(s.to));
+                drawAutoDark(s.from, autoDarkWrap(s.to - s.from));
+                showAutoDarkTimes(s.from, s.to);
+            }
+
+            // 選んでいる途中の時刻で、画面がちらちら変わらないように少し待ってから合わせる
+            function queueAutoDarkCheck(wait) {
+                clearTimeout(autoDarkApplyTimer);
+                autoDarkApplyTimer = setTimeout(() => {
+                    checkAutoDark();
+                    renderAutoDark();
+                }, wait);
+            }
+
+            function initAutoDark() {
+                const dial = document.getElementById('autoDarkDial');
+                if (!dial) return;
+                document.getElementById('autoDarkScale').innerHTML = Array.from({ length: 48 }, (_, i) => {
+                    const big = i % 12 === 0, a = autoDarkPoint(i * 30, 88), b = autoDarkPoint(i * 30, i % 2 ? 86 : 82);
+                    const line = `<line class="auto-dark-tick${i % 6 ? '' : ' is-big'}" x1="${a.x.toFixed(2)}" y1="${a.y.toFixed(2)}" x2="${b.x.toFixed(2)}" y2="${b.y.toFixed(2)}"/>`;
+                    if (i % 6) return line;
+                    const t = autoDarkPoint(i * 30, 68);
+                    return line + `<text class="auto-dark-hour${big ? ' is-big' : ''}" x="${t.x.toFixed(2)}" y="${t.y.toFixed(2)}" dy="0.35em">${i / 2}</text>`;
+                }).join('');
+
+                // 指の位置を、円の中の「何時か」と中心からの遠さに直す
+                const locate = (e) => {
+                    const r = dial.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width * 300 - 150, y = (e.clientY - r.top) / r.height * 300 - 150;
+                    return { x: x + 150, y: y + 150, r: Math.hypot(x, y), m: autoDarkWrap(Math.atan2(x, -y) / (2 * Math.PI) * AUTO_DARK_DAY) };
+                };
+                // どこをつかんだか: 両はしのつまみ、あいだの帯。ほかの所はページのスクロールにまかせる
+                const partAt = (p) => {
+                    const s = window.tsumikiAutoDark.read();
+                    const far = (m) => { const q = autoDarkPoint(m, AUTO_DARK_R); return Math.hypot(q.x - p.x, q.y - p.y); };
+                    const a = far(s.from), b = far(s.to);
+                    if (Math.min(a, b) < 32) return a < b ? 'from' : 'to';
+                    if (Math.abs(p.r - AUTO_DARK_R) < 30 && autoDarkWrap(p.m - s.from) < autoDarkWrap(s.to - s.from)) return 'both';
+                    return null;
+                };
+
+                let drag = null, settle = null;
+                const round = (m) => Math.round(m / 5) * 5;
+                const snapped = () => {
+                    // つまんだほうだけを5分きざみにする。押されて動いたときは、もう片方も
+                    const d = drag;
+                    let from = d.from, to = d.from + d.len;
+                    if (d.part === 'from') { from = round(from); if (d.pushed) to = from + round(d.len); }
+                    else if (d.part === 'to') { to = round(to); if (d.pushed) from = to - round(d.len); }
+                    else { from = round(from); to = from + d.len; }
+                    return { from: Math.round(from), to: Math.round(to) };
+                };
+                const hold = (on) => {
+                    dial.classList.toggle('is-held', on);
+                    dial.querySelectorAll('.auto-dark-knob').forEach(k => k.classList.toggle('is-held', on && (drag.part === 'both' || drag.part === k.dataset.end)));
+                };
+
+                dial.addEventListener('pointerdown', (e) => {
+                    if (drag || e.button > 0) return;
+                    const p = locate(e), part = partAt(p);
+                    if (!part) return;
+                    cancelAnimationFrame(settle);
+                    const s = window.tsumikiAutoDark.read();
+                    const len = autoDarkWrap(s.to - s.from);
+                    drag = { id: e.pointerId, part, at: p.m, from: s.from, len, min: Math.min(AUTO_DARK_MIN, len), max: Math.max(AUTO_DARK_DAY - AUTO_DARK_MIN, len), pushed: false, moved: false };
+                    try { dial.setPointerCapture(e.pointerId); } catch (err) { }
+                    hold(true);
+                });
+                dial.addEventListener('pointermove', (e) => {
+                    if (!drag || e.pointerId !== drag.id) return;
+                    const p = locate(e);
+                    if (p.r < 24) return; // 真ん中では向きが決まらない
+                    const step = autoDarkWrap(p.m - drag.at + AUTO_DARK_DAY / 2) - AUTO_DARK_DAY / 2;
+                    if (!step) return;
+                    drag.at = p.m;
+                    drag.moved = true;
+                    if (drag.part === 'both') {
+                        drag.from += step;
+                        autoDarkTurn += step;
+                    } else {
+                        const len = drag.len + (drag.part === 'to' ? step : -step);
+                        const fit = Math.max(drag.min, Math.min(drag.max, len));
+                        if (fit !== len) drag.pushed = true;
+                        if (drag.part === 'from') drag.from += step;
+                        else drag.from += len - fit;
+                        drag.len = fit;
+                    }
+                    drawAutoDark(drag.from, drag.len);
+                    const s = snapped();
+                    showAutoDarkTimes(autoDarkWrap(s.from), autoDarkWrap(s.to));
+                });
+                const release = (e) => {
+                    if (!drag || e.pointerId !== drag.id) return;
+                    const d = drag, s = snapped();
+                    hold(false);
+                    drag = null;
+                    if (!d.moved) return;
+                    const from = autoDarkWrap(s.from), to = autoDarkWrap(s.to);
+                    saveAutoDark(from, to);
+                    queueAutoDarkCheck(250);
+                    if (prefersReducedMotion()) return;
+                    // はなした所から、決まった時刻へすっとおさめる
+                    const len = s.to - s.from, t0 = performance.now();
+                    const frame = (now) => {
+                        const k = Math.pow(1 - Math.min(1, Math.max(0, now - t0) / 160), 3);
+                        drawAutoDark(s.from + (d.from - s.from) * k, len + (d.len - len) * k);
+                        if (k > 0) settle = requestAnimationFrame(frame);
+                    };
+                    frame(t0);
+                };
+                dial.addEventListener('pointerup', release);
+                dial.addEventListener('pointercancel', release);
+                dial.addEventListener('lostpointercapture', release);
+
+                // iPhone では、ここで止めないと回しているあいだにページが動く
+                dial.addEventListener('touchstart', (e) => {
+                    if (drag || partAt(locate(e.changedTouches[0]))) e.preventDefault();
+                }, { passive: false });
+                dial.addEventListener('touchmove', (e) => {
+                    if (drag && e.cancelable) e.preventDefault();
+                }, { passive: false });
+
+                dial.addEventListener('keydown', (e) => {
+                    const knob = e.target.closest('.auto-dark-knob');
+                    const step = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5, PageUp: 60, PageDown: -60 }[e.key];
+                    if (!knob || !step) return;
+                    e.preventDefault();
+                    const s = window.tsumikiAutoDark.read(), end = knob.dataset.end;
+                    s[end] = autoDarkWrap(s[end] + step);
+                    if (s.from === s.to) return;
+                    saveAutoDark(s.from, s.to);
+                    queueAutoDarkCheck(700);
+                });
+
+                document.getElementById('autoDarkBody').addEventListener('timedrumchange', onAutoDarkDrum);
+                autoDarkSeen = window.tsumikiAutoDark.sync().id;
+                renderAutoDark();
+                // 分が変わるたびに見る。スリープや別のアプリから戻ったときは、すぐ見る
+                const tick = () => {
+                    checkAutoDark();
+                    setTimeout(tick, 60050 - Date.now() % 60000);
+                };
+                setTimeout(tick, 60050 - Date.now() % 60000);
+                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAutoDark(); });
+                window.addEventListener('pageshow', checkAutoDark);
+                window.addEventListener('focus', checkAutoDark);
             }
 
             // ══ 淡い色だけのピッカー(色あい 0〜359 と こさ 0〜100) ══
@@ -28283,6 +28993,8 @@
                     if (show) anyVisible = true;
                 });
 
+                filterSettingTips(q);
+
                 // 検索中、ヒットがひとつもないカテゴリは丸ごと隠す
                 document.querySelectorAll('#settingsPage .settings-panel').forEach(panel => {
                     const hasHit = !!panel.querySelector('.settings-section:not(.settings-search-hidden), .theme-selector:not(.settings-search-hidden), .about-link:not(.settings-search-hidden)');
@@ -28293,6 +29005,84 @@
                 if (empty) empty.style.display = (q && !anyVisible) ? 'block' : 'none';
 
                 if (q && settingsPageEl) highlightSettingsMatches(settingsPageEl, q);
+            }
+
+            // ── 設定の説明(.setting-tip)を、項目の名前の横の「?」で開け閉めする ──
+            // 項目の行や見出しのすぐ下に置くと、「?」は自動で付く
+            function initSettingTips() {
+                document.querySelectorAll('#settingsPage .setting-tip').forEach((tip, i) => {
+                    const row = tip.previousElementSibling;
+                    const name = row.matches('[data-i18n]') ? row : row.querySelector('[data-i18n]');
+                    const btn = document.createElement('button');
+                    if (!tip.id) tip.id = 'settingTip' + (i + 1);
+                    btn.type = 'button';
+                    btn.className = 'tip-btn';
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.setAttribute('aria-controls', tip.id);
+                    btn.onclick = () => toggleSettingTip(tip);
+                    tip._tipBtn = btn;
+                    btn._tipName = name;
+                    if (name.matches('button, label')) {
+                        name.after(btn);
+                        return;
+                    }
+                    const text = document.createElement('span');
+                    text.className = 'tip-name';
+                    text.dataset.i18n = name.dataset.i18n;
+                    text.append(...name.childNodes);
+                    name.removeAttribute('data-i18n');
+                    name.append(text, btn);
+                    btn._tipName = text;
+                });
+                updateSettingTipNames();
+            }
+
+            function updateSettingTipNames() {
+                document.querySelectorAll('.tip-btn').forEach(btn => {
+                    btn.setAttribute('aria-label', getText('settingTipAria').replace('{name}', btn._tipName.textContent.trim()));
+                });
+            }
+
+            function toggleSettingTip(tip) {
+                const open = tip._tipBtn.getAttribute('aria-expanded') !== 'true';
+                tip._tipBtn.setAttribute('aria-expanded', String(open));
+                if (open) tip.classList.add('is-open');
+                const done = () => {
+                    tip._tipAnim = null;
+                    tip.style.overflow = '';
+                    if (tip._tipBtn.getAttribute('aria-expanded') !== 'true') tip.classList.remove('is-open', 'is-hit');
+                };
+                if (typeof tip.animate !== 'function' || prefersReducedMotion()) {
+                    suppressAutoHeight();
+                    done();
+                    return;
+                }
+                holdAutoHeightAround(tip, 300);
+                if (tip._tipAnim) {
+                    tip._tipAnim.reverse();
+                    return;
+                }
+                const cs = getComputedStyle(tip);
+                tip.style.overflow = 'hidden';
+                tip._tipAnim = tip.animate([
+                    { height: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0 },
+                    { height: `${tip.offsetHeight}px`, marginTop: cs.marginTop, marginBottom: cs.marginBottom, opacity: cs.opacity }
+                ], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', direction: open ? 'normal' : 'reverse' });
+                tip._tipAnim.onfinish = done;
+            }
+
+            // 説明の言葉で検索に当たったら、その項目ごと出して、説明も開いておく
+            function filterSettingTips(q) {
+                document.querySelectorAll('#settingsPage .setting-note, #settingsPage .menu-setting-note').forEach(note => {
+                    const hit = !!q && note.textContent.toLowerCase().includes(q);
+                    let row = note.previousElementSibling;
+                    while (row && row.matches('.setting-note, .menu-setting-note, .tip-btn')) row = row.previousElementSibling;
+                    if (hit && row) row.classList.remove('settings-search-hidden');
+                    if (!note._tipBtn) return;
+                    note.classList.toggle('is-hit', hit);
+                    note.classList.toggle('settings-search-hidden', !!row && row.classList.contains('settings-search-hidden'));
+                    note._tipBtn.setAttribute('aria-expanded', String(hit || note.classList.contains('is-open')));
+                });
             }
 
             function clearSettingsSearch() {
@@ -39432,7 +40222,7 @@
                 'music_resume_pending', 'music_resume_index', 'music_resume_time', 'music_resume_saved_at', 'music_resume_is_yt',
                 'studyStartTime', 'studyPaused', 'studyPausedAccum', 'studyPauseHistory', 'studyPauseStart', 'studyRunningAnchor',
                 'studyFocusAnchor', 'studyBreakAccum', 'studyContinuedMemo', 'auto_stop_timer_state', 'auto_stop_music_state',
-                'todo_notified', 'settings_tab', 'qr_transfer_pending', 'notify_push', 'push_sync_state',
+                'todo_notified', 'auto_dark_last', 'settings_tab', 'qr_transfer_pending', 'notify_push', 'push_sync_state',
                 'bg_has_image', 'bg_thumb', 'bg_colors', 'bg_theme_color', 'bg_pos_x', 'bg_pos_y'
             ]);
             let undoEntries = [];
@@ -39928,6 +40718,9 @@
                 'theme',
                 'last_valid_theme',
                 'mode',
+                'auto_dark_enabled',
+                'auto_dark_from',
+                'auto_dark_to',
                 'app_language',
                 'font_ja',
                 'font_en',
@@ -40005,6 +40798,7 @@
             ];
 
             const IMPORT_BOOLEAN_SETTING_KEYS = [
+                'auto_dark_enabled',
                 'feature_music',
                 'feature_todo',
                 'feature_todo_repeat_calendar',
@@ -40082,6 +40876,7 @@
                 'music_current_playlist_id',
                 'music_current_track_id',
                 'todo_notified',
+                'auto_dark_last',
                 'settings_tab',
                 'qr_transfer_pending',
                 'removed_items',
@@ -40122,6 +40917,7 @@
                 'music_resume_saved_at',
                 'music_resume_is_yt',
                 'todo_notified',
+                'auto_dark_last',
                 'settings_tab',
                 'qr_transfer_pending',
                 'removed_items',
@@ -40475,6 +41271,7 @@
                 if (typeof importedModeRaw === 'string') {
                     saveData('mode', importedModeRaw.trim().toLowerCase() === 'dark' ? 'dark' : 'light');
                 }
+                saveData('auto_dark_last', '');
 
                 const importedLanguage = String(settings.app_language ?? legacy.app_language ?? '').trim().toLowerCase();
                 if (importedLanguage === 'ja' || importedLanguage === 'en') {
@@ -43208,10 +44005,8 @@
                 if (fitToggle) fitToggle.classList.toggle('active', fit);
                 // 「広い画面では1行にまとめる」は、上にあって、1段に詰めていないときだけ意味がある
                 // (下のメニューは画面の幅いっぱいに並び、1段に詰めるならもともと1行)
-                ['menuWideOverflowItem', 'menuWideOverflowNote'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.style.display = pos === 'bottom' || fit ? 'none' : '';
-                });
+                const wideItem = document.getElementById('menuWideOverflowItem');
+                if (wideItem) wideItem.style.display = pos === 'bottom' || fit ? 'none' : '';
             }
 
             // ── メニューを1段に詰める(上でも下でも。標準はオフ) ──
@@ -43913,6 +44708,8 @@
                 // 現在時刻の時計(デフォルトON)
                 syncClockToggle();
                 applyClockVisibility();
+                // 夜は自動でダークにする(デフォルトOFF)
+                initAutoDark();
                 // 季節の飾り(デフォルトOFF)
                 initSeasonGarland();
                 // カスタム背景(デフォルトOFF)
@@ -43977,6 +44774,7 @@
                 }
                 applyMusicResumeWindowSetting();
 
+                initSettingTips();
                 initAutoHeight();
 
                 const loopImg = document.getElementById('loopBtnImg');
@@ -54327,9 +55125,8 @@
                     startTodoReminderLoop();
                     setToggleActive('toggleEndConfirm', isEndConfirmEnabled());
                     setToggleActive('toggleKeepScreenOn', isKeepScreenOnEnabled());
-                    // 対応していないブラウザでは、そのことを説明に足す
-                    const keepScreenOnNote = document.getElementById('keepScreenOnNote');
-                    if (keepScreenOnNote && !isScreenWakeLockSupported()) keepScreenOnNote.textContent = getText('keepScreenOnNote') + ' ' + getText('keepScreenOnUnsupported') + (currentLanguage === 'en' ? '.' : '。');
+                    // 対応していないブラウザでは、そのことを出す
+                    document.getElementById('keepScreenOnUnsupported').hidden = isScreenWakeLockSupported();
                     const endConfirmThresholdInput = document.getElementById('endConfirmThresholdInput');
                     if (endConfirmThresholdInput) endConfirmThresholdInput.value = String(getEndConfirmThresholdMinutes());
                     setToggleActive('toggleAutoStopLog', isAutoStopLogEnabled());
@@ -54370,6 +55167,888 @@
                     } catch (e) { }
                     updateMusicAutoStopUI();
                 });
+            })();
+
+            // ══════════════ 小窓(ほかのタブの上に浮く、タイマーと曲) ══════════════
+            // 小窓は写すだけで、記録は持たない。ボタンも startStudy / pauseStudy / endStudy をそのまま呼ぶ
+            //  ・PCの Chrome / Edge / Firefox … HTMLのまま浮かせる(documentPictureInPicture)
+            //  ・それ以外(スマホ・Safari) … 絵にかいて動画として浮かせる。見るだけで、ボタンはない
+            const miniWin = { win: null, ruler: null, video: null, opening: false, auto: false, ask: false, failed: false, moved: false, done: null, wasRunning: false, heard: false, lastAct: 0, fitKey: '', lookKey: '' };
+
+            // 並びは小窓の大きさで変わる。計測していないときは曲が主役(.is-music)。
+            // 計測中のボタンは、マウスを乗せたときだけ合計の行と入れかわる(.is-pinned のときはいつも出す)
+            const MINI_WIN_CSS = `
+                * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+                html, body { height: 100%; overflow: hidden; }
+                .mw { position: fixed; inset: 0; container-type: size; background: var(--mw-bg); color: var(--mw-ink); font-family: var(--mw-font); font-weight: 400; transition: background-color 0.4s; user-select: none; -webkit-user-select: none; cursor: default; }
+                .mw-in { height: 100%; display: flex; flex-direction: column; gap: clamp(6px, 3.4cqh, 16px); padding: clamp(8px, 4.5cqmin, 20px); }
+                .mw [hidden] { display: none !important; }
+                .mw svg { flex: none; width: 1.2em; height: 1.2em; }
+
+                .mw-clock { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2px, 2cqh, 12px); }
+                .mw-top { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; font-size: clamp(11px, 5.6cqh, 18px); line-height: 1.5; }
+                .mw-phase { flex: 0 1 auto; min-width: 0; padding: 1px 0.9em; border-radius: 999px; background: rgba(128, 128, 128, 0.16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .mw-group { flex: 0 1000 auto; display: flex; align-items: center; gap: 6px; min-width: 0; opacity: 0.75; }
+                .mw-group i { flex: none; width: 0.7em; height: 0.7em; border-radius: 28%; background: var(--mw-dot); }
+                .mw-group b { font-weight: 400; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .mw-time { flex: none; width: 100%; display: flex; justify-content: center; font-weight: 300; font-size: var(--mw-fs, 17cqw); line-height: 1.08; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                .mw-digits { position: relative; top: var(--mw-up, 0); display: flex; }
+                .mw-digits i { font-style: normal; text-align: center; }
+                .mw-digits .n { width: var(--mw-cell, auto); }
+                .mw-msg { max-width: 100%; font-size: clamp(12px, 6.6cqh, 18px); line-height: 1.5; text-align: center; }
+
+                .mw-foot { flex: none; display: grid; align-items: center; justify-items: center; width: min(100%, 400px); min-height: clamp(34px, 18cqh, 56px); }
+                .mw-foot > * { grid-area: 1 / 1; transition: opacity 0.18s, transform 0.18s; }
+                .mw-sub { font-size: clamp(12px, 6cqh, 18px); line-height: 1.3; opacity: 0.7; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                .mw-btns { display: flex; justify-content: center; gap: 8px; width: 100%; }
+                .mw button { border: none; color: inherit; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, filter 0.15s, transform 0.12s; }
+                .mw-btns button { flex: 1 1 0; min-width: 0; height: clamp(32px, 17cqh, 54px); padding: 0 12px; gap: 6px; border-radius: 999px; background: var(--mw-btn); font-size: clamp(12px, 6.2cqh, 17px); white-space: nowrap; }
+                .mw-btns button[data-act="pause"] { flex-grow: 1.5; }
+                .mw button.main { background: var(--mw-main); color: #fff; }
+                .mw button:hover { filter: brightness(0.95); }
+                .is-dark .mw button:hover { filter: brightness(1.15); }
+                .mw button:active { transform: scale(0.95); }
+                .mw button:focus-visible { outline: 2px solid var(--mw-main); outline-offset: 2px; }
+
+                .mw-music { --mw-h: clamp(46px, 25cqh, 84px); flex: none; position: relative; display: flex; align-items: center; gap: clamp(8px, 3cqw, 14px); height: var(--mw-h); padding: 6px 8px 6px 6px; border-radius: calc(var(--mw-h) * 0.3); background: var(--mw-btn); overflow: hidden; }
+                .mw button.mw-art { flex: none; position: relative; height: 100%; aspect-ratio: 1; border-radius: calc(var(--mw-h) * 0.3 - 5px); background: var(--mw-main); color: #fff; overflow: hidden; font-size: clamp(14px, 8cqh, 26px); }
+                .mw-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+                .mw-bars { position: absolute; display: flex; align-items: center; gap: 3px; height: 38%; }
+                .mw-bars i { width: 3px; height: 70%; border-radius: 2px; background: currentColor; animation: mwBar 1s ease-in-out infinite; }
+                .mw-bars i:nth-child(2) { height: 100%; animation-delay: -0.35s; }
+                .mw-bars i:nth-child(3) { height: 55%; animation-delay: -0.7s; }
+                .has-img .mw-bars, .mw:not(.is-playing) .mw-bars, .is-playing .mw-note, .has-img .mw-note { display: none; }
+                .mw-song { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
+                .mw-song b { font-weight: 400; font-size: clamp(12px, 6.2cqh, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .mw-song small { font-size: clamp(10px, 4.8cqh, 14px); opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+                .mw-ctl { flex: none; display: flex; align-items: center; gap: 2px; }
+                .mw-ctl button { width: clamp(30px, 14cqh, 44px); aspect-ratio: 1; border-radius: 50%; background: transparent; font-size: clamp(14px, 7cqh, 22px); }
+                .mw-ctl button:hover { background: rgba(128, 128, 128, 0.16); }
+                .mw-ctl button.main, .mw-ctl button.main:hover { background: var(--mw-main); }
+                .mw-line { position: absolute; left: calc(var(--mw-h) - 6px + clamp(8px, 3cqw, 14px)); right: calc(var(--mw-h) * 0.3); bottom: 5px; height: 3px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.18); }
+                .mw-line span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--mw-main); }
+                .mw-music:has(.mw-line:not([hidden])) :is(.mw-song, .mw-ctl) { margin-bottom: 5px; }
+
+                .mw:not(.is-pinned) .mw-btns { opacity: 0; transform: translateY(5px); pointer-events: none; }
+                .mw.is-pinned .mw-sub { visibility: hidden; }
+                @media (hover: hover) {
+                    .mw:not(.is-pinned):hover .mw-btns { opacity: 1; transform: none; pointer-events: auto; }
+                    .mw:not(.is-pinned):hover .mw-sub { opacity: 0; transform: translateY(-5px); }
+                }
+                @media (hover: none) {
+                    .mw:not(.is-pinned) .mw-btns { opacity: 1; transform: none; pointer-events: auto; }
+                    .mw .mw-sub { visibility: hidden; }
+                }
+                .mw:not(.is-pinned):has(.mw-btns :focus-visible) .mw-btns { opacity: 1; transform: none; pointer-events: auto; }
+                .mw:not(.is-pinned):has(.mw-btns :focus-visible) .mw-sub { opacity: 0; }
+
+                @container (min-height: 140px) {
+                    .is-music .mw-in { justify-content: center; }
+                    .is-music .mw-clock { order: 2; flex: none; margin-top: 8px; }
+                    .is-music .mw-time, .is-music .mw-top, .is-music .mw-sub { display: none; }
+                    .is-music .mw-foot { min-height: 0; }
+                    .is-music .mw-btns button { flex: none; height: clamp(28px, 15cqh, 44px); padding: 0 20px; background: var(--mw-btn); color: inherit; }
+                    .is-music .mw-music { --mw-h: clamp(70px, 52cqh, 200px); flex: none; align-self: center; min-width: min(100%, 250px); max-width: 100%; display: grid; grid-template: "art song" 1fr "art ctl" auto / auto minmax(0, 1fr); gap: 4px clamp(12px, 4.5cqw, 24px); border-radius: 0; background: none; overflow: visible; padding: 0; }
+                    .is-music button.mw-art { grid-area: art; border-radius: calc(var(--mw-h) * 0.2); font-size: clamp(24px, 17cqh, 56px); }
+                    .is-music .mw-bars { gap: 5px; }
+                    .is-music .mw-bars i { width: 5px; }
+                    .is-music .mw-song { grid-area: song; justify-content: center; }
+                    .is-music .mw-song b { font-size: clamp(14px, 8cqh, 24px); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+                    .is-music .mw-ctl { grid-area: ctl; gap: 6px; margin-left: -6px; }
+                    .is-music .mw-line { left: 0; right: 0; bottom: -10px; height: 4px; }
+                    .is-music .mw-music :is(.mw-song, .mw-ctl) { margin-bottom: 0 !important; }
+                }
+                @container (max-height: 169px) {
+                    .has-music .mw-top { display: none; }
+                }
+                @container (max-width: 299px) {
+                    .mw:not(.is-music) .mw-ctl button:not(.main) { display: none; }
+                    .mw-phase:not([hidden]) + .mw-group { display: none; }
+                }
+                /* 横長の細い帯 */
+                @container (max-height: 139px) {
+                    .mw-in { flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px; }
+                    .mw-clock { flex-direction: row; gap: 10px; align-self: stretch; }
+                    .mw-top, .mw-sub { display: none; }
+                    .mw-time { flex: 1 1 0; width: auto; min-width: 0; }
+                    .mw-msg { flex: 1 1 0; min-width: 0; font-size: 12px; line-height: 1.35; text-align: left; }
+                    .mw-foot { width: auto; min-height: 0; }
+                    .mw .mw-btns { gap: 6px; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+                    .mw-btns button, .mw-btns button[data-act="pause"] { flex: none; width: 36px; height: 36px; padding: 0; font-size: 15px; }
+                    .mw-btns button span { display: none; }
+                    .mw-music { --mw-h: 40px; padding: 0; background: none; border-radius: 12px; }
+                    .mw-song, .mw-ctl, .mw-line { display: none; }
+                    .mw button.mw-art { border-radius: 12px; }
+                    .is-music .mw-clock { flex: none; order: 2; }
+                    .is-music .mw-time { display: none; }
+                    .is-music .mw-music { flex: 1 1 0; }
+                    .is-music .mw-song, .is-music .mw-ctl { display: flex; }
+                }
+                @container (max-height: 139px) and (max-width: 299px) {
+                    .mw:not(.is-music) .mw-music { display: none; }
+                    .is-music .mw-ctl button:not(.main) { display: none; }
+                }
+                @container (max-height: 139px) and (min-width: 380px) {
+                    .mw:not(.is-music) .mw-music { flex: 0 1 42%; }
+                    .mw:not(.is-music) .mw-song { display: flex; }
+                }
+                @keyframes mwBar { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+                @media (prefers-reduced-motion: reduce) { .mw, .mw * { transition: none !important; animation: none !important; } }
+            `;
+
+            const MINI_WIN_ICONS = {
+                play: '<path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8Z" fill="currentColor" stroke="none"/>',
+                pause: '<rect x="6" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/>',
+                end: '<rect x="5.5" y="5.5" width="13" height="13" rx="2.6" fill="currentColor" stroke="none"/>',
+                prev: '<path d="M18.5 6.2v11.6a.8.8 0 0 1-1.2.7L8.6 12.7a.8.8 0 0 1 0-1.4l8.7-5.8a.8.8 0 0 1 1.2.7Z" fill="currentColor" stroke="none"/><path d="M5.8 6v12"/>',
+                next: '<path d="M5.5 6.2v11.6a.8.8 0 0 0 1.2.7l8.7-5.8a.8.8 0 0 0 0-1.4L6.7 5.5a.8.8 0 0 0-1.2.7Z" fill="currentColor" stroke="none"/><path d="M18.2 6v12"/>',
+                note: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+                no: '<path d="M6 6l12 12M18 6L6 18"/>',
+                reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4.5V11h-6.5"/>'
+            };
+
+            // 'html'(PC) / 'video'(スマホ・Safari) / ''(出せない)
+            const miniWinKind = (() => {
+                try {
+                    if ('documentPictureInPicture' in window && window.top === window) return 'html';
+                    const v = document.createElement('video');
+                    if (typeof HTMLCanvasElement.prototype.captureStream !== 'function') return '';
+                    // iPhone のホーム画面のアプリでは、できると答えても出せないので、Safari の答えのほうを見る
+                    if (navigator.standalone === true) return '';
+                    if (typeof v.webkitSetPresentationMode === 'function') return v.webkitSupportsPresentationMode('picture-in-picture') ? 'video' : '';
+                    return document.pictureInPictureEnabled && typeof v.requestPictureInPicture === 'function' ? 'video' : '';
+                } catch (e) { return ''; }
+            })();
+
+            // タブを移ったら出すか(はじめはオン)
+            function isMiniWinAuto() { return getData('mini_win_auto') !== 'false'; }
+
+            function toggleMiniWinSetting() {
+                toggleSimpleFeatureSetting('toggleMiniWin', 'mini_win_auto');
+                syncMiniWinSetting();
+            }
+
+            function isMiniWinOpen() { return !!(miniWin.win || (miniWin.video && miniWin.video.open)); }
+
+            // ── いま流している曲(このページで一度も鳴らしていなければ null) ──
+            function getMiniWinMusic() {
+                const track = musicFiles[currentMusicIndex];
+                if (!track) return null;
+                const audio = document.getElementById('audioPlayer');
+                const yt = isCurrentTrackYoutube(), sp = isCurrentTrackSpotify();
+                const playing = yt ? !!ytPlayerIsPlaying : !!(audio && !audio.paused);
+                if (playing) miniWin.heard = true;
+                if (!miniWin.heard) return null;
+                const pos = sp ? spotifyState.position / 1000 : yt ? 0 : audio.currentTime;
+                const dur = sp ? spotifyState.duration / 1000 : yt ? 0 : audio.duration;
+                const timed = Number.isFinite(dur) && dur > 0;
+                let art = '';
+                if (sp) art = /^https:\/\/[\w.-]+\.(scdn\.co|spotifycdn\.com)\//.test(track.thumb || '') ? track.thumb : '';
+                else if (track.youtubeId && /^[\w-]{11}$/.test(track.youtubeId)) art = `https://i.ytimg.com/vi/${track.youtubeId}/mqdefault.jpg`;
+                return {
+                    playing, art,
+                    title: String(track.title || 'Unknown').replace(/\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, ''),
+                    sub: timed ? `${formatAudioTime(pos)} / ${formatAudioTime(dur)}` : sp ? 'Spotify' : yt ? 'YouTube' : '',
+                    progress: timed ? Math.min(1, pos / dur) : null
+                };
+            }
+
+            // ── いまの状態 ──
+            function getMiniWinState() {
+                const running = !!startTime;
+                if (running) miniWin.done = null;
+                else if (miniWin.wasRunning) {
+                    // 終わった直後は、記録した時間を出しておく
+                    const rec = lastEndedRecord && safeJsonParse(getData('studyHistory') || '[]', [])[0];
+                    miniWin.done = rec && rec.start === lastEndedRecord.start ? formatTime(rec.duration || 0) : null;
+                }
+                miniWin.wasRunning = running;
+                if (!running) miniWin.ask = miniWin.failed = false;
+
+                const groups = isGroupInputModeSelect()
+                    ? Array.from(selectedTimerGroups)
+                    : getItemGroups({ group: document.getElementById('groupInput')?.value || '' });
+                const groupColor = groups.length && isGroupColorEnabled() ? loadGroupColors()[groups[0]] : '';
+                const fc = running && focusEnabled ? computeFocusCycle(getCurrentWallElapsed() - focusAnchorMs) : null;
+                const sub = document.getElementById('totalTimerDisplay');
+                return {
+                    mode: miniWin.moved ? 'moved' : miniWin.failed ? 'failed' : miniWin.ask ? 'ask' : !running ? 'idle' : isPaused ? 'paused' : 'running',
+                    time: miniWin.done || document.getElementById('timer').textContent,
+                    phase: miniWin.done ? getText('miniWinDone') : document.getElementById('focusPhaseLabel').textContent,
+                    sub: running && focusEnabled && sub ? sub.textContent
+                        : `${getText('burstToday')} ${formatChartHours((getTodayRecordedMs() + getLiveTodayMs()) / 3600000)}`,
+                    group: groups.join(', '),
+                    groupColor: /^#[0-9a-f]{6}$/i.test(groupColor || '') ? groupColor : '',
+                    isBreak: !!fc && fc.currentState === 'break',
+                    music: getMiniWinMusic()
+                };
+            }
+
+            // ── いまの見た目(テーマカラー・明暗・フォント) ──
+            function getMiniWinLook(s) {
+                const body = getComputedStyle(document.body);
+                const v = (name) => body.getPropertyValue(name).trim();
+                const dark = document.body.classList.contains('dark');
+                // 「未設定」の空の名前は、絵をかくときに読みちがえられないように外す
+                const font = body.fontFamily.split(',').filter(f => !/^\s*(""|'')?\s*$/.test(f)).join(',').trim();
+                const main = v(dark ? '--primary-color-dark' : '--primary-color');
+                const panel = v(dark ? '--panel-dark' : '--panel-light');
+                const tint = s.mode === 'running' && !s.isBreak;
+                return {
+                    dark, main, panel, font, tint,
+                    bg: tint ? `color-mix(in srgb, ${main} ${dark ? 24 : 22}%, ${panel})` : panel,
+                    btn: dark ? 'rgba(255, 255, 255, 0.1)' : `color-mix(in srgb, ${v('--bg-light')} 78%, transparent)`,
+                    plate: dark ? '#ffffff' : v('--bg-light'),
+                    ink: body.color
+                };
+            }
+
+            // ── HTMLの小窓 ──
+            function buildMiniWin(win) {
+                const d = win.document;
+                d.title = 'ツミキapp';
+                const base = d.createElement('base');
+                base.href = document.baseURI;
+                const style = d.createElement('style');
+                style.textContent = MINI_WIN_CSS;
+                d.head.append(base, style);
+                // アプリに入っているフォントも使えるようにする
+                const faces = [];
+                for (const sheet of document.styleSheets) {
+                    try { for (const r of sheet.cssRules) if (r.type === 5) faces.push(r.cssText); } catch (e) { }
+                }
+                const fontStyle = d.createElement('style');
+                fontStyle.textContent = faces.join('\n');
+                d.head.append(fontStyle);
+
+                const svg = (icon, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MINI_WIN_ICONS[icon]}</svg>`;
+                const btn = (act, icon, cls) => `<button type="button" data-act="${act}"${cls ? ` class="${cls}"` : ''}>${svg(icon)}<span></span></button>`;
+                const ctl = (act, icon, cls) => `<button type="button" data-act="${act}"${cls ? ` class="${cls}"` : ''}>${svg(icon)}</button>`;
+                d.body.innerHTML = `<div class="mw"><div class="mw-in">
+                    <div class="mw-clock">
+                        <div class="mw-top"><span class="mw-phase" aria-live="polite"></span><span class="mw-group"><i></i><b></b></span></div>
+                        <div class="mw-time"><span class="mw-digits"></span></div>
+                        <div class="mw-msg" role="status"></div>
+                        <div class="mw-foot">
+                            <div class="mw-sub"></div>
+                            <div class="mw-btns">${btn('start', 'play', 'main')}${btn('pause', 'pause')}${btn('end', 'end')}${btn('yes', 'end', 'main')}${btn('no', 'no')}${btn('reload', 'reload', 'main')}</div>
+                        </div>
+                    </div>
+                    <div class="mw-music">
+                        <button type="button" class="mw-art" data-act="music">${svg('note', 'mw-note')}<span class="mw-bars"><i></i><i></i><i></i></span></button>
+                        <div class="mw-song"><b></b><small></small></div>
+                        <div class="mw-ctl">${ctl('prev', 'prev')}${ctl('music', 'play', 'main')}${ctl('next', 'next')}</div>
+                        <div class="mw-line"><span></span></div>
+                    </div>
+                </div></div>`;
+                d.body.addEventListener('click', (e) => {
+                    const b = e.target.closest('button[data-act]');
+                    if (b) actMiniWin(b.dataset.act);
+                });
+                d.addEventListener('keydown', (e) => {
+                    if (e.code !== 'Space' || e.repeat || e.target.closest('button')) return;
+                    e.preventDefault();
+                    if (startTime && !miniWin.ask) actMiniWin('pause');
+                });
+                const refit = () => { miniWin.fitKey = ''; renderMiniWin(); };
+                win.addEventListener('resize', refit);
+                if (d.fonts) d.fonts.addEventListener('loadingdone', refit);
+                win.addEventListener('pagehide', () => { if (miniWin.win === win) onMiniWinClosed(); });
+            }
+
+            function actMiniWin(act) {
+                // 続けて2回押しても、止めてすぐ再開、にならないように
+                const now = Date.now();
+                if (Math.abs(now - miniWin.lastAct) < 300 && !['music', 'prev', 'next'].includes(act)) return;
+                miniWin.lastAct = now;
+                if (multiTab.blocked) { closeMiniWin(); return; }
+                // 曲のボタンは、続けて押せるように待たせない
+                if (act === 'music' || act === 'prev' || act === 'next') {
+                    miniWin.lastAct = 0;
+                    if (act === 'music') togglePlay();
+                    else if (act === 'prev') playPrevious();
+                    else playNext();
+                    tickMiniWin();
+                    return;
+                }
+                if (act === 'reload') { multiTab.stale = true; claimThisTab(); return; }
+                if (miniWin.moved) return;
+                if (act === 'start' && !startTime) startStudy();
+                else if (act === 'pause' && startTime) pauseStudy();
+                else if (act === 'end' && startTime) {
+                    if (isEndConfirmEnabled() && getCurrentWallElapsed() >= getEndConfirmThresholdMinutes() * 60 * 1000) miniWin.ask = true;
+                    else endFromMiniWin();
+                }
+                else if (act === 'yes' && startTime) endFromMiniWin();
+                else if (act === 'no') miniWin.ask = false;
+                tickMiniWin();
+            }
+
+            function endFromMiniWin() {
+                miniWin.ask = false;
+                endStudy();
+                // 保存できなかったときは、計測は一時停止で残っている(くわしい知らせは元のタブに出る)
+                miniWin.failed = !!startTime;
+            }
+
+            function renderMiniWin() {
+                const win = miniWin.win;
+                if (!win) return;
+                const d = win.document;
+                const $ = (sel) => d.querySelector(sel);
+                const root = $('.mw');
+                if (!root) return;
+                const s = getMiniWinState();
+                const look = getMiniWinLook(s);
+                const text = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+                const show = (el, on) => { if (el.hidden === on) el.hidden = !on; };
+
+                const lookKey = JSON.stringify(look) + s.groupColor + currentLanguage;
+                if (lookKey !== miniWin.lookKey) {
+                    miniWin.lookKey = lookKey;
+                    d.documentElement.lang = currentLanguage;
+                    d.body.className = look.dark ? 'is-dark' : '';
+                    d.documentElement.style.colorScheme = look.dark ? 'dark' : 'light';
+                    const st = root.style;
+                    st.setProperty('--mw-bg', look.bg);
+                    st.setProperty('--mw-ink', look.ink);
+                    st.setProperty('--mw-main', look.main);
+                    st.setProperty('--mw-btn', look.btn);
+                    st.setProperty('--mw-font', look.font);
+                    st.setProperty('--mw-dot', s.groupColor || look.main);
+                    const src = document.getElementById('googleFontsLink');
+                    const cur = d.getElementById('mwFonts');
+                    if (src && (!cur || cur.href !== src.href)) {
+                        const link = d.createElement('link');
+                        link.rel = 'stylesheet';
+                        link.href = src.href;
+                        link.id = 'mwFonts';
+                        // 新しいほうを読み終えてから外す
+                        if (cur) {
+                            cur.id = '';
+                            link.onload = link.onerror = () => cur.remove();
+                        }
+                        d.head.append(link);
+                    }
+                    miniWin.fitKey = '';
+                }
+
+                const message = { ask: 'endConfirmMessage', failed: 'miniWinFailed', moved: 'miniWinMoved' }[s.mode];
+                root.classList.toggle('is-break', s.isBreak);
+                const digits = $('.mw-digits');
+                if (digits.childElementCount !== s.time.length) digits.replaceChildren(...Array.from(s.time, () => d.createElement('i')));
+                Array.from(s.time).forEach((c, i) => {
+                    const cell = digits.children[i];
+                    if (cell.textContent === c) return;
+                    cell.textContent = c;
+                    cell.className = /\d/.test(c) ? 'n' : '';
+                });
+                text($('.mw-phase'), s.phase);
+                show($('.mw-phase'), !!s.phase);
+                text($('.mw-group b'), s.group);
+                show($('.mw-group'), !!s.group);
+                show($('.mw-top'), !!(s.phase || s.group) && !message);
+                text($('.mw-sub'), s.sub);
+                text($('.mw-msg'), message ? getText(message) : '');
+                show($('.mw-msg'), !!message);
+                show($('.mw-time'), !message || s.mode === 'failed');
+                const m = s.music;
+                const plain = s.mode === 'idle' && !miniWin.done;
+                root.classList.toggle('is-music', !!m && plain);
+                root.classList.toggle('has-music', !!m && !message);
+                root.classList.toggle('is-pinned', s.mode !== 'running');
+                root.classList.toggle('is-playing', !!m && m.playing);
+                show($('.mw-music'), !!m && !message);
+                if (m) {
+                    text($('.mw-song b'), m.title);
+                    $('.mw-song b').title = m.title;
+                    text($('.mw-song small'), m.sub);
+                    show($('.mw-song small'), !!m.sub);
+                    show($('.mw-line'), m.progress !== null);
+                    if (m.progress !== null) $('.mw-line span').style.width = (m.progress * 100).toFixed(1) + '%';
+                    const art = $('.mw-art');
+                    const img = art.querySelector('img');
+                    if ((img ? img.getAttribute('src') : '') !== m.art && art.dataset.bad !== (m.art || '-')) {
+                        if (img) img.remove();
+                        art.classList.toggle('has-img', !!m.art);
+                        if (m.art) {
+                            const el = d.createElement('img');
+                            el.alt = '';
+                            el.draggable = false;
+                            el.onerror = () => { art.dataset.bad = m.art; art.classList.remove('has-img'); el.remove(); };
+                            el.src = m.art;
+                            art.append(el);
+                        }
+                    }
+                    const play = $('.mw-ctl button[data-act="music"]');
+                    if (play.dataset.on !== String(m.playing)) {
+                        play.dataset.on = String(m.playing);
+                        play.querySelector('svg').innerHTML = MINI_WIN_ICONS[m.playing ? 'pause' : 'play'];
+                    }
+                }
+
+                const buttons = { idle: ['start'], running: ['pause', 'end'], paused: ['pause', 'end'], ask: ['yes', 'no'], failed: ['end'], moved: ['reload'] }[s.mode];
+                const labels = { start: 'startButton', pause: isPaused ? 'resumeButton' : 'pauseButton', end: 'endButton', yes: 'endButton', no: 'cancelButton', reload: 'multiTabUseHere', prev: 'miniWinPrev', next: 'miniWinNext', music: s.music && s.music.playing ? 'pause' : 'play' };
+                d.querySelectorAll('button[data-act]').forEach(b => {
+                    const act = b.dataset.act;
+                    const label = getText(labels[act]);
+                    if (b.closest('.mw-btns')) {
+                        show(b, buttons.includes(act));
+                        text(b.querySelector('span'), label);
+                    }
+                    if (b.title !== label) { b.title = label; b.setAttribute('aria-label', label); }
+                });
+                // 止めているあいだは「再開」が主役
+                const pause = $('button[data-act="pause"]');
+                const resume = s.mode === 'paused';
+                if (pause.classList.contains('main') !== resume) {
+                    pause.classList.toggle('main', resume);
+                    pause.querySelector('svg').innerHTML = MINI_WIN_ICONS[resume ? 'play' : 'pause'];
+                }
+                fitMiniWin(win, s, look.font, !message || s.mode === 'failed');
+            }
+
+            // 数字の幅と、字のまん中が行のまん中からどれだけずれるか(文字の大きさを1として)
+            function measureMiniDigits(ctx, font) {
+                ctx.font = `300 100px ${font}`;
+                const width = (c) => ctx.measureText(c).width / 100;
+                const m = ctx.measureText('0');
+                const shift = ((m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)) / 200;
+                return { cell: Math.max(...Array.from('0123456789', width)), width, shift: Number.isFinite(shift) ? shift : 0 };
+            }
+
+            // 数字を、小窓の幅と高さに入るいちばん大きい字にする。同じ幅のマスに置くので、秒が進んでもゆれない
+            function fitMiniWin(win, s, font, visible) {
+                if (!visible) { miniWin.fitKey = ''; return; }
+                const key = [win.innerWidth, win.innerHeight, s.time.length, s.mode, !!s.phase, !!s.group, !!s.music].join();
+                if (key === miniWin.fitKey) return;
+                const d = win.document;
+                const box = d.querySelector('.mw-time');
+                const clock = d.querySelector('.mw-clock');
+                const ctx = miniWin.ruler || (miniWin.ruler = d.createElement('canvas').getContext('2d'));
+                const size = measureMiniDigits(ctx, font);
+                const w = Array.from(s.time).reduce((sum, c) => sum + (/\d/.test(c) ? size.cell : size.width(c)), 0);
+                box.style.setProperty('--mw-cell', size.cell.toFixed(3) + 'em');
+                box.style.setProperty('--mw-up', (-size.shift).toFixed(3) + 'em');
+                box.style.setProperty('--mw-fs', '16px');
+                const row = win.innerHeight <= 139;
+                let h = clock.clientHeight;
+                if (!row) for (const el of clock.children) if (el !== box && el.offsetHeight) h -= el.offsetHeight + (parseFloat(win.getComputedStyle(clock).rowGap) || 0);
+                if (!w || !box.clientWidth) { box.style.removeProperty('--mw-fs'); return; }
+                box.style.setProperty('--mw-fs', Math.max(16, Math.min(box.clientWidth / w * 0.96, h / 1.14, 260)).toFixed(1) + 'px');
+                miniWin.fitKey = key;
+            }
+
+            // ── 動画の小窓(スマホ・Safari) ──
+            // PCの小窓と同じ見た目を絵でかく。動画なので、押せないボタンはかかない
+            const MINI_VIDEO = { w: 272, h: 168, scale: 3.5 };
+
+            function drawMiniVideo() {
+                const mv = miniWin.video;
+                if (!mv) return;
+                const s = getMiniWinState();
+                const look = getMiniWinLook(s);
+                const { ctx } = mv;
+                const { w: W, h: H, scale } = MINI_VIDEO;
+                const used = [];
+                const alpha = (a, fn) => { ctx.globalAlpha = a; fn(); ctx.globalAlpha = 1; };
+                const font = (size, weight = 400) => { ctx.font = `${weight} ${size}px ${look.font}`; };
+                const shape = (x, y, w, h, r) => {
+                    r = Math.min(r, w / 2, h / 2);
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                };
+                const fillBox = (color, ...box) => { ctx.fillStyle = color; shape(...box); ctx.fill(); };
+                const cut = (str, max) => {
+                    if (ctx.measureText(str).width <= max) return str;
+                    const chars = Array.from(str);
+                    while (chars.length && ctx.measureText(chars.join('') + '…').width > max) chars.pop();
+                    return chars.join('') + '…';
+                };
+                // 1行の字。フォントごとの上下のくせに引っぱられないよう、字の高さのまん中を y に合わせる
+                const line = (str, x, y, align = 'left') => {
+                    used.push(str);
+                    const m = ctx.measureText('国0');
+                    ctx.textAlign = align;
+                    ctx.fillStyle = look.ink;
+                    ctx.fillText(str, x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+                };
+                const wrap = (str, max, rows) => {
+                    const out = [''];
+                    for (const c of Array.from(str)) {
+                        if (out[out.length - 1] && ctx.measureText(out[out.length - 1] + c).width > max) out.push('');
+                        out[out.length - 1] += c;
+                    }
+                    return out.length > rows ? [...out.slice(0, rows - 1), cut(out.slice(rows - 1).join(''), max)] : out;
+                };
+                const art = (x, y, size, r) => {
+                    fillBox(look.main, x, y, size, size, r);
+                    const img = getMiniVideoArt(s.music.art);
+                    if (img) {
+                        const side = Math.min(img.naturalWidth, img.naturalHeight);
+                        ctx.save();
+                        shape(x, y, size, size, r);
+                        ctx.clip();
+                        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, x, y, size, size);
+                        ctx.restore();
+                        return;
+                    }
+                    const u = size / 41, cx = x + size / 2, cy = y + size / 2;
+                    if (s.music.playing) {
+                        const t = Date.now() / 1000 * Math.PI * 2;
+                        [[10, 0], [15, 2.2], [8, 4.4]].forEach(([h, d], i) => {
+                            const bar = h * u * (0.75 + 0.25 * Math.sin(t * 0.7 + d));
+                            fillBox('#fff', cx + (i - 1) * 6 * u - 1.5 * u, cy - bar / 2, 3 * u, bar, 1.5 * u);
+                        });
+                        return;
+                    }
+                    ctx.save();
+                    ctx.translate(cx - 8.5 * u, cy - 8.5 * u);
+                    ctx.scale(17 * u / 24, 17 * u / 24);
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(9, 18); ctx.lineTo(9, 6); ctx.lineTo(19, 4); ctx.lineTo(19, 16);
+                    ctx.moveTo(9, 18); ctx.arc(6.5, 18, 2.5, 0, 7);
+                    ctx.moveTo(19, 16); ctx.arc(16.5, 16, 2.5, 0, 7);
+                    ctx.stroke();
+                    ctx.restore();
+                };
+                const played = (x, y, w, h) => {
+                    if (s.music.progress === null) return;
+                    fillBox('rgba(128, 128, 128, 0.2)', x, y, w, h, h / 2);
+                    if (s.music.progress > 0) fillBox(look.main, x, y, Math.max(h, w * s.music.progress), h, h / 2);
+                };
+
+                ctx.setTransform(scale, 0, 0, scale, 0, 0);
+                ctx.textBaseline = 'alphabetic';
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = look.panel;
+                ctx.fillRect(0, 0, W, H);
+                if (look.tint) alpha(look.dark ? 0.24 : 0.22, () => { ctx.fillStyle = look.main; ctx.fillRect(0, 0, W, H); });
+
+                const message = { failed: 'miniWinFailed', moved: 'miniWinMoved' }[s.mode];
+                if (message) {
+                    font(15);
+                    const rows = wrap(getText(message), W - 32, 4);
+                    rows.forEach((row, i) => line(row, W / 2, H / 2 + (i - (rows.length - 1) / 2) * 23, 'center'));
+                } else if (s.music && s.mode === 'idle' && !miniWin.done) {
+                    // 計測していないときは、曲が主役
+                    const size = 96, x = 16, y = s.music.progress === null ? 36 : 28, tx = x + size + 16, max = W - tx - 12;
+                    art(x, y, size, 20);
+                    font(17);
+                    const rows = wrap(s.music.title, max, 2);
+                    const top = y + size / 2 - (rows.length * 24 + (s.music.sub ? 20 : 0)) / 2;
+                    rows.forEach((row, i) => line(row, tx, top + 12 + i * 24));
+                    if (s.music.sub) {
+                        font(12);
+                        alpha(0.65, () => line(cut(s.music.sub, max), tx, top + rows.length * 24 + 11));
+                    }
+                    played(x, y + size + 12, W - x * 2, 4);
+                } else {
+                    const dock = s.music ? 48 : 0;
+                    let top = 12, bottom = H - (dock ? dock + 18 : 12);
+                    if (s.phase || s.group) {
+                        font(13);
+                        const dot = s.group ? 15 : 0, room = W - 24;
+                        const phase = s.phase && cut(s.phase, room - 20);
+                        const chip = phase ? ctx.measureText(phase).width + 20 : 0;
+                        const left = room - chip - (chip ? 8 : 0) - dot;
+                        const group = s.group && left > 30 ? cut(s.group, left) : '';
+                        let x = W / 2 - (chip + (group ? (chip ? 8 : 0) + dot + ctx.measureText(group).width : 0)) / 2;
+                        if (chip) {
+                            fillBox('rgba(128, 128, 128, 0.16)', x, top, chip, 21, 11);
+                            line(phase, x + 10, top + 10.5);
+                            x += chip + 8;
+                        }
+                        if (group) {
+                            fillBox(s.groupColor || look.main, x, top + 6, 9, 9, 2.5);
+                            alpha(0.75, () => line(group, x + dot, top + 10.5));
+                        }
+                        top += 25;
+                    }
+                    if (s.sub) {
+                        font(13);
+                        alpha(0.7, () => line(cut(s.sub, W - 24), W / 2, bottom - 9, 'center'));
+                        bottom -= 22;
+                    }
+
+                    // 数字は、幅と高さに入るいちばん大きい字。1つずつ同じ幅に置いて、秒が進んでもゆれないようにする
+                    used.push(s.time);
+                    font(100, 300);
+                    const wide = Math.max(...Array.from('0123456789', c => ctx.measureText(c).width));
+                    const step = (c) => /\d/.test(c) ? wide : ctx.measureText(c).width;
+                    const chars = Array.from(s.time);
+                    const total = chars.reduce((sum, c) => sum + step(c), 0);
+                    const ink = ctx.measureText('0');
+                    const tall = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
+                    const k = Math.min((W - 28) / total, (bottom - top - 14) / tall, 0.84);
+                    ctx.fillStyle = look.ink;
+                    ctx.textAlign = 'center';
+                    ctx.save();
+                    ctx.translate(W / 2 - total * k / 2, (top + bottom) / 2 + (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) * k / 2);
+                    ctx.scale(k, k);
+                    ctx.globalAlpha = s.mode === 'paused' ? 0.5 : 1;
+                    let at = 0;
+                    for (const c of chars) { ctx.fillText(c, at + step(c) / 2, 0); at += step(c); }
+                    ctx.restore();
+
+                    if (dock) {
+                        const y = H - 10 - dock, size = dock - 12, x = 10, tx = x + 6 + size + 10, max = W - tx - 24;
+                        const lift = s.music.progress === null ? 0 : 3;
+                        alpha(look.dark ? 0.1 : 0.78, () => fillBox(look.plate, x, y, W - 20, dock, 15));
+                        art(x + 6, y + 6, size, 10);
+                        font(14);
+                        line(cut(s.music.title, max), tx, y + (s.music.sub ? 15 : 24) - (s.music.sub ? lift / 2 : lift));
+                        if (s.music.sub) {
+                            font(11);
+                            alpha(0.65, () => line(cut(s.music.sub, max), tx, y + 32 - lift));
+                        }
+                        played(tx, y + dock - 7.5, W - tx - 24, 3);
+                    }
+                }
+                loadMiniVideoFont(look.font, used.join(''));
+            }
+
+            // 画面で使っていない太さや字は、頼まないと読み込まれない。読めたらかき直す
+            function loadMiniVideoFont(font, text) {
+                const mv = miniWin.video;
+                const key = font + Array.from(new Set(text)).sort().join('');
+                if (!document.fonts || mv.fontKeys.has(key)) return;
+                mv.fontKeys.add(key);
+                Promise.all([300, 400].map(weight => document.fonts.load(`${weight} 20px ${font}`, text)))
+                    .then(() => { if (miniWin.video === mv) drawMiniVideo(); }, () => { });
+            }
+
+            // 曲の絵。持ち出しを許していないサイトの絵は動画に入れられないので、そのときは音符のまま
+            function getMiniVideoArt(src) {
+                const mv = miniWin.video;
+                if (mv.art.src !== src) {
+                    const img = src ? new Image() : null;
+                    mv.art = { src, img, ok: false };
+                    if (img) {
+                        const art = mv.art;
+                        img.crossOrigin = 'anonymous';
+                        img.onload = () => { art.ok = true; if (miniWin.video === mv) drawMiniVideo(); };
+                        img.src = src;
+                    }
+                }
+                return mv.art.ok ? mv.art.img : null;
+            }
+
+            // 押した瞬間に出せるように、指がふれたところで絵を用意しておく
+            function prepareMiniVideo() {
+                if (miniWin.video) return miniWin.video;
+                const canvas = document.createElement('canvas');
+                canvas.width = MINI_VIDEO.w * MINI_VIDEO.scale;
+                canvas.height = MINI_VIDEO.h * MINI_VIDEO.scale;
+                const video = document.createElement('video');
+                video.muted = true;
+                video.playsInline = true;
+                video.setAttribute('playsinline', '');
+                video.setAttribute('aria-hidden', 'true');
+                // 画面に出ていない動画は小窓にできないので、見えないくらい小さく置く
+                video.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+                const mv = miniWin.video = { canvas, video, ctx: canvas.getContext('2d'), open: false, worker: null, timer: null, fontKeys: new Set(), art: { src: '', img: null, ok: false } };
+                drawMiniVideo();
+                video.srcObject = canvas.captureStream();
+                document.body.append(video);
+                const closed = () => { if (miniWin.video === mv && mv.open) onMiniWinClosed(); };
+                video.addEventListener('leavepictureinpicture', closed);
+                video.addEventListener('webkitpresentationmodechanged', () => { if (video.webkitPresentationMode !== 'picture-in-picture') closed(); });
+                // 小窓の一時停止を押されると絵が固まり、止まった時間が出たままになるので、流し直す
+                let resumedAt = 0;
+                video.addEventListener('pause', () => {
+                    if (miniWin.video !== mv || !mv.open || Date.now() - resumedAt < 1000) return;
+                    resumedAt = Date.now();
+                    video.play().catch(() => { });
+                });
+                // 裏に回っても間引かれにくいよう、刻みは別の所から受け取る
+                try {
+                    const url = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 500)'], { type: 'text/javascript' }));
+                    mv.worker = new Worker(url);
+                    mv.worker.onmessage = tickMiniWin;
+                    URL.revokeObjectURL(url);
+                } catch (e) { }
+                mv.timer = setInterval(tickMiniWin, 500);
+                video.play().catch(() => { });
+                // ふれただけで押さなかったときは片づける
+                setTimeout(() => { if (miniWin.video === mv && !mv.open && !miniWin.opening) dropMiniVideo(); }, 4000);
+                return mv;
+            }
+
+            function dropMiniVideo() {
+                const mv = miniWin.video;
+                if (!mv) return;
+                miniWin.video = null;
+                clearInterval(mv.timer);
+                if (mv.worker) mv.worker.terminate();
+                try { mv.video.srcObject.getTracks().forEach(t => t.stop()); } catch (e) { }
+                mv.video.srcObject = null;
+                mv.video.remove();
+            }
+
+            async function openMiniVideo() {
+                const mv = prepareMiniVideo();
+                const { video } = mv;
+                const until = async (ok, ms) => {
+                    for (const end = Date.now() + ms; !ok() && Date.now() < end;) await new Promise(r => setTimeout(r, 30));
+                    return ok();
+                };
+                if (!await until(() => video.readyState >= 2, 900)) throw new Error('video not ready');
+                if (typeof video.webkitSetPresentationMode === 'function') {
+                    // Safari は断るときも何も言わないので、本当に出たかを見る
+                    video.webkitSetPresentationMode('picture-in-picture');
+                    if (!await until(() => video.webkitPresentationMode === 'picture-in-picture', 1500)) throw new Error('refused');
+                } else {
+                    await video.requestPictureInPicture();
+                }
+                mv.open = true;
+            }
+
+            // ── 開く・閉じる ──
+            async function openMiniWin(opts = {}) {
+                if (!miniWinKind || isMiniWinOpen() || miniWin.opening || multiTab.blocked) return false;
+                miniWin.opening = true;
+                miniWin.moved = miniWin.ask = miniWin.failed = false;
+                miniWin.done = null;
+                miniWin.wasRunning = !!startTime;
+                try {
+                    if (miniWinKind === 'html') {
+                        const win = await documentPictureInPicture.requestWindow({ width: 340, height: 212 });
+                        // 開くまでのあいだに、もうタブへ戻っていたら出さない
+                        if (opts.left && !document.hidden) { win.close(); return false; }
+                        miniWin.win = win;
+                        miniWin.fitKey = miniWin.lookKey = '';
+                        buildMiniWin(win);
+                        // 裏のタブの時計は間引かれるので、いつも見えている小窓の時計で動かす
+                        win.setInterval(tickMiniWin, 250);
+                    } else {
+                        await openMiniVideo();
+                    }
+                    miniWin.auto = !!opts.auto;
+                    tickMiniWin();
+                    return true;
+                } catch (e) {
+                    console.warn('[MiniWin]', e);
+                    if (miniWin.win) { const w = miniWin.win; miniWin.win = null; try { w.close(); } catch (err) { } }
+                    dropMiniVideo();
+                    if (!opts.quiet) showUndoMessage(getText('miniWinOpenFailed'));
+                    return false;
+                } finally {
+                    miniWin.opening = false;
+                    syncMiniWinButton();
+                }
+            }
+
+            function closeMiniWin() {
+                if (miniWin.win) { miniWin.win.close(); onMiniWinClosed(); }
+                else if (miniWin.video && miniWin.video.open) {
+                    const { video } = miniWin.video;
+                    try {
+                        if (typeof video.webkitSetPresentationMode === 'function') video.webkitSetPresentationMode('inline');
+                        else if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => { });
+                    } catch (e) { }
+                    onMiniWinClosed();
+                }
+            }
+
+            function onMiniWinClosed() {
+                miniWin.win = miniWin.ruler = null;
+                miniWin.auto = false;
+                dropMiniVideo();
+                syncMiniWinButton();
+            }
+
+            function toggleMiniWin() {
+                if (isMiniWinOpen()) closeMiniWin();
+                else openMiniWin();
+            }
+
+            function tickMiniWin() {
+                if (!miniWin.win && !miniWin.video) return;
+                // 「このタブで使う」で別のタブに移ったら、こちらの小窓は閉じる
+                if (multiTab.blocked) { closeMiniWin(); return; }
+                if (startTime && !isPaused && !miniWin.moved) {
+                    updateTimer();
+                    timerAutoStopTick();
+                }
+                if (miniWin.win) renderMiniWin();
+                else drawMiniVideo();
+            }
+
+            function syncMiniWinButton() {
+                const btn = document.getElementById('miniWinBtn');
+                if (!btn) return;
+                btn.hidden = !miniWinKind;
+                btn.setAttribute('aria-pressed', String(isMiniWinOpen()));
+            }
+
+            // Chrome は、ツミキapp の音が鳴っているあいだにタブを移ると enterpictureinpicture を呼ぶ。このときだけは押さなくても開ける
+            function syncMiniWinSetting() {
+                const auto = isMiniWinAuto();
+                setToggleActive('toggleMiniWin', auto);
+                if (miniWinKind !== 'html') {
+                    ['miniWinItem', 'miniWinTip', 'miniWinNote'].forEach(id => document.getElementById(id)?.remove());
+                    return;
+                }
+                let byBrowser = false;
+                try {
+                    navigator.mediaSession.setActionHandler('enterpictureinpicture', !auto ? null : (details) => {
+                        openMiniWin({ auto: !details || details.enterPictureInPictureReason !== 'useraction', quiet: true });
+                    });
+                    byBrowser = true;
+                } catch (e) { }
+                const note = document.getElementById('miniWinNote');
+                if (note) {
+                    note.hidden = !auto;
+                    note.textContent = getText(byBrowser ? 'miniWinNote' : 'miniWinNoteNoAuto');
+                }
+            }
+
+            // 計測中か、曲が鳴っているときだけ。止まっているときに出てじゃまをしない
+            function isMiniWinWanted() {
+                const m = getMiniWinMusic();
+                return !!(startTime && !isPaused) || !!(m && m.playing);
+            }
+
+            // タブを移った: 音がなくてブラウザが開いてくれないときも、ボタンを押してすぐ(約5秒)なら開ける
+            function onMiniWinLeave() {
+                if (miniWinKind !== 'html' || !isMiniWinAuto() || !isMiniWinWanted()) return;
+                const audio = document.getElementById('audioPlayer');
+                const wait = audio && !audio.paused && !isCurrentTrackYoutube() ? 300 : 0; // 先にブラウザが開くかを待つ
+                const go = () => {
+                    if (!document.hidden || !(navigator.userActivation && navigator.userActivation.isActive)) return;
+                    openMiniWin({ auto: true, left: true, quiet: true });
+                };
+                if (wait) setTimeout(go, wait);
+                else go();
+            }
+
+            (function initMiniWin() {
+                const btn = document.getElementById('miniWinBtn');
+                if (btn && miniWinKind === 'video') btn.addEventListener('pointerdown', () => { if (!isMiniWinOpen()) prepareMiniVideo(); });
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) onMiniWinLeave();
+                    else if (miniWin.auto) closeMiniWin(); // 自分で出した小窓は、戻っても残す
+                    else tickMiniWin();
+                });
+                // 別のタブが計測を動かしたら、こちらの数字は古い。押しまちがえないように、読み直すボタンだけにする
+                window.addEventListener('storage', (e) => {
+                    if (!isMiniWinOpen() || !(e.key === null || STORED_SESSION_STATE_KEYS.includes(e.key))) return;
+                    miniWin.moved = true;
+                    tickMiniWin();
+                });
+                // 言語を変えたら、設定の説明も書きかえる
+                new MutationObserver(syncMiniWinSetting).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+                syncMiniWinButton();
+                syncMiniWinSetting();
             })();
 
         </script>
