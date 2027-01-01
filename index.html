@@ -13212,6 +13212,15 @@
             object-fit: contain;
         }
 
+        #videoPlayerContainer #musicPicture {
+            position: absolute;
+            inset: 0;
+        }
+
+        #videoPlayerContainer #musicPicture[hidden] {
+            display: none;
+        }
+
         #ytPlayerContainer iframe {
             width: 100% !important;
             height: 100% !important;
@@ -17710,6 +17719,69 @@
             }
         }
 
+        /* フルスクリーンのタイマーにも同じ画像を出す。層は #customBg を前に上げて使いまわし、
+           「なじませる」と「ぼかす」だけフルスクリーン用の値にする */
+        body.bg-on.cbg-fs {
+            --cbg-veil-base: var(--cbg-fs-veil, 0.2);
+            --cbg-blur: var(--cbg-fs-blur, 0px) !important;
+        }
+
+        body.bg-on.cbg-fs #customBg {
+            z-index: 99998;
+            bottom: auto;
+            height: 100vh;
+            background-color: #fff;
+        }
+
+        body.bg-on.cbg-fs #customBgStage {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            border-radius: 0;
+        }
+
+        body.cbg-fs :is(.cbg-veil, .cbg-pop) {
+            background-color: #fff;
+        }
+
+        body.dark.bg-on.cbg-fs #customBg,
+        body.dark.cbg-fs :is(.cbg-veil, .cbg-pop) {
+            background-color: #000;
+        }
+
+        /* 画像の上の文字。白っぽい字と黒っぽい字のどちらにするかと、足りないぶんだけ敷く下地の濃さは、
+           まん中の数字・上の時計と×・下のバーのそれぞれで、setFsInk が画像を見て決める */
+        .fs-ink {
+            --fs-light: color-mix(in srgb, var(--primary-color) 14%, #fff);
+            --fs-dark: color-mix(in srgb, var(--primary-color-dark) 20%, #161616);
+            color: var(--fs-mid-ink) !important;
+            text-shadow: 0 0 2px rgba(var(--fs-mid-back), 0.3), 0 0 16px rgba(var(--fs-mid-back), 0.35);
+            background-image:
+                radial-gradient(ellipse var(--fs-rx) var(--fs-ry) at 50% 50%,
+                    rgba(var(--fs-mid-back), var(--fs-mid)) 38%, rgba(var(--fs-mid-back), calc(var(--fs-mid) * 0.8)) 52%,
+                    rgba(var(--fs-mid-back), calc(var(--fs-mid) * 0.4)) 70%, rgba(var(--fs-mid-back), calc(var(--fs-mid) * 0.12)) 86%, rgba(var(--fs-mid-back), 0) 100%),
+                linear-gradient(to bottom, rgba(var(--fs-top-back), var(--fs-top)) 68px, rgba(var(--fs-top-back), calc(var(--fs-top) * 0.75)) 96px,
+                    rgba(var(--fs-top-back), calc(var(--fs-top) * 0.3)) 138px, rgba(var(--fs-top-back), calc(var(--fs-top) * 0.08)) 176px, rgba(var(--fs-top-back), 0) 212px);
+        }
+
+        #fullscreenTimerOverlay.fs-ink > div:not(.focus-progress-bar) {
+            opacity: 0.94 !important;
+        }
+
+        #fullscreenTimerOverlay.fs-ink > :is(#fullscreenClock, button) {
+            color: var(--fs-top-ink) !important;
+            text-shadow: 0 0 2px rgba(var(--fs-top-back), 0.3), 0 0 16px rgba(var(--fs-top-back), 0.35);
+        }
+
+        #fullscreenTimerOverlay.fs-ink #fullscreenFocusProgressBar {
+            background: color-mix(in srgb, var(--fs-bar-ink) 26%, transparent);
+        }
+
+        #fullscreenTimerOverlay.fs-ink #fullscreenFocusProgressFill {
+            background: var(--fs-bar-ink);
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .cbg-stage,
             .cbg-img,
@@ -17975,6 +18047,55 @@
 
         .bg-preview.is-busy .bg-preview-busy {
             display: flex;
+        }
+
+        /* フルスクリーンの見本: 本物と同じ画像・文字・下地を、高さ200pxに縮めたもの */
+        .bg-fs-preview {
+            position: relative;
+            height: 200px;
+            max-width: 100%;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        .dark .bg-fs-preview {
+            background-color: #000;
+        }
+
+        .bg-fs-preview > div {
+            position: absolute;
+            inset: 0;
+        }
+
+        .bg-fs-preview .cbg-img {
+            --cbg-blur-eff: calc(var(--cbg-fs-blur, 0px) * var(--fs-scale, 1));
+            inset: calc(var(--cbg-blur-eff) * -2);
+            transition: none;
+        }
+
+        .bg-fs-preview .cbg-veil {
+            background-color: #fff;
+            opacity: var(--cbg-fs-veil, 0.2);
+            transition: none;
+        }
+
+        .dark .bg-fs-preview .cbg-veil {
+            background-color: #000;
+        }
+
+        .bg-fs-preview .fs-ink {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 300;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .bg-fs-preview + .bg-range-row {
+            margin-top: 14px;
         }
 
         /* 要素ピッカー。線と面の色だけ、影はつけない */
@@ -21546,7 +21667,10 @@
                     theme: get('bg_theme') !== 'false', // 標準ON
                     color: parseColor(get('bg_theme_color')),
                     study: pick(get('bg_study'), STUDY),
-                    reveal: get('bg_reveal') === 'true'
+                    reveal: get('bg_reveal') === 'true',
+                    fs: get('bg_fs') !== 'false', // 標準ON
+                    fsVeil: num(get('bg_fs_veil'), 0, 95, 20),
+                    fsBlur: num(get('bg_fs_blur'), 0, 40, 0)
                 };
             }
 
@@ -21574,6 +21698,8 @@
                 st.setProperty('--cbg-veil', String(s.veil / 100));
                 st.setProperty('--cbg-veil-frame', String(s.veilFrame / 100));
                 st.setProperty('--cbg-blur', s.blur + 'px');
+                st.setProperty('--cbg-fs-veil', String(s.fsVeil / 100));
+                st.setProperty('--cbg-fs-blur', s.fsBlur + 'px');
                 st.setProperty('--cbg-surface', String(s.surfaceAlpha / 100));
                 st.setProperty('--cbg-x', s.x + '%');
                 st.setProperty('--cbg-y', s.y + '%');
@@ -22093,6 +22219,8 @@
          音声のみの場合はコンテナごと非表示のまま再生される -->
     <div id="videoPlayerContainer">
         <video id="audioPlayer" playsinline webkit-playsinline></video>
+        <!-- iPhone で、音と映像を分けて流すときの映像(いつも無音) -->
+        <video id="musicPicture" muted playsinline webkit-playsinline hidden></video>
     </div>
 
     <!-- About / Q&A / ライセンス モーダル(常にレンダリングされるよう設定ページの外に配置) -->
@@ -23089,7 +23217,7 @@
 
                         <div class="menu-setting-card" style="margin-top: 14px;">
                             <div class="menu-setting-label" data-i18n="bgStudyLabel">勉強中の見え方</div>
-                            <div class="menu-setting-note setting-tip" data-i18n="bgStudyNote">休憩と一時停止のあいだは、元の見え方に戻ります。</div>
+                            <div class="menu-setting-note setting-tip" data-i18n="bgStudyNote">休憩と一時停止のあいだは、元の見え方に戻ります。フルスクリーンでも同じです。</div>
                             <div class="todo-seg" id="bgStudySeg" role="radiogroup"></div>
                         </div>
 
@@ -23100,6 +23228,36 @@
                             </div>
                         </div>
                         <div class="setting-note setting-tip" id="bgRevealNote"></div>
+
+                        <div class="toggle-item">
+                            <span data-i18n="bgFsToggle">フルスクリーンにも出す</span>
+                            <div class="toggle-switch" id="toggleBgFs" onclick="toggleBgFs()">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                        <div class="menu-setting-card" id="bgFsCard">
+                            <div class="bg-fs-preview" id="bgFsPreview" aria-hidden="true">
+                                <div class="cbg-img"></div>
+                                <div class="cbg-veil"></div>
+                                <div class="fs-ink" id="bgFsPreviewText"></div>
+                            </div>
+                            <div class="bg-range-row">
+                                <div class="bg-range-head">
+                                    <label for="bgFsVeilRange" data-i18n="bgVeilLabel">なじませる</label>
+                                    <span class="bg-range-value" id="bgFsVeilValue"></span>
+                                </div>
+                                <input type="range" class="bg-range" id="bgFsVeilRange" min="0" max="95" step="1"
+                                    oninput="onBgRange('fsVeil', this.value)">
+                            </div>
+                            <div class="bg-range-row">
+                                <div class="bg-range-head">
+                                    <label for="bgFsBlurRange" data-i18n="bgBlurLabel">ぼかす</label>
+                                    <span class="bg-range-value" id="bgFsBlurValue"></span>
+                                </div>
+                                <input type="range" class="bg-range" id="bgFsBlurRange" min="0" max="40" step="1"
+                                    oninput="onBgRange('fsBlur', this.value)">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -25171,8 +25329,9 @@
                     bgStudyNone: 'そのまま',
                     bgStudyCalm: 'ぼかす',
                     bgStudyHide: 'かくす',
-                    bgStudyNote: '休憩と一時停止のあいだは、元の見え方に戻ります。',
+                    bgStudyNote: '休憩と一時停止のあいだは、元の見え方に戻ります。フルスクリーンでも同じです。',
                     bgRevealToggle: '積み木でひらく',
+                    bgFsToggle: 'フルスクリーンにも出す',
                     bgRevealNote: '今日の勉強で、画像が下から積み木のように見えてきます。{t}でぜんぶ見えます。',
                     showClock: '現在時刻の表示',
                     themeToggleBtnSetting: 'ダーク/ライト切り替えボタンを常時表示',
@@ -26336,8 +26495,9 @@
                     bgStudyNone: 'No change',
                     bgStudyCalm: 'Blur',
                     bgStudyHide: 'Hide',
-                    bgStudyNote: 'During breaks and pauses, it goes back to normal.',
+                    bgStudyNote: 'During breaks and pauses, it goes back to normal. This also applies in full screen.',
                     bgRevealToggle: 'Reveal with blocks',
+                    bgFsToggle: 'Show in full screen too',
                     bgRevealNote: 'As you study today, the image appears from the bottom like stacked blocks. All of it shows at {t}.',
                     showClock: 'Show current time',
                     themeToggleBtnSetting: 'Always show dark/light toggle button',
@@ -27389,6 +27549,7 @@
                 }
                 updateDragHandleIcons();
                 updateTsumikiLogoSources();
+                syncBgFsPreview();
             }
 
             const VALID_THEME_NAMES = ['blue', 'green', 'purple', 'orange', 'pink', 'teal', 'white', 'custom'];
@@ -27912,6 +28073,7 @@
                 }
                 if (rec && rec.blob) {
                     setBgObjectUrl(rec.blob);
+                    setTimeout(() => { if (window.tsumikiBg.on && window.tsumikiBg.read().fs) sampleBgImage(); }, 1500);
                     return;
                 }
                 // 設定だけ残っていて画像がない(ブラウザのデータが消えた･別の端末から設定を読み込んだ)
@@ -28122,6 +28284,9 @@
                 setBgRange('bgVeilRange', 'bgVeilValue', veil, `${veil}%`);
                 setBgRange('bgBlurRange', 'bgBlurValue', s.blur, `${s.blur}px`);
                 setBgRange('bgSurfaceAlphaRange', 'bgSurfaceAlphaValue', s.surfaceAlpha, `${s.surfaceAlpha}%`);
+                setBgRange('bgFsVeilRange', 'bgFsVeilValue', s.fsVeil, `${s.fsVeil}%`);
+                setBgRange('bgFsBlurRange', 'bgFsBlurValue', s.fsBlur, `${s.fsBlur}px`);
+                syncBgFsPreview();
             }
 
             // 設定の中の画像は、実際に見えている範囲と同じ縦横比にする
@@ -28222,6 +28387,8 @@
                     }
 
                     setToggleActive('toggleBgReveal', s.reveal);
+                    setToggleActive('toggleBgFs', s.fs);
+                    show('bgFsCard', s.fs);
                     const revealNote = document.getElementById('bgRevealNote');
                     if (revealNote) {
                         revealNote.textContent = getText('bgRevealNote')
@@ -28288,6 +28455,8 @@
                 if (kind === 'veil') bgSet(isBgFrameActive(s) ? 'bg_veil_frame' : 'bg_veil', value);
                 else if (kind === 'blur') bgSet('bg_blur', value);
                 else if (kind === 'surfaceAlpha') bgSet('bg_surface_alpha', value);
+                else if (kind === 'fsVeil') bgSet('bg_fs_veil', value);
+                else if (kind === 'fsBlur') bgSet('bg_fs_blur', value);
                 syncBgRanges(window.tsumikiBg.apply());
             }
 
@@ -28439,6 +28608,188 @@
                 if (count > from && !document.hidden) popBgRevealTiles(tiles.slice(from, count));
             }
 
+            // ── フルスクリーンのタイマーの背景 ──
+            // 画像の層は #customBg を前に出して使う(CSS の body.cbg-fs)。ここでは、画像の明るさを見て
+            // 文字を白っぽくするか黒っぽくするかを選び、それでも読みにくい所にだけ、うすい下地を敷く
+            const BG_FS_CONTRAST = 4.5;
+            let bgSample = null;       // 画像を小さくした画素 { w, h, data }
+            let bgSampleFrom = null;   // どの画像の画素か(読み込み中も入る)
+            let bgFsKey = '';
+
+            // 文字の読みやすさを見るための小さな写し。フルスクリーンを開く前に作っておく
+            async function sampleBgImage() {
+                const url = bgObjectUrl;
+                if (!url || bgSampleFrom === url) return;
+                bgSampleFrom = url;
+                bgSample = null;
+                try {
+                    const img = new Image();
+                    img.src = url;
+                    await img.decode();
+                    const scale = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight));
+                    const canvas = document.createElement('canvas');
+                    const w = canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                    const h = canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const cx = canvas.getContext('2d', { willReadFrequently: true });
+                    cx.drawImage(img, 0, 0, w, h);
+                    const data = cx.getImageData(0, 0, w, h).data;
+                    if (bgSampleFrom === url) bgSample = { w, h, data };
+                } catch (e) {
+                    console.warn('[Background] sample failed:', e);
+                }
+                syncFullscreenBg();
+                syncBgFsPreview();
+            }
+
+            // 幅 w・高さ h の画面に出したときの、文字の色と下地の濃さ。画像がまったく見えないときは null
+            function measureBgFs(w, h, live) {
+                const s = window.tsumikiBg.read();
+                const dark = document.body.classList.contains('dark');
+                let veil = s.fsVeil / 100, blur = s.fsBlur;
+                if (live && document.body.classList.contains('bg-studying')) {
+                    // CSS の「勉強中の見え方」と同じ計算
+                    if (s.study === 'hide') return null;
+                    if (s.study === 'calm') { veil += (1 - veil) * 0.45; blur += 14; }
+                }
+                const digit = Math.min(w * 0.18, 192); // #fullscreenTimerDisplay の大きさ
+                const halfW = Math.min(w / 2, digit * 2.3), halfH = Math.min(h / 2, digit * 0.6 + 80);
+                const plain = { light: dark, shade: 0.5 }; // 画像をまだ読めていないあいだは、下地をしっかりめに敷いておく
+                const look = { digit, rx: halfW * 2.5, ry: halfH * 2.5, mid: plain, top: plain, bar: plain };
+                const img = bgSample;
+                if (!img) return look;
+
+                const page = dark ? 0 : 255;
+                const fit = Math.max(w / img.w, h / img.h);
+                const ox = (w - img.w * fit) * s.x / 100, oy = (h - img.h * fit) * s.y / 100;
+                const step = Math.max(fit, w / 256, h / 256, blur * 1.5);
+                const clamp = (v, max) => Math.max(0, Math.min(max, v));
+                // 「積み木でひらく」で、まだ開いていないマスは画像がほとんど見えない
+                const tiles = live && s.reveal && bgRevealState.count >= 0 && bgRevealState.count < BG_REVEAL_TILES
+                    ? getBgRevealTiles(w, h) : null;
+                const openAt = (x, y) => {
+                    if (!tiles) return 1;
+                    const i = tiles.findIndex(t => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h);
+                    return i < 0 ? 0 : (i < bgRevealState.count ? 1 : 0.1);
+                };
+                const linear = (c) => (c /= 255) <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                // その範囲でいちばん暗い所と明るい所、細かいもようのごちゃごちゃ具合(0〜1)
+                const zone = (x0, y0, x1, y1) => {
+                    const out = [];
+                    let rough = 0, pairs = 0;
+                    for (let y = y0; y < y1; y += step) {
+                        let last = -1;
+                        for (let x = x0; x < x1; x += step) {
+                            const ax = clamp(Math.floor((x - ox) / fit), img.w - 1), bx = clamp(Math.ceil((x + step - ox) / fit), img.w);
+                            const ay = clamp(Math.floor((y - oy) / fit), img.h - 1), by = clamp(Math.ceil((y + step - oy) / fit), img.h);
+                            const show = (1 - veil) * openAt(x + step / 2, y + step / 2);
+                            const sum = [0, 0, 0];
+                            let n = 0;
+                            for (let j = ay; j < by; j++) {
+                                for (let i = ax; i < bx; i++) {
+                                    const p = (j * img.w + i) * 4, a = img.data[p + 3] / 255;
+                                    for (let c = 0; c < 3; c++) sum[c] += img.data[p + c] * a + page * (1 - a);
+                                    n++;
+                                }
+                            }
+                            const [r, g, b] = sum.map(v => linear(page + (v / Math.max(1, n) - page) * show));
+                            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                            if (last >= 0) { rough += Math.abs(tone(lum) - tone(last)); pairs++; }
+                            last = lum;
+                            out.push(lum);
+                        }
+                    }
+                    out.sort((a, b) => a - b);
+                    const at = (q) => out[Math.round((out.length - 1) * q)];
+                    return { dark: at(0.03), bright: at(0.97), rough: pairs ? rough / pairs : 0 };
+                };
+                const tone = (lum) => Math.pow(lum, 1 / 2.2);
+                const INK = { light: 0.86, dark: 0.03 }; // 文字の色の明るさ(.fs-ink の --fs-light と --fs-dark)
+                // 下地(黒か白)をどれだけ重ねれば、いちばん読みにくい所でも need 倍の差がつくか
+                const shadeFor = (z, light, need) => light
+                    ? 1 - tone(((INK.light + 0.05) / need - 0.05) / Math.max(z.bright, 0.001))
+                    : 1 - (1 - tone(need * (INK.dark + 0.05) - 0.05)) / Math.max(1 - tone(z.dark), 0.001);
+                // ふだんは明るい画面なら黒っぽい字、暗い画面なら白っぽい字。反対の字のほうが下地をはっきり減らせるなら、そちらにする
+                const pick = (z, need) => {
+                    const own = Math.max(0, shadeFor(z, dark, need)), other = Math.max(0, shadeFor(z, !dark, need));
+                    return own > other + 0.1 ? { light: !dark, shade: other } : { light: dark, shade: own };
+                };
+                // もようが細かいと、色の差があっても字がまぎれるので、下地を足す(ぼかしてあれば、もうまぎれない)
+                const calm = (ink, z) => {
+                    ink.shade = 1 - (1 - ink.shade) * (1 - Math.min(0.5, Math.max(0, z.rough - 0.03) * 6 * Math.max(0, 1 - blur / 16)));
+                    return ink;
+                };
+
+                const mid = zone(w / 2 - halfW, h / 2 - halfH, w / 2 + halfW, h / 2 + halfH);
+                const left = zone(16, 12, 120, 72), right = zone(w - 72, 12, w - 12, 72);
+                const top = { dark: Math.min(left.dark, right.dark), bright: Math.max(left.bright, right.bright), rough: Math.max(left.rough, right.rough) };
+                look.mid = calm(pick(mid, BG_FS_CONTRAST), mid);
+                look.top = calm(pick(top, BG_FS_CONTRAST), top);
+                // 横向きのスマホのように、まん中の下地が上の時計まで届くときは、上もまん中と同じ色の字にそろえる
+                if (look.top.light !== look.mid.light && Math.hypot((w / 2 - 60) / look.rx, (h / 2 - 44) / look.ry) < 0.86) {
+                    look.top = calm({ light: look.mid.light, shade: Math.max(0, shadeFor(top, look.mid.light, BG_FS_CONTRAST)) }, top);
+                }
+                look.bar = pick(zone(w * 0.1, h - 52, w * 0.9, h - 20), 3);
+                return look;
+            }
+
+            function setFsInk(el, look, scale) {
+                el.classList.toggle('fs-ink', !!look);
+                if (!look) return;
+                const st = el.style;
+                st.setProperty('--fs-rx', (look.rx * scale).toFixed(1) + 'px');
+                st.setProperty('--fs-ry', (look.ry * scale).toFixed(1) + 'px');
+                ['mid', 'top', 'bar'].forEach(name => {
+                    const ink = look[name];
+                    st.setProperty(`--fs-${name}-ink`, ink.light ? 'var(--fs-light)' : 'var(--fs-dark)');
+                    st.setProperty(`--fs-${name}-back`, ink.light ? '0, 0, 0' : '255, 255, 255');
+                    // 見本には、上の時計がない
+                    st.setProperty(`--fs-${name}`, name === 'top' && scale !== 1 ? '0' : ink.shade.toFixed(3));
+                });
+            }
+
+            // フルスクリーンの色と背景。開いたとき・閉じたとき・開いているあいだ(明暗や向きが変わったら)に呼ぶ
+            function syncFullscreenBg() {
+                const overlay = document.getElementById('fullscreenTimerOverlay');
+                if (!overlay) return;
+                const body = document.body;
+                const open = isTimerFullscreenOpen();
+                const on = open && window.tsumikiBg.on && window.tsumikiBg.read().fs;
+                if (body.classList.contains('cbg-fs') !== on) body.classList.toggle('cbg-fs', on);
+                if (!open) { bgFsKey = ''; return; }
+                const dark = body.classList.contains('dark');
+                const w = overlay.offsetWidth, h = overlay.offsetHeight;
+                const key = [on, dark, w, h, !!bgSample, bgSampleFrom, body.classList.contains('bg-studying'), bgRevealState.count].join('|');
+                if (key === bgFsKey) return;
+                bgFsKey = key;
+                overlay.style.backgroundColor = on ? 'transparent' : (dark ? '#000000' : '#ffffff');
+                overlay.style.color = dark ? 'var(--primary-color-dark)' : 'var(--primary-color)';
+                setFsInk(overlay, on ? measureBgFs(w, h, true) : null, 1);
+                if (on) sampleBgImage();
+            }
+
+            // 設定の中の見本
+            function syncBgFsPreview() {
+                const preview = document.getElementById('bgFsPreview');
+                const text = document.getElementById('bgFsPreviewText');
+                if (!preview || !text || !window.tsumikiBg.on || !window.tsumikiBg.read().fs) return;
+                // フルスクリーンにできる端末では、画面いっぱいの形で見せる
+                const full = document.documentElement.requestFullscreen && window.screen.width;
+                const w = full ? window.screen.width : window.innerWidth;
+                const h = full ? window.screen.height : window.innerHeight;
+                const look = measureBgFs(w, h, false);
+                const scale = 200 / h;
+                preview.style.width = Math.round(w * scale) + 'px';
+                preview.style.setProperty('--fs-scale', scale.toFixed(4));
+                text.style.fontSize = (look.digit * scale).toFixed(1) + 'px';
+                text.textContent = '00:00:00';
+                setFsInk(text, look, scale);
+                sampleBgImage();
+            }
+
+            function toggleBgFs() {
+                saveBgSetting('bg_fs', window.tsumikiBg.read().fs ? 'false' : 'true', true);
+            }
+
             function initCustomBg() {
                 bgLastThemeHex = window.tsumikiBg.themeHex;
                 applyCustomBg();
@@ -28457,7 +28808,7 @@
                     const mq = window.matchMedia ? window.matchMedia(query) : null;
                     if (mq && mq.addEventListener) mq.addEventListener('change', () => renderBgSettingsUI());
                 });
-                window.addEventListener('resize', syncBgPreviewShape);
+                window.addEventListener('resize', () => { syncBgPreviewShape(); syncBgFsPreview(); });
             }
 
             function isStopMusicOnTimerEndEnabled() {
@@ -32409,6 +32760,7 @@
                 attachPlaylistHandlers();
                 updateMusicTitleDisplay();
                 updateDragHandleIcons();
+                prepareMusicSounds();
             }
 
             // 行の先頭の丸: YouTube は動画の絵、動画ファイルはビデオカメラ、音声ファイルは音符。いま選んでいる曲は、動く3本の棒を重ねる
@@ -33258,10 +33610,172 @@
 
             // 汎用: 再生を試み、失敗時はリトライするヘルパー
             function attemptPlay(audio, retries = 3, delay = 400) {
-                return audio.play().catch(err => {
+                const playing = audio.play();
+                syncMusicPicture(); // 省電力のiPhoneは、押した瞬間でないと映像も動かせない
+                routeMusicSound();
+                return playing.catch(err => {
                     if (retries <= 0) return Promise.reject(err);
                     return new Promise(resolve => setTimeout(resolve, delay)).then(() => attemptPlay(audio, retries - 1, Math.min(delay * 2, 2000)));
                 });
+            }
+
+            // ── 裏に回っても音を続ける(iPhone･iPad) ──
+            // iOS は、映像のある動画を裏に回すと止めるが、音だけのファイルは止めない。
+            // そこで、動画から音だけを取り出して鳴らす。「動画」で入れたものは、映像を無音の video(musicPicture)で
+            // 音の位置に合わせて映す。取り出せないもの(webm など)は、今までどおり1つの video で流す
+            const musicSoundApart = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            let musicSoundsPreparing = false;
+
+            function needsSoundApart(track) {
+                return musicSoundApart && !!track && !track.soundTried && !!track.url && !track.youtubeId && !track.spotifyUri;
+            }
+
+            // 押してから待たせないよう、一覧にある曲を先に順に用意しておく
+            async function prepareMusicSounds() {
+                if (musicSoundsPreparing) return;
+                musicSoundsPreparing = true;
+                for (let track; (track = musicFiles.find(needsSoundApart));) await splitMusicSound(track);
+                musicSoundsPreparing = false;
+            }
+
+            function splitMusicSound(track) {
+                if (!track.soundSplit) track.soundSplit = (async () => {
+                    let sound = null;
+                    try {
+                        const blob = await getFileBlobFromDB(track.id);
+                        if (blob) sound = await extractSoundTrack(blob);
+                    } catch (e) {
+                        console.warn('[Music] Could not take the sound out', e);
+                    }
+                    track.soundTried = true;
+                    if (!sound) return;
+                    const audio = document.getElementById('audioPlayer');
+                    const inUse = audio.getAttribute('src') === track.url, at = audio.currentTime, playing = !audio.paused;
+                    track.whole = track.url;
+                    track.url = URL.createObjectURL(sound);
+                    if (!inUse) return;
+                    // 用意ができる前に鳴らしはじめていたら、同じ位置から差し替える
+                    audio.src = track.url;
+                    if (at > 0) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true });
+                    if (playing) attemptPlay(audio).catch(() => updatePlayPauseUI(!audio.paused));
+                })();
+                return track.soundSplit;
+            }
+
+            // 映像を、鳴っている音の位置に合わせる
+            let musicPictureLead = 0; // 映像の位置を動かすのにかかる時間。そのぶん先へ動かす
+            function syncMusicPicture() {
+                const audio = document.getElementById('audioPlayer');
+                const pic = document.getElementById('musicPicture');
+                const track = musicFiles[currentMusicIndex];
+                const src = track && track.isVideo && track.whole && audio.getAttribute('src') === track.url ? track.whole : '';
+                pic.hidden = !src;
+                if ((pic.getAttribute('src') || '') !== src) {
+                    if (src) pic.src = src;
+                    else { pic.pause(); pic.removeAttribute('src'); pic.load(); }
+                }
+                if (!src || document.hidden) return;
+                const gap = pic.currentTime - audio.currentTime;
+                const over = pic.ended && gap < 0; // 映像のほうが音より短い
+                const shown = document.getElementById('videoPlayerContainer').style.display !== 'none';
+                if (audio.paused || !shown || over) {
+                    if (!pic.paused) pic.pause();
+                    if (shown && !over && !pic.seeking && pic.readyState > 0 && Math.abs(gap) > 0.1) pic.currentTime = audio.currentTime;
+                    return;
+                }
+                if (pic.paused) pic.play().catch(() => { });
+                if (pic.seeking || pic.readyState < 2) return;
+                if (Math.abs(gap) > 0.5) {
+                    const from = performance.now();
+                    pic.addEventListener('seeked', () => { musicPictureLead = Math.min(0.5, (performance.now() - from) / 1000); }, { once: true });
+                    pic.currentTime = audio.currentTime + musicPictureLead;
+                } else {
+                    // 小さなずれは、映像の速さを少しだけ変えて追いつかせる
+                    pic.playbackRate = Math.abs(gap) < 0.05 ? 1 : gap > 0 ? 0.94 : 1.06;
+                }
+            }
+
+            // mp4 / mov の動画から、音の部分だけの mp4 / mov を作る(映像がない・作れない形なら null)。
+            // 音は作り直さず、元のファイルのどこからどこまでかを並べるだけなので、大きい動画でもメモリを使わない
+            async function extractSoundTrack(blob) {
+                const name = (v, p) => String.fromCharCode(v.getUint8(p + 4), v.getUint8(p + 5), v.getUint8(p + 6), v.getUint8(p + 7));
+                const read = async (from, to) => new DataView(await blob.slice(from, to).arrayBuffer());
+                const u64 = (v, p) => v.getUint32(p) * 4294967296 + v.getUint32(p + 4);
+                // いちばん外の箱から、ftyp と moov を探す
+                let ftyp = null, moov = null;
+                for (let p = 0; p + 8 <= blob.size;) {
+                    const v = await read(p, Math.min(p + 16, blob.size));
+                    let size = v.getUint32(0);
+                    if (size === 1) size = u64(v, 8);
+                    else if (size === 0) size = blob.size - p;
+                    if (size < 8) break;
+                    if (name(v, 0) === 'ftyp') ftyp = await read(p, p + size);
+                    if (name(v, 0) === 'moov') moov = await read(p, p + size);
+                    p += size;
+                }
+                if (!moov) return null;
+
+                const boxes = (box) => {
+                    const list = [];
+                    for (let p = box.at + 8; p + 8 <= box.end;) {
+                        const size = moov.getUint32(p);
+                        if (size < 8 || p + size > box.end) break;
+                        list.push({ at: p, end: p + size, name: name(moov, p) });
+                        p += size;
+                    }
+                    return list;
+                };
+                const find = (box, ...path) => path.reduce((b, n) => b && boxes(b).find(c => c.name === n), box);
+                const root = { at: 0, end: moov.byteLength };
+                const tracks = (kind) => boxes(root).filter(t => {
+                    const hdlr = t.name === 'trak' && find(t, 'mdia', 'hdlr');
+                    return hdlr && name(moov, hdlr.at + 12) === kind && find(t, 'mdia', 'minf', 'stbl', 'stsd');
+                });
+                if (!tracks('vide').length) return null;
+                const sounds = tracks('soun');
+                // iPhone の動画には、音が2本(ふつうの音と空間オーディオ)入っていることがある
+                const trak = sounds.find(t => name(moov, find(t, 'mdia', 'minf', 'stbl', 'stsd').at + 16) === 'mp4a') || sounds[0];
+                if (!trak) return null;
+                const stbl = find(trak, 'mdia', 'minf', 'stbl');
+                const stsc = find(stbl, 'stsc'), stsz = find(stbl, 'stsz'), stco = find(stbl, 'stco'), co64 = find(stbl, 'co64');
+                const offsets = stco || co64, mvhd = find(root, 'mvhd');
+                if (!stsc || !stsz || !offsets || !mvhd || moov.getUint32(stsz.at + 12) !== 0) return null;
+
+                // かたまりごとの場所と大きさ
+                const chunkCount = moov.getUint32(offsets.at + 12), rows = moov.getUint32(stsc.at + 12);
+                const sampleCount = moov.getUint32(stsz.at + 16);
+                if (!chunkCount || !rows || !sampleCount) return null;
+                const parts = [];
+                const place = []; // 新しいファイルの中での、かたまりの場所(音のはじまりから)
+                let row = 0, sample = 0, total = 0;
+                for (let c = 0; c < chunkCount; c++) {
+                    while (row + 1 < rows && moov.getUint32(stsc.at + 16 + (row + 1) * 12) <= c + 1) row++;
+                    let size = 0;
+                    for (let n = moov.getUint32(stsc.at + 20 + row * 12); n > 0 && sample < sampleCount; n--) size += moov.getUint32(stsz.at + 20 + 4 * sample++);
+                    const from = stco ? moov.getUint32(stco.at + 16 + c * 4) : u64(moov, co64.at + 16 + c * 8);
+                    place.push(total);
+                    parts.push(blob.slice(from, from + size));
+                    total += size;
+                }
+
+                const bytes = (v, from, to) => new Uint8Array(v.buffer, v.byteOffset + from, to - from);
+                const box = (kind, size) => {
+                    const v = new DataView(new ArrayBuffer(8));
+                    v.setUint32(0, size);
+                    Array.from(kind).forEach((c, i) => v.setUint8(4 + i, c.charCodeAt(0)));
+                    return v;
+                };
+                const sound = new DataView(moov.buffer.slice(trak.at, trak.end));
+                const moovSize = 8 + (mvhd.end - mvhd.at) + sound.byteLength;
+                const start = (ftyp ? ftyp.byteLength : 0) + moovSize + 8;
+                if (start + total > 0xFFFFFFFF) return null;
+                const table = offsets.at + 16 - trak.at;
+                place.forEach((at, c) => {
+                    if (stco) sound.setUint32(table + c * 4, start + at);
+                    else { sound.setUint32(table + c * 8, 0); sound.setUint32(table + c * 8 + 4, start + at); }
+                });
+                return new Blob([...(ftyp ? [ftyp] : []), box('moov', moovSize), bytes(moov, mvhd.at, mvhd.end), sound, box('mdat', 8 + total), ...parts],
+                    { type: ftyp && name(ftyp, 4) !== 'qt  ' ? 'video/mp4' : 'video/quicktime' });
             }
 
             function playMusic(index) {
@@ -33359,6 +33873,15 @@
                     return;
                 }
 
+                if (needsSoundApart(track)) {
+                    const ready = splitMusicSound(track);
+                    if (document.hidden) {
+                        // 裏で次の曲に進んだとき。動画のままでは鳴らせないので、用意ができてから
+                        ready.then(() => { if (musicFiles[currentMusicIndex] === track) playMusic(currentMusicIndex); });
+                        return;
+                    }
+                }
+
                 if (audio.getAttribute('src') !== track.url) {
                     audio.src = track.url;
                 }
@@ -33370,6 +33893,13 @@
                     updateMediaSession(); // 鳴りはじめてからもう一度渡す(先に渡しただけだと、iPhone で絵が空のことがある)
                 }).catch((err) => {
                     console.warn('Playback failed after retries:', err);
+                    if (audio.error && track.whole && musicFiles[currentMusicIndex] === track) {
+                        // 取り出した音が開けなければ、元の動画に戻す
+                        track.url = track.whole;
+                        track.whole = '';
+                        playMusic(currentMusicIndex);
+                        return;
+                    }
                     updatePlayPauseUI(!audio.paused);
                 });
 
@@ -33457,6 +33987,7 @@
                 navigator.mediaSession.setActionHandler('play', function () {
                     const audio = document.getElementById('audioPlayer');
                     audio.play();
+                    routeMusicSound();
                     updatePlayPauseUI(true);
                 });
 
@@ -33647,6 +34178,9 @@
                 updatePlayPauseUI(true);
             });
 
+            ['play', 'playing', 'pause', 'seeking', 'seeked', 'timeupdate', 'emptied'].forEach(ev => audioEl.addEventListener(ev, syncMusicPicture));
+            document.addEventListener('visibilitychange', syncMusicPicture);
+
             // OS側操作や外部要因で pause された場合も自動復帰させない
             audioEl.addEventListener('pause', () => {
                 updatePlayPauseUI(false);
@@ -33654,7 +34188,9 @@
 
             const progressContainer = document.getElementById('progressContainer');
             audioEl.addEventListener('play', resumeMusicAudioCtx);
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resumeMusicAudioCtx(); });
+            ['play', 'pause', 'loadedmetadata'].forEach(ev => audioEl.addEventListener(ev, routeMusicSound));
+            ['play', 'pause', 'loadedmetadata', 'seeked'].forEach(ev => audioEl.addEventListener(ev, syncMusicPosition));
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { resumeMusicAudioCtx(); routeMusicSound(); } });
 
             const progressTip = document.getElementById('progressTip');
             const timeCurrentEl = document.getElementById('timeCurrent');
@@ -33810,6 +34346,7 @@
                     if (isTouchOnly()) setVolumeExpanded(true); // 動かしている間は閉じない
                 });
                 // キーボードで移ってきたときだけ伸ばす(マウスやタッチで押したときのフォーカスでは伸ばしたままにしない)
+                volumeSlider.addEventListener('change', routeMusicSound); // 指を離したときなら、iPhoneも鳴らすのを許す
                 volumeSlider.addEventListener('focus', () => { if (volumeSlider.matches(':focus-visible')) setVolumeExpanded(true); });
                 volumeSlider.addEventListener('blur', () => { if (!isTouchOnly()) setVolumeExpanded(false); });
                 // パソコンではマウスのホイールでも5%ずつ
@@ -33834,6 +34371,47 @@
             })();
             let musicAudioCtx = null;
             let musicGainNode = null;
+            let musicGainOut = null, musicGainToSpeaker = false;
+
+            // iOS は、Web Audio のいつもの出口(destination)から鳴らすと、裏に回ったときに音を止める。
+            // 出口につながず、別の audio(musicGainOut)で鳴らすと止めない。
+            // 映像のある動画はもともと裏で止まるので、いつもの出口から鳴らす
+            function routeMusicSound() {
+                if (!musicGainNode) return;
+                const audio = document.getElementById('audioPlayer');
+                // 音が二重にならないよう、どちらか片方からだけ出す
+                const useSpeaker = (on) => {
+                    if (on && musicGainOut) musicGainOut.pause();
+                    if (musicGainToSpeaker === on) return;
+                    musicGainToSpeaker = on;
+                    if (on) musicGainNode.connect(musicAudioCtx.destination);
+                    else musicGainNode.disconnect(musicAudioCtx.destination);
+                };
+                if (!musicGainOut) { useSpeaker(true); return; }
+                if (audio.paused) {
+                    // 次の曲に移るあいだは止めない(裏では、止めると鳴らし直せないことがある)
+                    setTimeout(() => { if (audio.paused) musicGainOut.pause(); }, 1000);
+                    return;
+                }
+                if (audio.videoWidth) { useSpeaker(true); return; }
+                useSpeaker(false);
+                if (musicGainOut.paused) musicGainOut.play().catch(err => {
+                    if (err.name === 'AbortError') return;
+                    useSpeaker(true); // 鳴らせなければ、いつもの出口に戻す。次に触ったときに、もう一度ためす
+                    document.addEventListener('click', routeMusicSound, { once: true });
+                });
+            }
+
+            // 鳴らす audio が2つになるので、ロック画面に出す位置は曲のほうをはっきり渡す
+            function syncMusicPosition() {
+                const audio = document.getElementById('audioPlayer');
+                if (!musicGainOut || !navigator.mediaSession || !navigator.mediaSession.setPositionState) return;
+                navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+                if (!(audio.duration > 0 && audio.duration < Infinity)) return;
+                try {
+                    navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: audio.playbackRate });
+                } catch (e) { }
+            }
 
             function getMusicGainNode() {
                 if (musicGainNode) return musicGainNode;
@@ -33842,10 +34420,21 @@
                 if (!AC || !audio) return null;
                 try {
                     musicAudioCtx = new AC();
-                    const source = musicAudioCtx.createMediaElementSource(audio);
                     musicGainNode = musicAudioCtx.createGain();
-                    source.connect(musicGainNode);
-                    musicGainNode.connect(musicAudioCtx.destination);
+                    if (musicAudioCtx.createMediaStreamDestination) {
+                        const out = musicAudioCtx.createMediaStreamDestination();
+                        musicGainNode.connect(out);
+                        musicGainOut = new Audio();
+                        musicGainOut.srcObject = out.stream;
+                        // 電話などで片方だけ止められたら、鳴らし直す
+                        musicGainOut.addEventListener('pause', () => setTimeout(() => {
+                            if (musicGainOut.paused && !musicGainToSpeaker && !audio.paused) routeMusicSound();
+                        }, 300));
+                    }
+                    // ここから先は audio の音がすべてこちらを通るので、用意ができてからつなぐ
+                    musicAudioCtx.createMediaElementSource(audio).connect(musicGainNode);
+                    musicAudioCtx.addEventListener('statechange', () => { if (!audio.paused) resumeMusicAudioCtx(); });
+                    routeMusicSound();
                 } catch (e) {
                     console.warn('[Music] Web Audio volume unavailable', e);
                     musicGainNode = null;
@@ -33866,6 +34455,7 @@
                     return;
                 }
                 if (v >= 0.999 && !musicGainNode) return;
+                if (!musicGainNode && document.hidden) return; // 裏で作ると音が出なくなることがある。自動停止は、フェードなしで止まる
                 const gain = getMusicGainNode();
                 if (!gain) return;
                 gain.gain.value = v;
@@ -55187,7 +55777,7 @@
             // 小窓は写すだけで、記録は持たない。ボタンも startStudy / pauseStudy / endStudy をそのまま呼ぶ
             //  ・PCの Chrome / Edge / Firefox … HTMLのまま浮かせる(documentPictureInPicture)
             //  ・それ以外(スマホ・Safari) … 絵にかいて動画として浮かせる。見るだけで、ボタンはない
-            const miniWin = { win: null, ruler: null, video: null, opening: false, auto: false, ask: false, failed: false, moved: false, done: null, wasRunning: false, heard: false, lastAct: 0, fitKey: '', lookKey: '' };
+            const miniWin = { win: null, ruler: null, video: null, opening: false, auto: false, ask: false, failed: false, moved: false, done: null, wasRunning: false, heard: false, lastAct: 0, fitKey: '', lookKey: '', fonts: null, fontKey: '', fontHref: '' };
 
             // 並びは小窓の大きさで変わる。計測していないときは曲が主役(.is-music)。
             // 計測中のボタンは、マウスを乗せたときだけ合計の行と入れかわる(.is-pinned のときはいつも出す)
@@ -55438,14 +56028,6 @@
                 const style = d.createElement('style');
                 style.textContent = MINI_WIN_CSS;
                 d.head.append(base, style);
-                // アプリに入っているフォントも使えるようにする
-                const faces = [];
-                for (const sheet of document.styleSheets) {
-                    try { for (const r of sheet.cssRules) if (r.type === 5) faces.push(r.cssText); } catch (e) { }
-                }
-                const fontStyle = d.createElement('style');
-                fontStyle.textContent = faces.join('\n');
-                d.head.append(fontStyle);
 
                 const svg = (icon, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MINI_WIN_ICONS[icon]}</svg>`;
                 const btn = (act, icon, cls) => `<button type="button" data-act="${act}"${cls ? ` class="${cls}"` : ''}>${svg(icon)}<span></span></button>`;
@@ -55542,20 +56124,6 @@
                     st.setProperty('--mw-btn', look.btn);
                     st.setProperty('--mw-font', look.font);
                     st.setProperty('--mw-dot', s.groupColor || look.main);
-                    const src = document.getElementById('googleFontsLink');
-                    const cur = d.getElementById('mwFonts');
-                    if (src && (!cur || cur.href !== src.href)) {
-                        const link = d.createElement('link');
-                        link.rel = 'stylesheet';
-                        link.href = src.href;
-                        link.id = 'mwFonts';
-                        // 新しいほうを読み終えてから外す
-                        if (cur) {
-                            cur.id = '';
-                            link.onload = link.onerror = () => cur.remove();
-                        }
-                        d.head.append(link);
-                    }
                     miniWin.fitKey = '';
                 }
 
@@ -55632,6 +56200,89 @@
                     pause.querySelector('svg').innerHTML = MINI_WIN_ICONS[resume ? 'play' : 'pause'];
                 }
                 fitMiniWin(win, s, look.font, !message || s.mode === 'failed');
+                loadMiniWinFonts(win, look.font);
+            }
+
+            // ── 小窓のフォント ──
+            // 小窓の中からはフォントのファイルを読めないことがあるので、元のページで読んで中身を渡す
+            async function listMiniWinFonts() {
+                const faces = [];
+                const take = (sheet) => {
+                    for (const rule of sheet.cssRules) {
+                        if (rule.type !== 5) continue;
+                        const v = (name) => rule.style.getPropertyValue(name).trim();
+                        const url = /url\(\s*["']?([^"')]+)/.exec(v('src'));
+                        if (!url) continue;
+                        faces.push({
+                            family: v('font-family').replace(/["']/g, ''),
+                            weight: v('font-weight') || '400',
+                            range: v('unicode-range') || 'U+0-10FFFF',
+                            url: new URL(url[1], document.baseURI).href
+                        });
+                    }
+                };
+                for (const sheet of document.styleSheets) {
+                    try { take(sheet); } catch (e) { }
+                }
+                // 画面で使っている Google Fonts は中身を読めない形で保存されているので、少し違うアドレスで取り直す
+                const link = document.getElementById('googleFontsLink');
+                if (link) {
+                    try {
+                        const res = await fetch(link.href.replace('display=swap', 'display=fallback'));
+                        if (!res.ok) throw new Error('fonts ' + res.status);
+                        const sheet = new CSSStyleSheet();
+                        sheet.replaceSync(await res.text());
+                        const before = faces.length;
+                        take(sheet);
+                        if (faces.length === before) throw new Error('no fonts');
+                    } catch (e) { faces.missing = link.href; }
+                }
+                return faces;
+            }
+
+            // 日本語のフォントは細かく分かれているので、いま出ている字に要るぶんだけ読む
+            async function loadMiniWinFonts(win, font) {
+                const d = win.document;
+                const families = font.split(',').map(f => f.trim().replace(/["']/g, ''));
+                const chars = Array.from(new Set(d.body.textContent + '0123456789:/…')).sort().join('');
+                const link = document.getElementById('googleFontsLink');
+                const href = link ? link.href : '';
+                const key = [href, families, chars].join();
+                if (!d.fonts || key === miniWin.fontKey) return;
+                miniWin.fontKey = key;
+                if (!miniWin.fonts || miniWin.fontHref !== href) {
+                    miniWin.fontHref = href;
+                    miniWin.fonts = listMiniWinFonts();
+                }
+                const faces = await miniWin.fonts;
+                if (miniWin.win !== win) return;
+                if (faces.missing) {
+                    // 取り直せないときは、小窓から直に読んでみる
+                    const el = d.querySelector('link') || d.head.appendChild(d.createElement('link'));
+                    el.rel = 'stylesheet';
+                    if (el.href !== faces.missing) el.href = faces.missing;
+                }
+                const codes = Array.from(chars, c => c.codePointAt(0));
+                const covers = (range) => range.split(',').some(part => {
+                    const [a, b = a] = part.trim().replace(/^U\+/i, '').split('-');
+                    const from = parseInt(a.replace(/\?/g, '0'), 16), to = parseInt(b.replace(/\?/g, 'F'), 16);
+                    return codes.some(c => c >= from && c <= to);
+                });
+                const need = faces.filter(f => !f.used && parseInt(f.weight) <= 400 && families.includes(f.family) && covers(f.range));
+                if (!need.length) return;
+                await Promise.all(need.map(async f => {
+                    f.used = true;
+                    try {
+                        const res = await fetch(f.url);
+                        if (!res.ok) throw new Error('font ' + res.status);
+                        const face = new win.FontFace(f.family, await res.arrayBuffer(), { weight: f.weight, unicodeRange: f.range });
+                        await face.load();
+                        d.fonts.add(face);
+                    } catch (e) { f.used = false; }
+                }));
+                if (miniWin.win !== win) return;
+                miniWin.fitKey = '';
+                renderMiniWin();
             }
 
             // 数字の幅と、字のまん中が行のまん中からどれだけずれるか(文字の大きさを1として)
@@ -56017,7 +56668,8 @@
             }
 
             function onMiniWinClosed() {
-                miniWin.win = miniWin.ruler = null;
+                miniWin.win = miniWin.ruler = miniWin.fonts = null;
+                miniWin.fontKey = '';
                 miniWin.auto = false;
                 dropMiniVideo();
                 syncMiniWinButton();
@@ -56307,16 +56959,6 @@
 
                 window.toggleFullscreenTimer = function () {
                     const overlay = document.getElementById('fullscreenTimerOverlay');
-                    const isDark = document.body.classList.contains('dark');
-
-                    if (isDark) {
-                        overlay.style.backgroundColor = '#000000';
-                        overlay.style.color = 'var(--primary-color-dark)';
-                    } else {
-                        overlay.style.backgroundColor = '#ffffff';
-                        overlay.style.color = 'var(--primary-color)';
-                    }
-
                     overlay.style.display = 'flex';
                     updateFullscreenTimerDisplay();
                     fullscreenTimerInterval = setInterval(updateFullscreenTimerDisplay, 100);
@@ -56330,6 +56972,7 @@
                 window.exitFullscreenTimer = function () {
                     const overlay = document.getElementById('fullscreenTimerOverlay');
                     overlay.style.display = 'none';
+                    syncFullscreenBg();
                     if (fullscreenTimerInterval) {
                         clearInterval(fullscreenTimerInterval);
                         fullscreenTimerInterval = null;
@@ -56341,6 +56984,7 @@
                 };
 
                 function updateFullscreenTimerDisplay() {
+                    syncFullscreenBg();
                     var timerEl = document.getElementById('timer');
                     var subEl = document.getElementById('totalTimerDisplay');
                     var fsDisplay = document.getElementById('fullscreenTimerDisplay');
@@ -56384,6 +57028,7 @@
                         var overlay = document.getElementById('fullscreenTimerOverlay');
                         if (overlay && overlay.style.display === 'flex') {
                             overlay.style.display = 'none';
+                            syncFullscreenBg();
                             if (fullscreenTimerInterval) {
                                 clearInterval(fullscreenTimerInterval);
                                 fullscreenTimerInterval = null;
