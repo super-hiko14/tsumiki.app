@@ -23372,13 +23372,20 @@
                 </div>
                 <div class="setting-note setting-tip" data-i18n="keepScreenOnNote">タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。</div>
                 <div class="setting-note" id="keepScreenOnUnsupported" data-i18n="keepScreenOnUnsupported" hidden>このブラウザは画面を消さない機能に対応していません</div>
+                <div class="toggle-item" id="miniWinUseItem">
+                    <span data-i18n="miniWinUseSetting">小窓を使う</span>
+                    <div class="toggle-switch" id="toggleMiniWinUse" onclick="toggleMiniWinUseSetting()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                </div>
+                <div class="setting-note setting-tip" id="miniWinUseTip" data-i18n="miniWinUseTip">タイマーと、流している曲の小さな窓を、ほかの画面の上に浮かせます。タイマーの上にある小窓のボタンで出します。</div>
                 <div class="toggle-item" id="miniWinItem">
                     <span data-i18n="miniWinSetting">タブを移ったら小窓を出す</span>
                     <div class="toggle-switch" id="toggleMiniWin" onclick="toggleMiniWinSetting()">
                         <div class="toggle-slider"></div>
                     </div>
                 </div>
-                <div class="setting-note setting-tip" id="miniWinTip" data-i18n="miniWinTip">タイマーと、流している曲の小さな窓が、ほかのタブの上に浮きます。ツミキappのタブに戻ると消えます。タイマーの右上のボタンで出した小窓は、閉じるまで残ります。</div>
+                <div class="setting-note setting-tip" id="miniWinTip" data-i18n="miniWinTip">ツミキappのタブに戻ると消えます。ボタンで出した小窓は、閉じるまで残ります。</div>
                 <div class="setting-note" id="miniWinNote"></div>
                 <div class="toggle-item">
                     <span data-i18n="tsumikiDropSetting">勉強を終えたら積み木を見せる</span>
@@ -24519,8 +24526,10 @@
                     keepScreenOnNote: 'タイマーが動いている間だけ、スマホやPCの画面が自動で暗くならないようにします。一時停止中や別のアプリを見ているときは、いつもどおり消えます。',
                     keepScreenOnUnsupported: 'このブラウザは画面を消さない機能に対応していません',
                     miniWinButton: '小窓で出す',
+                    miniWinUseSetting: '小窓を使う',
+                    miniWinUseTip: 'タイマーと、流している曲の小さな窓を、ほかの画面の上に浮かせます。タイマーの上にある小窓のボタンで出します。',
                     miniWinSetting: 'タブを移ったら小窓を出す',
-                    miniWinTip: 'タイマーと、流している曲の小さな窓が、ほかのタブの上に浮きます。ツミキappのタブに戻ると消えます。タイマーの右上のボタンで出した小窓は、閉じるまで残ります。',
+                    miniWinTip: 'ツミキappのタブに戻ると消えます。ボタンで出した小窓は、閉じるまで残ります。',
                     miniWinNote: '出るのは、ツミキappに入れた音楽が鳴っているときと、ボタンを押してすぐ移ったときです。',
                     miniWinNoteNoAuto: 'このブラウザで出るのは、ボタンを押してすぐ移ったときだけです。',
                     miniWinDone: '記録しました',
@@ -25710,8 +25719,10 @@
                     keepScreenOnNote: 'While the timer is running, your screen will not dim or lock on its own. It turns off as usual when paused or when you switch to another app.',
                     keepScreenOnUnsupported: 'This browser cannot keep the screen on',
                     miniWinButton: 'Open mini window',
+                    miniWinUseSetting: 'Use the mini window',
+                    miniWinUseTip: 'Floats a small window with the timer and the current song above your other screens. Open it with the mini window button above the timer.',
                     miniWinSetting: 'Show mini window when I switch tabs',
-                    miniWinTip: 'A small window with the timer and the current song floats above your other tabs, and goes away when you come back to Tsumiki app. If you open it with the button at the top right of the timer, it stays until you close it.',
+                    miniWinTip: 'It goes away when you come back to the Tsumiki app tab. If you opened it with the button, it stays until you close it.',
                     miniWinNote: 'It appears while music you added to Tsumiki app is playing, or when you switch right after pressing a button.',
                     miniWinNoteNoAuto: 'In this browser it only appears when you switch right after pressing a button.',
                     miniWinDone: 'Saved',
@@ -55184,12 +55195,12 @@
                 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
                 html, body { height: 100%; overflow: hidden; }
                 .mw { position: fixed; inset: 0; container-type: size; background: var(--mw-bg); color: var(--mw-ink); font-family: var(--mw-font); font-weight: 400; transition: background-color 0.4s; user-select: none; -webkit-user-select: none; cursor: default; }
-                .mw-in { height: 100%; display: flex; flex-direction: column; gap: clamp(6px, 3.4cqh, 16px); padding: clamp(8px, 4.5cqmin, 20px); }
+                .mw-in { height: 100%; display: flex; flex-direction: column; padding: clamp(10px, 6cqmin, 24px); }
                 .mw [hidden] { display: none !important; }
                 .mw svg { flex: none; width: 1.2em; height: 1.2em; }
 
-                .mw-clock { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2px, 2cqh, 12px); }
-                .mw-top { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; font-size: clamp(11px, 5.6cqh, 18px); line-height: 1.5; }
+                .mw-clock { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1px, 1.6cqh, 10px); }
+                .mw-top { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; font-size: clamp(12px, min(4cqw, 8cqh), 20px); line-height: 1.5; }
                 .mw-phase { flex: 0 1 auto; min-width: 0; padding: 1px 0.9em; border-radius: 999px; background: rgba(128, 128, 128, 0.16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                 .mw-group { flex: 0 1000 auto; display: flex; align-items: center; gap: 6px; min-width: 0; opacity: 0.75; }
                 .mw-group i { flex: none; width: 0.7em; height: 0.7em; border-radius: 28%; background: var(--mw-dot); }
@@ -55198,14 +55209,14 @@
                 .mw-digits { position: relative; top: var(--mw-up, 0); display: flex; }
                 .mw-digits i { font-style: normal; text-align: center; }
                 .mw-digits .n { width: var(--mw-cell, auto); }
-                .mw-msg { max-width: 100%; font-size: clamp(12px, 6.6cqh, 18px); line-height: 1.5; text-align: center; }
+                .mw-msg { max-width: 100%; font-size: clamp(13px, 4.2cqw, 20px); line-height: 1.5; text-align: center; padding-bottom: clamp(4px, 7cqh, 24px); }
 
-                .mw-foot { flex: none; display: grid; align-items: center; justify-items: center; width: min(100%, 400px); min-height: clamp(34px, 18cqh, 56px); }
+                .mw-foot { flex: none; display: grid; align-items: center; justify-items: center; align-self: center; width: min(100%, 440px); min-height: clamp(34px, 17cqh, 60px); }
                 .mw-foot > * { grid-area: 1 / 1; transition: opacity 0.18s, transform 0.18s; }
-                .mw-sub { font-size: clamp(12px, 6cqh, 18px); line-height: 1.3; opacity: 0.7; white-space: nowrap; font-variant-numeric: tabular-nums; }
+                .mw-sub { margin-bottom: clamp(0px, 4cqh, 18px); font-size: clamp(12px, min(4cqw, 8cqh), 20px); line-height: 1.3; opacity: 0.7; white-space: nowrap; font-variant-numeric: tabular-nums; }
                 .mw-btns { display: flex; justify-content: center; gap: 8px; width: 100%; }
                 .mw button { border: none; color: inherit; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, filter 0.15s, transform 0.12s; }
-                .mw-btns button { flex: 1 1 0; min-width: 0; height: clamp(32px, 17cqh, 54px); padding: 0 12px; gap: 6px; border-radius: 999px; background: var(--mw-btn); font-size: clamp(12px, 6.2cqh, 17px); white-space: nowrap; }
+                .mw-btns button { flex: 1 1 0; min-width: 0; height: clamp(34px, 17cqh, 60px); padding: 0 14px; gap: 7px; border-radius: 999px; background: var(--mw-btn); font-size: clamp(13px, 4cqw, 19px); white-space: nowrap; }
                 .mw-btns button[data-act="pause"] { flex-grow: 1.5; }
                 .mw button.main { background: var(--mw-main); color: #fff; }
                 .mw button:hover { filter: brightness(0.95); }
@@ -55213,7 +55224,7 @@
                 .mw button:active { transform: scale(0.95); }
                 .mw button:focus-visible { outline: 2px solid var(--mw-main); outline-offset: 2px; }
 
-                .mw-music { --mw-h: clamp(46px, 25cqh, 84px); flex: none; position: relative; display: flex; align-items: center; gap: clamp(8px, 3cqw, 14px); height: var(--mw-h); padding: 6px 8px 6px 6px; border-radius: calc(var(--mw-h) * 0.3); background: var(--mw-btn); overflow: hidden; }
+                .mw-music { --mw-h: clamp(50px, 23cqh, 92px); flex: none; position: relative; display: flex; align-items: center; gap: clamp(9px, 3cqw, 16px); height: var(--mw-h); margin-top: clamp(6px, 4cqh, 18px); padding: 7px 10px 7px 7px; border-radius: calc(var(--mw-h) * 0.3); background: var(--mw-btn); overflow: hidden; }
                 .mw button.mw-art { flex: none; position: relative; height: 100%; aspect-ratio: 1; border-radius: calc(var(--mw-h) * 0.3 - 5px); background: var(--mw-main); color: #fff; overflow: hidden; font-size: clamp(14px, 8cqh, 26px); }
                 .mw-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
                 .mw-bars { position: absolute; display: flex; align-items: center; gap: 3px; height: 38%; }
@@ -55221,14 +55232,14 @@
                 .mw-bars i:nth-child(2) { height: 100%; animation-delay: -0.35s; }
                 .mw-bars i:nth-child(3) { height: 55%; animation-delay: -0.7s; }
                 .has-img .mw-bars, .mw:not(.is-playing) .mw-bars, .is-playing .mw-note, .has-img .mw-note { display: none; }
-                .mw-song { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
-                .mw-song b { font-weight: 400; font-size: clamp(12px, 6.2cqh, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-                .mw-song small { font-size: clamp(10px, 4.8cqh, 14px); opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+                .mw-song { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+                .mw-song b { font-weight: 400; font-size: clamp(13px, 4.1cqw, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .mw-song small { font-size: clamp(11px, 3.2cqw, 15px); opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
                 .mw-ctl { flex: none; display: flex; align-items: center; gap: 2px; }
-                .mw-ctl button { width: clamp(30px, 14cqh, 44px); aspect-ratio: 1; border-radius: 50%; background: transparent; font-size: clamp(14px, 7cqh, 22px); }
+                .mw-ctl button { width: clamp(32px, 14cqh, 48px); aspect-ratio: 1; border-radius: 50%; background: transparent; font-size: clamp(15px, 7cqh, 24px); }
                 .mw-ctl button:hover { background: rgba(128, 128, 128, 0.16); }
                 .mw-ctl button.main, .mw-ctl button.main:hover { background: var(--mw-main); }
-                .mw-line { position: absolute; left: calc(var(--mw-h) - 6px + clamp(8px, 3cqw, 14px)); right: calc(var(--mw-h) * 0.3); bottom: 5px; height: 3px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.18); }
+                .mw-line { position: absolute; left: calc(var(--mw-h) - 7px + clamp(9px, 3cqw, 16px)); right: calc(var(--mw-h) * 0.3); bottom: 6px; height: 3px; border-radius: 999px; overflow: hidden; background: rgba(128, 128, 128, 0.18); }
                 .mw-line span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--mw-main); }
                 .mw-music:has(.mw-line:not([hidden])) :is(.mw-song, .mw-ctl) { margin-bottom: 5px; }
 
@@ -55247,16 +55258,16 @@
 
                 @container (min-height: 140px) {
                     .is-music .mw-in { justify-content: center; }
-                    .is-music .mw-clock { order: 2; flex: none; margin-top: 8px; }
+                    .is-music .mw-clock { order: 2; flex: none; margin-top: clamp(10px, 7cqh, 28px); }
                     .is-music .mw-time, .is-music .mw-top, .is-music .mw-sub { display: none; }
                     .is-music .mw-foot { min-height: 0; }
-                    .is-music .mw-btns button { flex: none; height: clamp(28px, 15cqh, 44px); padding: 0 20px; background: var(--mw-btn); color: inherit; }
-                    .is-music .mw-music { --mw-h: clamp(70px, 52cqh, 200px); flex: none; align-self: center; min-width: min(100%, 250px); max-width: 100%; display: grid; grid-template: "art song" 1fr "art ctl" auto / auto minmax(0, 1fr); gap: 4px clamp(12px, 4.5cqw, 24px); border-radius: 0; background: none; overflow: visible; padding: 0; }
+                    .is-music .mw-btns button { flex: none; height: clamp(32px, 16cqh, 52px); padding: 0 24px; background: var(--mw-btn); color: inherit; }
+                    .is-music .mw-music { --mw-h: clamp(70px, 50cqh, 220px); flex: none; align-self: center; min-width: min(100%, 250px); max-width: 100%; margin: 0; display: grid; grid-template: "art song" 1fr "art ctl" auto / auto minmax(0, 1fr); gap: 4px clamp(14px, 5cqw, 28px); border-radius: 0; background: none; overflow: visible; padding: 0; }
                     .is-music button.mw-art { grid-area: art; border-radius: calc(var(--mw-h) * 0.2); font-size: clamp(24px, 17cqh, 56px); }
                     .is-music .mw-bars { gap: 5px; }
                     .is-music .mw-bars i { width: 5px; }
                     .is-music .mw-song { grid-area: song; justify-content: center; }
-                    .is-music .mw-song b { font-size: clamp(14px, 8cqh, 24px); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+                    .is-music .mw-song b { font-size: clamp(15px, 5cqw, 26px); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
                     .is-music .mw-ctl { grid-area: ctl; gap: 6px; margin-left: -6px; }
                     .is-music .mw-line { left: 0; right: 0; bottom: -10px; height: 4px; }
                     .is-music .mw-music :is(.mw-song, .mw-ctl) { margin-bottom: 0 !important; }
@@ -55270,16 +55281,16 @@
                 }
                 /* 横長の細い帯 */
                 @container (max-height: 139px) {
-                    .mw-in { flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px; }
+                    .mw-in { flex-direction: row; align-items: center; gap: 10px; padding: 6px 12px; }
                     .mw-clock { flex-direction: row; gap: 10px; align-self: stretch; }
                     .mw-top, .mw-sub { display: none; }
                     .mw-time { flex: 1 1 0; width: auto; min-width: 0; }
-                    .mw-msg { flex: 1 1 0; min-width: 0; font-size: 12px; line-height: 1.35; text-align: left; }
+                    .mw-msg { flex: 1 1 0; min-width: 0; padding: 0; font-size: 12px; line-height: 1.35; text-align: left; }
                     .mw-foot { width: auto; min-height: 0; }
                     .mw .mw-btns { gap: 6px; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
                     .mw-btns button, .mw-btns button[data-act="pause"] { flex: none; width: 36px; height: 36px; padding: 0; font-size: 15px; }
                     .mw-btns button span { display: none; }
-                    .mw-music { --mw-h: 40px; padding: 0; background: none; border-radius: 12px; }
+                    .mw-music { --mw-h: 40px; margin: 0; padding: 0; background: none; border-radius: 12px; }
                     .mw-song, .mw-ctl, .mw-line { display: none; }
                     .mw button.mw-art { border-radius: 12px; }
                     .is-music .mw-clock { flex: none; order: 2; }
@@ -55322,8 +55333,21 @@
                 } catch (e) { return ''; }
             })();
 
+            // 小窓を使うか(はじめはオン)。オフなら、ボタンも出さず、ひとりでに出ることもない
+            function isMiniWinOn() { return !!miniWinKind && getData('mini_win_enabled') !== 'false'; }
+
+            function toggleMiniWinUseSetting() {
+                toggleSimpleFeatureSetting('toggleMiniWinUse', 'mini_win_enabled');
+                if (!isMiniWinOn()) {
+                    closeMiniWin();
+                    dropMiniVideo();
+                }
+                syncMiniWinButton();
+                syncMiniWinSetting();
+            }
+
             // タブを移ったら出すか(はじめはオン)
-            function isMiniWinAuto() { return getData('mini_win_auto') !== 'false'; }
+            function isMiniWinAuto() { return isMiniWinOn() && getData('mini_win_auto') !== 'false'; }
 
             function toggleMiniWinSetting() {
                 toggleSimpleFeatureSetting('toggleMiniWin', 'mini_win_auto');
@@ -55637,22 +55661,30 @@
                 let h = clock.clientHeight;
                 if (!row) for (const el of clock.children) if (el !== box && el.offsetHeight) h -= el.offsetHeight + (parseFloat(win.getComputedStyle(clock).rowGap) || 0);
                 if (!w || !box.clientWidth) { box.style.removeProperty('--mw-fs'); return; }
-                box.style.setProperty('--mw-fs', Math.max(16, Math.min(box.clientWidth / w * 0.96, h / 1.14, 260)).toFixed(1) + 'px');
+                box.style.setProperty('--mw-fs', Math.max(16, Math.min(box.clientWidth / w * (row ? 0.96 : 0.88), h / 1.14, 240)).toFixed(1) + 'px');
                 miniWin.fitKey = key;
             }
 
             // ── 動画の小窓(スマホ・Safari) ──
             // PCの小窓と同じ見た目を絵でかく。動画なので、押せないボタンはかかない
-            const MINI_VIDEO = { w: 272, h: 168, scale: 3.5 };
+            const MINI_VIDEO = { w: 272, h: 168 };
+
+            // 小窓を画面いっぱいまで広げてもぼやけない細かさ。動画になると色の境目がにじむので、少し余らせる
+            function getMiniVideoScale() {
+                const dots = Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1);
+                return Math.min(6, Math.max(4, Math.round(dots * 1.2 / MINI_VIDEO.w * 2) / 2));
+            }
 
             function drawMiniVideo() {
                 const mv = miniWin.video;
                 if (!mv) return;
                 const s = getMiniWinState();
                 const look = getMiniWinLook(s);
-                const { ctx } = mv;
-                const { w: W, h: H, scale } = MINI_VIDEO;
+                const { ctx, scale } = mv;
+                const { w: W, h: H } = MINI_VIDEO;
                 const used = [];
+                mv.drawnAt = Date.now();
+                mv.drawnTime = document.getElementById('timer').textContent;
                 const alpha = (a, fn) => { ctx.globalAlpha = a; fn(); ctx.globalAlpha = 1; };
                 const font = (size, weight = 400) => { ctx.font = `${weight} ${size}px ${look.font}`; };
                 const shape = (x, y, w, h, r) => {
@@ -55737,82 +55769,99 @@
 
                 const message = { failed: 'miniWinFailed', moved: 'miniWinMoved' }[s.mode];
                 if (message) {
-                    font(15);
+                    font(16);
                     const rows = wrap(getText(message), W - 32, 4);
-                    rows.forEach((row, i) => line(row, W / 2, H / 2 + (i - (rows.length - 1) / 2) * 23, 'center'));
+                    rows.forEach((row, i) => line(row, W / 2, H / 2 + (i - (rows.length - 1) / 2) * 25, 'center'));
                 } else if (s.music && s.mode === 'idle' && !miniWin.done) {
                     // 計測していないときは、曲が主役
-                    const size = 96, x = 16, y = s.music.progress === null ? 36 : 28, tx = x + size + 16, max = W - tx - 12;
+                    const size = 94, x = 20, y = (H - size - (s.music.progress === null ? 0 : 18)) / 2, tx = x + size + 16, max = W - tx - 16;
                     art(x, y, size, 20);
-                    font(17);
+                    font(18);
                     const rows = wrap(s.music.title, max, 2);
-                    const top = y + size / 2 - (rows.length * 24 + (s.music.sub ? 20 : 0)) / 2;
-                    rows.forEach((row, i) => line(row, tx, top + 12 + i * 24));
+                    const top = y + size / 2 - (rows.length * 25 + (s.music.sub ? 21 : 0)) / 2;
+                    rows.forEach((row, i) => line(row, tx, top + 12.5 + i * 25));
                     if (s.music.sub) {
-                        font(12);
-                        alpha(0.65, () => line(cut(s.music.sub, max), tx, top + rows.length * 24 + 11));
+                        font(13);
+                        alpha(0.65, () => line(cut(s.music.sub, max), tx, top + rows.length * 25 + 12));
                     }
-                    played(x, y + size + 12, W - x * 2, 4);
+                    played(x, y + size + 14, W - x * 2, 4);
                 } else {
-                    const dock = s.music ? 48 : 0;
-                    let top = 12, bottom = H - (dock ? dock + 18 : 12);
-                    if (s.phase || s.group) {
-                        font(13);
-                        const dot = s.group ? 15 : 0, room = W - 24;
-                        const phase = s.phase && cut(s.phase, room - 20);
-                        const chip = phase ? ctx.measureText(phase).width + 20 : 0;
-                        const left = room - chip - (chip ? 8 : 0) - dot;
-                        const group = s.group && left > 30 ? cut(s.group, left) : '';
-                        let x = W / 2 - (chip + (group ? (chip ? 8 : 0) + dot + ctx.measureText(group).width : 0)) / 2;
-                        if (chip) {
-                            fillBox('rgba(128, 128, 128, 0.16)', x, top, chip, 21, 11);
-                            line(phase, x + 10, top + 10.5);
-                            x += chip + 8;
-                        }
-                        if (group) {
-                            fillBox(s.groupColor || look.main, x, top + 6, 9, 9, 2.5);
-                            alpha(0.75, () => line(group, x + dot, top + 10.5));
-                        }
-                        top += 25;
+                    // 名前や合計は数字の上の1行に。曲がないときは、合計を数字の下に置く
+                    const dock = s.music ? 50 : 0, side = 18, room = W - side * 2;
+                    font(14);
+                    const width = (str) => ctx.measureText(str).width;
+                    const parts = [];
+                    let left = room;
+                    const put = (w, draw) => { parts.push({ w, draw }); left -= w + 10; };
+                    if (s.phase) {
+                        const str = cut(s.phase, room - 20);
+                        put(width(str) + 20, (x, y) => { fillBox('rgba(128, 128, 128, 0.16)', x, y, width(str) + 20, 22, 11); line(str, x + 10, y + 11); });
                     }
-                    if (s.sub) {
-                        font(13);
-                        alpha(0.7, () => line(cut(s.sub, W - 24), W / 2, bottom - 9, 'center'));
-                        bottom -= 22;
+                    if (s.group && left > 50) {
+                        const str = cut(s.group, left - 16);
+                        put(16 + width(str), (x, y) => { fillBox(s.groupColor || look.main, x, y + 6, 10, 10, 3); alpha(0.75, () => line(str, x + 16, y + 11)); });
                     }
+                    if (dock && s.sub && (!parts.length || width(s.sub) <= left)) {
+                        const str = cut(s.sub, room);
+                        put(width(str), (x, y) => alpha(0.7, () => line(str, x, y + 11)));
+                    }
+                    const head = parts.length ? 22 : 0, foot = s.sub && !dock ? 19 : 0;
 
                     // 数字は、幅と高さに入るいちばん大きい字。1つずつ同じ幅に置いて、秒が進んでもゆれないようにする
                     used.push(s.time);
                     font(100, 300);
-                    const wide = Math.max(...Array.from('0123456789', c => ctx.measureText(c).width));
-                    const step = (c) => /\d/.test(c) ? wide : ctx.measureText(c).width;
+                    const wide = Math.max(...Array.from('0123456789', width));
+                    const step = (c) => /\d/.test(c) ? wide : width(c);
                     const chars = Array.from(s.time);
                     const total = chars.reduce((sum, c) => sum + step(c), 0);
                     const ink = ctx.measureText('0');
                     const tall = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
-                    const k = Math.min((W - 28) / total, (bottom - top - 14) / tall, 0.84);
+                    const area = H - 15 - (dock ? dock + 12 : 15);
+                    const k = Math.min((W - 52) / total, (area - head - foot - (head ? 18 : 0) - (foot || dock ? 18 : 0)) / tall, 0.88);
+
+                    // 上の行・数字・下の行のあいだを同じだけあけて、まとめてまん中に置く
+                    const rest = area - head - foot - tall * k;
+                    const gap = Math.min(20, rest / ((head ? 1 : 0) + (foot || dock ? 1 : 0) || 1));
+                    let y = 15 + (rest - (head ? gap : 0) - (foot || dock ? gap : 0)) / 2;
+                    if (head) {
+                        font(14);
+                        const all = parts.reduce((sum, p) => sum + p.w, 0) + (parts.length - 1) * 10;
+                        let x = dock && parts.length > 1 ? side : (W - all) / 2;
+                        parts.forEach((p, i) => {
+                            if (dock && i && i === parts.length - 1) x = W - side - p.w;
+                            p.draw(x, y);
+                            x += p.w + 10;
+                        });
+                        y += head + gap;
+                    }
+                    ctx.save();
+                    font(100, 300);
                     ctx.fillStyle = look.ink;
                     ctx.textAlign = 'center';
-                    ctx.save();
-                    ctx.translate(W / 2 - total * k / 2, (top + bottom) / 2 + (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) * k / 2);
+                    ctx.translate(W / 2 - total * k / 2, y + ink.actualBoundingBoxAscent * k);
                     ctx.scale(k, k);
                     ctx.globalAlpha = s.mode === 'paused' ? 0.5 : 1;
                     let at = 0;
                     for (const c of chars) { ctx.fillText(c, at + step(c) / 2, 0); at += step(c); }
                     ctx.restore();
+                    y += tall * k + gap;
+                    if (foot) {
+                        font(15);
+                        alpha(0.7, () => line(cut(s.sub, room), W / 2, y + foot / 2, 'center'));
+                    }
 
                     if (dock) {
-                        const y = H - 10 - dock, size = dock - 12, x = 10, tx = x + 6 + size + 10, max = W - tx - 24;
+                        const y = H - 12 - dock, size = dock - 13, x = 12, tx = x + 6.5 + size + 10, max = W - tx - 25;
                         const lift = s.music.progress === null ? 0 : 3;
-                        alpha(look.dark ? 0.1 : 0.78, () => fillBox(look.plate, x, y, W - 20, dock, 15));
-                        art(x + 6, y + 6, size, 10);
-                        font(14);
-                        line(cut(s.music.title, max), tx, y + (s.music.sub ? 15 : 24) - (s.music.sub ? lift / 2 : lift));
+                        alpha(look.dark ? 0.1 : 0.78, () => fillBox(look.plate, x, y, W - 24, dock, 16));
+                        art(x + 6.5, y + 6.5, size, 10.5);
+                        font(15);
+                        line(cut(s.music.title, max), tx, y + (s.music.sub ? 16 : 25) - (s.music.sub ? lift / 2 : lift));
                         if (s.music.sub) {
-                            font(11);
-                            alpha(0.65, () => line(cut(s.music.sub, max), tx, y + 32 - lift));
+                            font(12);
+                            alpha(0.65, () => line(cut(s.music.sub, max), tx, y + 34 - lift));
                         }
-                        played(tx, y + dock - 7.5, W - tx - 24, 3);
+                        played(tx, y + dock - 7.5, W - tx - 25, 3);
                     }
                 }
                 loadMiniVideoFont(look.font, used.join(''));
@@ -55848,8 +55897,9 @@
             function prepareMiniVideo() {
                 if (miniWin.video) return miniWin.video;
                 const canvas = document.createElement('canvas');
-                canvas.width = MINI_VIDEO.w * MINI_VIDEO.scale;
-                canvas.height = MINI_VIDEO.h * MINI_VIDEO.scale;
+                const scale = getMiniVideoScale();
+                canvas.width = MINI_VIDEO.w * scale;
+                canvas.height = MINI_VIDEO.h * scale;
                 const video = document.createElement('video');
                 video.muted = true;
                 video.playsInline = true;
@@ -55857,7 +55907,7 @@
                 video.setAttribute('aria-hidden', 'true');
                 // 画面に出ていない動画は小窓にできないので、見えないくらい小さく置く
                 video.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
-                const mv = miniWin.video = { canvas, video, ctx: canvas.getContext('2d'), open: false, worker: null, timer: null, fontKeys: new Set(), art: { src: '', img: null, ok: false } };
+                const mv = miniWin.video = { canvas, video, scale, ctx: canvas.getContext('2d'), drawnAt: 0, drawnTime: '', open: false, worker: null, timer: null, fontKeys: new Set(), art: { src: '', img: null, ok: false } };
                 drawMiniVideo();
                 video.srcObject = canvas.captureStream();
                 document.body.append(video);
@@ -55920,14 +55970,14 @@
 
             // ── 開く・閉じる ──
             async function openMiniWin(opts = {}) {
-                if (!miniWinKind || isMiniWinOpen() || miniWin.opening || multiTab.blocked) return false;
+                if (!isMiniWinOn() || isMiniWinOpen() || miniWin.opening || multiTab.blocked) return false;
                 miniWin.opening = true;
                 miniWin.moved = miniWin.ask = miniWin.failed = false;
                 miniWin.done = null;
                 miniWin.wasRunning = !!startTime;
                 try {
                     if (miniWinKind === 'html') {
-                        const win = await documentPictureInPicture.requestWindow({ width: 340, height: 212 });
+                        const win = await documentPictureInPicture.requestWindow({ width: 330, height: getMiniWinMusic() ? 226 : 186 });
                         // 開くまでのあいだに、もうタブへ戻っていたら出さない
                         if (opts.left && !document.hidden) { win.close(); return false; }
                         miniWin.win = win;
@@ -55987,24 +56037,33 @@
                     timerAutoStopTick();
                 }
                 if (miniWin.win) renderMiniWin();
-                else drawMiniVideo();
+                else {
+                    // 刻みは2か所から来るので、秒が変わらないうちの続けざまのぶんはかかない
+                    const mv = miniWin.video;
+                    if (Date.now() - mv.drawnAt > 400 || document.getElementById('timer').textContent !== mv.drawnTime) drawMiniVideo();
+                }
             }
 
             function syncMiniWinButton() {
                 const btn = document.getElementById('miniWinBtn');
                 if (!btn) return;
-                btn.hidden = !miniWinKind;
+                btn.hidden = !isMiniWinOn();
                 btn.setAttribute('aria-pressed', String(isMiniWinOpen()));
             }
 
             // Chrome は、ツミキapp の音が鳴っているあいだにタブを移ると enterpictureinpicture を呼ぶ。このときだけは押さなくても開ける
             function syncMiniWinSetting() {
+                const on = isMiniWinOn();
                 const auto = isMiniWinAuto();
-                setToggleActive('toggleMiniWin', auto);
+                const remove = (...ids) => ids.forEach(id => document.getElementById(id)?.remove());
+                setToggleActive('toggleMiniWinUse', on);
+                if (!miniWinKind) remove('miniWinUseItem', 'miniWinUseTip');
                 if (miniWinKind !== 'html') {
-                    ['miniWinItem', 'miniWinTip', 'miniWinNote'].forEach(id => document.getElementById(id)?.remove());
+                    remove('miniWinItem', 'miniWinTip', 'miniWinNote');
                     return;
                 }
+                setToggleActive('toggleMiniWin', auto);
+                ['miniWinItem', 'miniWinTip'].forEach(id => { document.getElementById(id).style.display = on ? '' : 'none'; });
                 let byBrowser = false;
                 try {
                     navigator.mediaSession.setActionHandler('enterpictureinpicture', !auto ? null : (details) => {
