@@ -24527,6 +24527,7 @@
                     miniWinFailed: '保存できませんでした。ツミキappのタブを見てください。',
                     miniWinMoved: '別のタブで計測が変わりました',
                     miniWinOpenFailed: '小窓を出せませんでした',
+                    miniWinHomeApp: 'ホーム画面から開いたときは、小窓を出せません',
                     miniWinPrev: '前の曲',
                     miniWinNext: '次の曲',
                     tsumikiDropSetting: '勉強を終えたら積み木を見せる',
@@ -25717,6 +25718,7 @@
                     miniWinFailed: 'Could not save. Check the Tsumiki app tab.',
                     miniWinMoved: 'The timer changed in another tab',
                     miniWinOpenFailed: 'Could not open the mini window',
+                    miniWinHomeApp: 'The mini window does not work when opened from the Home Screen',
                     miniWinPrev: 'Previous song',
                     miniWinNext: 'Next song',
                     tsumikiDropSetting: 'Show blocks when you finish',
@@ -55314,9 +55316,8 @@
                     if ('documentPictureInPicture' in window && window.top === window) return 'html';
                     const v = document.createElement('video');
                     if (typeof HTMLCanvasElement.prototype.captureStream !== 'function') return '';
-                    // iPhone のホーム画面のアプリでは、できると答えても出せないので、Safari の答えのほうを見る
-                    if (navigator.standalone === true) return '';
-                    if (typeof v.webkitSetPresentationMode === 'function') return v.webkitSupportsPresentationMode('picture-in-picture') ? 'video' : '';
+                    // Safari は、中身のない video に聞くといつも「できない」と答えるので、ここでは聞かない
+                    if (typeof v.webkitSetPresentationMode === 'function') return 'video';
                     return document.pictureInPictureEnabled && typeof v.requestPictureInPicture === 'function' ? 'video' : '';
                 } catch (e) { return ''; }
             })();
@@ -55902,7 +55903,11 @@
                     for (const end = Date.now() + ms; !ok() && Date.now() < end;) await new Promise(r => setTimeout(r, 30));
                     return ok();
                 };
-                if (!await until(() => video.readyState >= 2, 900)) throw new Error('video not ready');
+                // 絵を流した video になら、できるかを聞ける
+                if (navigator.standalone === true && !video.webkitSupportsPresentationMode('picture-in-picture')) throw new Error('home screen app');
+                video.play().catch(() => { });
+                drawMiniVideo();
+                if (!await until(() => video.readyState >= 2, 1500)) throw new Error('video not ready');
                 if (typeof video.webkitSetPresentationMode === 'function') {
                     // Safari は断るときも何も言わないので、本当に出たかを見る
                     video.webkitSetPresentationMode('picture-in-picture');
@@ -55940,7 +55945,8 @@
                     console.warn('[MiniWin]', e);
                     if (miniWin.win) { const w = miniWin.win; miniWin.win = null; try { w.close(); } catch (err) { } }
                     dropMiniVideo();
-                    if (!opts.quiet) showUndoMessage(getText('miniWinOpenFailed'));
+                    // iPhone のホーム画面のアプリは、いまの iOS では動画の小窓を出せない
+                    if (!opts.quiet) showUndoMessage(getText(navigator.standalone === true ? 'miniWinHomeApp' : 'miniWinOpenFailed'));
                     return false;
                 } finally {
                     miniWin.opening = false;
